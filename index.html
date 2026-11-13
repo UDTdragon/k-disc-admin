@@ -806,7 +806,7 @@ function openGroupAdd(lv,pid){
       </div>
       <label class="check"><input type="checkbox" data-k="acc" ${r.acc?'checked':''}> 담당자가 직접 로그인해서 이 분류를 관리하게 하기</label>
       <div class="sec" ${r.acc?'':'hidden'}>
-        <div class="fld"><label for="g${i}id">아이디 (이메일)</label><div class="row"><input id="g${i}id" data-k="id" type="text" class="grow" value="${esc(r.id)}" placeholder="name@company.com"><button class="btn" data-chk="${i}">중복 확인</button></div></div>
+        <div class="fld"><label for="g${i}id">아이디 (이메일)</label><div class="row"><input id="g${i}id" data-k="id" type="text" class="grow" value="${esc(r.id)}" placeholder="name@company.com"><button class="btn" data-idchk="${i}">중복 확인</button></div></div>
         <div class="fld"><label for="g${i}pw">비밀번호</label><input id="g${i}pw" data-k="pw" type="password" maxlength="16" autocomplete="new-password" value="${esc(r.pw)}"><div class="help">4자 이상</div></div>
       </div></div>`).join('');
     sum();
@@ -815,9 +815,9 @@ function openGroupAdd(lv,pid){
   box.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const r=rows[+e.target.closest('.grp-row').dataset.i];
     if(k=='acc'){r.acc=e.target.checked;e.target.closest('.grp-row').querySelector('.sec').hidden=!r.acc;return}
     r[k]=e.target.value;if(k=='id')r.idOk=false;if(k=='cnt')sum()});
-  box.addEventListener('click',e=>{const rm=e.target.closest('[data-rm]'),ck=e.target.closest('[data-chk]');
+  box.addEventListener('click',e=>{const rm=e.target.closest('[data-rm]'),ck=e.target.closest('[data-idchk]');
     if(rm){rows.splice(+rm.dataset.rm,1);draw()}
-    if(ck){const i=+ck.dataset.chk,v=rows[i].id.trim();
+    if(ck){const i=+ck.dataset.idchk,v=rows[i].id.trim();
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){fieldErr(`g${i}id`,'이메일 형식으로 입력해 주세요');return}
       if(rows.some((r,j)=>j!=i&&r.acc&&r.id.trim()==v)){fieldErr(`g${i}id`,'다른 줄에서 같은 아이디를 쓰고 있어요');return}
       rows[i].idOk=true;fieldErr(`g${i}id`,'');toast('사용할 수 있는 아이디예요')}});
