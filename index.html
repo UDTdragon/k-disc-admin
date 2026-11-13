@@ -539,9 +539,8 @@ function renderTree(){
 }
 function renderMain(){
   const m=nodes();const n=m[S.sel];
-  let crumb=`<a data-go="${S.level==9?'all':''}">${COMPANY}</a>`;
-  if(n){if(n.parent)crumb+=` › <a data-go="${n.parent}">${esc(gName(n.parent))}</a>`;}
-  $('#crumb').innerHTML=crumb;
+  // 회사명은 빼고, 2차 분류일 때만 상위 1차 분류를 링크로 표시
+  $('#crumb').innerHTML=n&&n.parent?`<a data-go="${n.parent}">${esc(gName(n.parent))}</a> ›`:'';$('#crumb').hidden=!(n&&n.parent);
   $('#mTitle').textContent=S.sel=='all'?COMPANY+' 전체':S.sel=='none'?'조직 미지정':n.name;
   const k=cnt(selList());const pct=k.total?Math.round(k.done/k.total*100):0;
   $('#mMeta').innerHTML=(n?`<span>담당자 <b>${esc(n.mgr||'미지정')}</b></span>`:'')+`<span>코드 <b class="num">${k.total}</b>개</span><span>완료율 <b class="num">${pct}%</b></span>`+(n&&n.lv==1?`<span>하위 분류 <b>${n.ch.length}</b>개</span>`:'');
