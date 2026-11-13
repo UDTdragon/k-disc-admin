@@ -13,17 +13,18 @@
   --danger:#B93A27; --danger-bg:#FBE6E1; --overlay:rgba(16,22,32,.42); --shadow:0 10px 30px rgba(20,30,50,.14);
   --font:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --logo-bg:transparent; --logo-pad:0;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#11151C; --surface:#19202A; --surface-2:#222B37; --line:#2E3846; --fg:#E5EAF1; --muted:#A1ADBD;
   --faint:#768294; --accent:#6EA9EE; --accent-fg:#0E1622; --accent-weak:#1B2E47;
   --st-unused:#7FB3F0; --st-unused-bg:#1B2E47; --st-ing:#E6B25A; --st-ing-bg:#3A2E17; --st-done:#6CC98C; --st-done-bg:#183424;
-  --danger:#F08A76; --danger-bg:#3D211C; --overlay:rgba(0,0,0,.6); --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark}}
+  --danger:#F08A76; --danger-bg:#3D211C; --overlay:rgba(0,0,0,.6); --shadow:0 10px 30px rgba(0,0,0,.5); --logo-bg:#F4F6F9; --logo-pad:4px 10px; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#11151C; --surface:#19202A; --surface-2:#222B37; --line:#2E3846; --fg:#E5EAF1; --muted:#A1ADBD;
   --faint:#768294; --accent:#6EA9EE; --accent-fg:#0E1622; --accent-weak:#1B2E47;
   --st-unused:#7FB3F0; --st-unused-bg:#1B2E47; --st-ing:#E6B25A; --st-ing-bg:#3A2E17; --st-done:#6CC98C; --st-done-bg:#183424;
-  --danger:#F08A76; --danger-bg:#3D211C; --overlay:rgba(0,0,0,.6); --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark}
+  --danger:#F08A76; --danger-bg:#3D211C; --overlay:rgba(0,0,0,.6); --shadow:0 10px 30px rgba(0,0,0,.5); --logo-bg:#F4F6F9; --logo-pad:4px 10px; color-scheme:dark}
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.5;
@@ -44,9 +45,8 @@ h1,h2,h3{text-wrap:balance;margin:0}
 /* header */
 .hdr{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0 14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:14px;min-width:0}
-.mark{display:flex;gap:3px;transform:skewX(-18deg)}
-.mark i{display:block;width:6px;height:26px;border-radius:2px}
-.brand .name{font-weight:700;font-size:20px;letter-spacing:-.01em}
+.logo{display:inline-flex;align-items:center;background:var(--logo-bg);border-radius:8px;padding:var(--logo-pad)}
+.logo img{display:block;height:34px;width:auto}
 .brand .div{width:1px;height:22px;background:var(--line)}
 .brand h1{font-size:17px;font-weight:700}
 .hdr-r{display:flex;align-items:center;gap:10px}
@@ -268,8 +268,7 @@ table{width:100%;border-collapse:collapse}
 
   <header class="hdr">
     <div class="brand">
-      <span class="mark" aria-hidden="true"><i style="background:var(--brand-o)"></i><i style="background:var(--brand-y)"></i><i style="background:var(--brand-g)"></i><i style="background:var(--brand-b)"></i></span>
-      <span class="name">k-DISC</span>
+      <span class="logo"><img src="assets/kdisc-logo.webp" alt="k-DISC" width="2000" height="580"></span>
       <span class="div"></span>
       <h1>네오아이즈 조직관리</h1>
     </div>
