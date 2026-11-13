@@ -682,7 +682,7 @@ function openSend(fixed,type){
     `<div class="fld"><label for="sGroup">발송 그룹<span class="req">*</span></label><select id="sGroup"><option value="">그룹을 선택해 주세요</option>${groupOptions().map(o=>`<option value="${o.v}" ${o.n?'':'disabled'}>${esc(o.l)} (미사용 ${o.n}개)</option>`).join('')}</select><div class="help">선택한 그룹의 미사용 코드만 발송돼요.</div></div>
      <div class="fld"><label for="sSender">발송자 이름<span class="req">*</span></label><input id="sSender" type="text" value="${COMPANY}"><div class="help">메일·알림톡 본문에 표시돼요.</div></div>
      <div class="sec"><div class="sec-t">수신자</div>
-       <div class="row"><input id="rName" type="text" placeholder="이름" class="grow" aria-label="수신자 이름"><input id="rCont" type="text" placeholder="" class="grow cont" aria-label="연락처"><input id="rCode" type="text" placeholder="코드 (비우면 자동)" class="grow" aria-label="코드"><button class="btn" id="rAdd">추가</button></div>
+       <div class="fld"><div class="row"><input id="rName" type="text" placeholder="이름" class="grow" aria-label="수신자 이름"><input id="rCont" type="text" placeholder="" class="grow cont" aria-label="연락처"><input id="rCode" type="text" placeholder="코드 (비우면 자동)" class="grow" aria-label="코드"><button class="btn" id="rAdd">추가</button></div><div class="help">입력하고 Enter를 눌러도 추가돼요.</div></div>
        <details><summary style="cursor:pointer;color:var(--accent);font-size:13px">여러 명 붙여넣기</summary><div class="fld" style="margin-top:8px"><textarea id="rPaste" placeholder="홍길동 01012345678 10M0-SAF4-4YJ0&#10;김철수 01098765432" aria-label="붙여넣기"></textarea><div class="row"><span class="help grow">한 줄에 한 명. 코드는 선택이에요.</span><button class="btn sm" id="rPasteAdd">목록에 추가</button></div></div></details>
        <div class="fld"><div class="box"><table><thead><tr><th>이름</th><th>연락처</th><th>코드</th><th></th></tr></thead><tbody id="rList"></tbody></table></div></div>
      </div>`}`;
@@ -708,6 +708,8 @@ function openSend(fixed,type){
       if(!valid(c)){toast(type=='kakao'?'휴대폰 번호 형식을 확인해 주세요 (예: 010-1234-5678)':'이메일 형식을 확인해 주세요');$('#rCont').focus();return}
       if(recips.some(r=>r.c==c)){toast('이미 등록한 연락처예요');return}
       recips.push({n,c,code:k});$('#rName').value=$('#rCont').value=$('#rCode').value='';$('#rName').focus();renderR()};
+    // Enter로 추가. 한글 조합 중 Enter(isComposing)는 글자 확정용이라 무시
+    ['#rName','#rCont','#rCode'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.isComposing&&e.keyCode!=229){e.preventDefault();$('#rAdd').click()}}));
     $('#rPasteAdd').onclick=()=>{let ok=0,bad=0;$('#rPaste').value.split('\n').forEach(line=>{const p=line.trim().split(/\s+/);if(!p[0])return;if(p[1]&&valid(p[1])&&!recips.some(r=>r.c==p[1])){recips.push({n:p[0],c:p[1],code:p[2]||''});ok++}else bad++});$('#rPaste').value='';renderR();toast(`${ok}명 추가${bad?` · ${bad}줄은 형식이 맞지 않아 제외`:''}`)};
   }
   setType(type);
