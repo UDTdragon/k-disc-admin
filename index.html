@@ -704,7 +704,7 @@ function openSend(fixed,type){
   const d=drawer(isFixed?'검사코드 발송':'검사코드 발송',isFixed?'':'코드를 받을 사람을 등록하면 미사용 코드가 자동으로 짝지어져요.',
     `${isFixed?'':`<div class="seg" id="sTab"><button data-v="send" class="on">발송</button><button data-v="hist">발송 이력</button></div>`}<div id="paneSend" class="sec" style="gap:18px">${sendBody}</div><div id="paneHist" class="sec" hidden>${histBody}</div>`,
     `<span class="grow" id="sSum"></span><button class="btn" id="sCancel">취소</button><button class="btn primary" id="sGo">발송</button>`);
-  const optTxt=()=>{const o=$('#sOptTxt');if(o)o.innerHTML=`<b>${type=='kakao'?'알림톡':'메일'}</b>으로 · 발송자 <b>${esc($('#sSender').value.trim()||'미입력')}</b>`};
+  const optTxt=()=>{const o=$('#sOptTxt');if(o)o.innerHTML=`${type=='kakao'?'<b>알림톡</b>으로':'<b>메일</b>로'} · 발송자 <b>${esc($('#sSender').value.trim()||'미입력')}</b>`};
   const showOpt=on=>{$('#sOptF').hidden=!on;$('#sOptBtn').textContent=on?'접기':'변경';$('#sOptBtn').setAttribute('aria-expanded',on)};
   const setType=t=>{type=t;d.querySelectorAll('#sType button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));d.querySelectorAll('.cont').forEach(i=>i.placeholder=t=='kakao'?'휴대폰 번호':'이메일');optTxt();renderR()};
   // 연락처 형식이 수단마다 달라서, 받을 사람이 있으면 확인 후 목록을 비움
