@@ -1,263 +1,302 @@
 <title>k-DISC 조직관리 개편안</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
 <style>
-/* Layout: 앱 셸 — 헤더 / 현황 바 / [조직 트리 | 코드 목록] 2단, 아래에 개편 포인트 문서 */
+/* Layout: 회색 바탕 위 흰 카드 — 헤더 / 현황 카드 / [조직 트리 | 코드 목록] 2단, 아래에 개편 포인트 문서
+   Design: Toss Design System 시각 언어 — 무채색 cool grey + 단일 강조 블루, 공격적 라운드, 1px 헤어라인, 해요체 */
 :root{
-  --bg:#F4F6F9; --surface:#FFFFFF; --surface-2:#EDF0F5; --line:#DCE2EA; --fg:#18212E; --muted:#596577; --faint:#8791A1;
-  --accent:#1D5FAE; --accent-fg:#FFFFFF; --accent-weak:#E2EDFA;
-  --brand-o:#E8673A; --brand-y:#EFCB2F; --brand-g:#9FC14A; --brand-b:#5AA2DB;
-  --st-unused:#1D5FAE; --st-unused-bg:#E2EDFA; --st-ing:#A86A12; --st-ing-bg:#FBEFD6; --st-done:#277A44; --st-done-bg:#DFF1E5;
-  --danger:#B93A27; --danger-bg:#FBE6E1; --overlay:rgba(16,22,32,.42); --shadow:0 10px 30px rgba(20,30,50,.14);
-  --font:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --bg:#F2F4F6; --surface:#FFFFFF; --surface-2:#F2F4F6; --surface-3:#F9FAFB; --line:#E5E8EB; --line-strong:#D1D6DB;
+  --fg:#191F28; --fg-2:#333D4B; --muted:#4E5968; --faint:#8B95A1; --disabled:#B0B8C1;
+  --accent:#3182F6; --accent-press:#1B64DA; --accent-fg:#FFFFFF; --accent-weak:#E8F3FF;
+  --st-unused:#4E5968; --st-unused-bg:#F2F4F6; --st-unused-bar:#D1D6DB;
+  --st-ing:#3182F6; --st-ing-bg:#E8F3FF;
+  --st-done:#0B7A3E; --st-done-bg:#E3F5EA;
+  --warn-bg:#FFF3E3; --danger:#F04452; --danger-bg:#FEECEE;
+  --toast-bg:#191F28; --toast-fg:#FFFFFF;
+  --overlay:rgba(0,0,0,.4);
+  --shadow-1:0 1px 2px rgba(0,19,43,.04),0 1px 1px rgba(0,19,43,.04);
+  --shadow-2:0 4px 12px rgba(0,19,43,.06),0 1px 2px rgba(0,19,43,.04);
+  --shadow-3:0 12px 32px rgba(0,19,43,.10),0 2px 6px rgba(0,19,43,.06);
+  --shadow-toast:0 8px 24px rgba(0,19,43,.16);
+  --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",Roboto,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --ease:cubic-bezier(.22,.61,.36,1);
   --logo-bg:transparent; --logo-pad:0;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#11151C; --surface:#19202A; --surface-2:#222B37; --line:#2E3846; --fg:#E5EAF1; --muted:#A1ADBD;
-  --faint:#768294; --accent:#6EA9EE; --accent-fg:#0E1622; --accent-weak:#1B2E47;
-  --st-unused:#7FB3F0; --st-unused-bg:#1B2E47; --st-ing:#E6B25A; --st-ing-bg:#3A2E17; --st-done:#6CC98C; --st-done-bg:#183424;
-  --danger:#F08A76; --danger-bg:#3D211C; --overlay:rgba(0,0,0,.6); --shadow:0 10px 30px rgba(0,0,0,.5); --logo-bg:#F4F6F9; --logo-pad:4px 10px; color-scheme:dark}}
+  --bg:#111114; --surface:#202027; --surface-2:#2C2C35; --surface-3:#17171C; --line:#3C3C47; --line-strong:#4D4D59;
+  --fg:#FFFFFF; --fg-2:#E4E4E5; --muted:#C3C3C6; --faint:#9E9EA4; --disabled:#62626D;
+  --accent:#3485FA; --accent-press:#2B6FD6; --accent-fg:#FFFFFF; --accent-weak:#202C4D;
+  --st-unused:#C3C3C6; --st-unused-bg:#2C2C35; --st-unused-bar:#4D4D59;
+  --st-ing:#7DB0FF; --st-ing-bg:#202C4D;
+  --st-done:#5BCB8E; --st-done-bg:#163021;
+  --warn-bg:#3A2B14; --danger:#FF6B76; --danger-bg:#3B1D22;
+  --toast-bg:#3C3C47; --toast-fg:#FFFFFF;
+  --overlay:rgba(0,0,0,.56);
+  --shadow-1:0 1px 2px rgba(0,0,0,.3); --shadow-2:0 4px 12px rgba(0,0,0,.35); --shadow-3:0 12px 32px rgba(0,0,0,.45); --shadow-toast:0 8px 24px rgba(0,0,0,.5);
+  --logo-bg:#F2F4F6; --logo-pad:6px 12px; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#11151C; --surface:#19202A; --surface-2:#222B37; --line:#2E3846; --fg:#E5EAF1; --muted:#A1ADBD;
-  --faint:#768294; --accent:#6EA9EE; --accent-fg:#0E1622; --accent-weak:#1B2E47;
-  --st-unused:#7FB3F0; --st-unused-bg:#1B2E47; --st-ing:#E6B25A; --st-ing-bg:#3A2E17; --st-done:#6CC98C; --st-done-bg:#183424;
-  --danger:#F08A76; --danger-bg:#3D211C; --overlay:rgba(0,0,0,.6); --shadow:0 10px 30px rgba(0,0,0,.5); --logo-bg:#F4F6F9; --logo-pad:4px 10px; color-scheme:dark}
+  --bg:#111114; --surface:#202027; --surface-2:#2C2C35; --surface-3:#17171C; --line:#3C3C47; --line-strong:#4D4D59;
+  --fg:#FFFFFF; --fg-2:#E4E4E5; --muted:#C3C3C6; --faint:#9E9EA4; --disabled:#62626D;
+  --accent:#3485FA; --accent-press:#2B6FD6; --accent-fg:#FFFFFF; --accent-weak:#202C4D;
+  --st-unused:#C3C3C6; --st-unused-bg:#2C2C35; --st-unused-bar:#4D4D59;
+  --st-ing:#7DB0FF; --st-ing-bg:#202C4D;
+  --st-done:#5BCB8E; --st-done-bg:#163021;
+  --warn-bg:#3A2B14; --danger:#FF6B76; --danger-bg:#3B1D22;
+  --toast-bg:#3C3C47; --toast-fg:#FFFFFF;
+  --overlay:rgba(0,0,0,.56);
+  --shadow-1:0 1px 2px rgba(0,0,0,.3); --shadow-2:0 4px 12px rgba(0,0,0,.35); --shadow-3:0 12px 32px rgba(0,0,0,.45); --shadow-toast:0 8px 24px rgba(0,0,0,.5);
+  --logo-bg:#F2F4F6; --logo-pad:6px 12px; color-scheme:dark}
 
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.5;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 96px}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.5;letter-spacing:-.005em;-webkit-font-smoothing:antialiased;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 112px}
 .wrap{max-width:1360px;margin:0 auto}
-button,input,select,textarea{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.mono{font-family:var(--mono);font-size:12.5px;letter-spacing:.02em}
+input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;cursor:pointer}
+.mono{font-family:var(--mono);font-size:13px;letter-spacing:.01em}
 .num{font-variant-numeric:tabular-nums}
-h1,h2,h3{text-wrap:balance;margin:0}
+h1,h2,h3,h4{text-wrap:balance;margin:0;letter-spacing:-.02em}
 
-/* prototype banner */
-.proto{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:10px 0;color:var(--muted);font-size:12.5px;border-bottom:1px dashed var(--line)}
-.proto b{color:var(--fg)}
-.proto label{display:flex;gap:8px;align-items:center}
-.proto a{color:var(--accent)}
+/* prototype info strip (bottom-info 스타일) */
+.proto{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-top:16px;padding:10px 16px;border-radius:14px;background:var(--accent-weak);color:var(--fg-2);font-size:13px}
+.proto b{color:var(--accent);font-weight:700}
+.proto label{display:flex;gap:8px;align-items:center;font-weight:600}
+.proto select{height:32px;border:0;border-radius:10px;background:var(--surface);padding:0 8px;font-size:13px}
+.proto a{color:var(--accent);font-weight:600;text-decoration:none}
 
 /* header */
-.hdr{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0 14px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:14px;min-width:0}
-.logo{display:inline-flex;align-items:center;background:var(--logo-bg);border-radius:8px;padding:var(--logo-pad)}
-.logo img{display:block;height:34px;width:auto}
-.brand .div{width:1px;height:22px;background:var(--line)}
-.brand h1{font-size:17px;font-weight:700}
-.hdr-r{display:flex;align-items:center;gap:10px}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--surface-2);color:var(--muted);font-size:12px;font-weight:500;white-space:nowrap}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 0 20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:16px;min-width:0}
+.logo{display:inline-flex;align-items:center;background:var(--logo-bg);border-radius:12px;padding:var(--logo-pad)}
+.logo img{display:block;height:32px;width:auto}
+.brand .div{width:1px;height:20px;background:var(--line-strong)}
+.brand h1{font-size:20px;font-weight:700}
+.hdr-r{display:flex;align-items:center;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:var(--surface);color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap}
 
-/* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500;white-space:nowrap}
-.btn:hover{background:var(--surface-2)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
-.btn.primary:hover{filter:brightness(1.08)}
-.btn.sm{height:30px;padding:0 10px;font-size:13px}
-.btn.ghost{border-color:transparent;background:transparent}
-.btn.ghost:hover{background:var(--surface-2)}
-.btn.danger{color:var(--danger);border-color:var(--danger)}
+/* buttons — XL/L/M/S 라운드 사다리, 블루 채움은 화면당 하나 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border-radius:12px;border:0;background:var(--surface-2);color:var(--fg);cursor:pointer;font-size:15px;font-weight:600;white-space:nowrap;transition:background-color .2s var(--ease),filter .12s var(--ease)}
+.btn:hover{background:var(--line)}
+.btn:active{filter:brightness(.9)}
+.btn.primary{background:var(--accent);color:var(--accent-fg)}
+.btn.primary:hover{background:var(--accent-press)}
+.btn.sm{height:32px;padding:0 12px;border-radius:10px;font-size:13px}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.ghost:hover{background:var(--accent-weak)}
+.btn.danger{background:var(--danger-bg);color:var(--danger)}
 .btn.danger.fill{background:var(--danger);color:#fff}
-.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
-.icon-btn{width:30px;height:30px;padding:0;border-radius:6px;border:0;background:transparent;cursor:pointer;color:var(--muted);font-size:18px;line-height:1}
+.btn:disabled{opacity:.3;cursor:not-allowed;filter:none}
+.icon-btn{width:32px;height:32px;padding:0;border-radius:10px;border:0;background:transparent;cursor:pointer;color:var(--faint);font-size:18px;line-height:1;transition:background-color .2s var(--ease)}
 .icon-btn:hover{background:var(--surface-2);color:var(--fg)}
 
-/* summary strip */
-.summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 20px}
-.sum-top{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;margin-bottom:10px}
-.sum-total{font-size:13px;color:var(--muted)}
-.sum-total strong{font-size:24px;color:var(--fg);font-weight:700;margin:0 2px 0 6px}
-.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--muted)}
+/* summary card */
+.summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;background:var(--surface);border-radius:20px;padding:24px}
+.sum-top{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;margin-bottom:14px}
+.sum-total{font-size:15px;color:var(--muted);font-weight:600}
+.sum-total strong{font-size:28px;color:var(--fg);font-weight:700;margin:0 2px 0 8px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
-.legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
-.legend b{color:var(--fg);font-weight:700}
-.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--surface-2)}
+.legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.legend b{color:var(--fg);font-weight:700;font-variant-numeric:tabular-nums}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--surface-2);gap:2px}
 .bar span{display:block;height:100%}
-.sum-note{margin-top:8px;font-size:12px;color:var(--faint)}
-.sum-note a{color:var(--accent);cursor:pointer}
+.sum-note{margin-top:10px;font-size:13px;color:var(--faint)}
+.sum-note a{color:var(--accent);cursor:pointer;font-weight:600}
 .sum-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.sum-actions .btn{height:48px;border-radius:14px;padding:0 20px;font-size:16px;font-weight:700}
 
 /* layout */
-.cols{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;min-width:0}
+.cols{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.panel{background:var(--surface);border-radius:20px;min-width:0;overflow:hidden}
 
 /* tree */
-.tree-h{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 10px}
-.tree-h h2{font-size:14px}
-.tree{list-style:none;margin:0;padding:0 8px 10px}
+.tree-h{display:flex;align-items:center;justify-content:space-between;padding:20px 16px 12px 20px}
+.tree-h h2{font-size:17px;font-weight:700}
+.tree{list-style:none;margin:0;padding:0 8px 12px}
 .tree ul{list-style:none;margin:0;padding:0}
-.node{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px;padding:7px 6px 7px 10px;border-radius:8px;cursor:pointer;position:relative}
-.node:hover{background:var(--surface-2)}
+.node{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:2px 8px;padding:10px 6px 10px 12px;border-radius:12px;cursor:pointer;position:relative;transition:background-color .2s var(--ease)}
+.node:hover{background:var(--surface-3)}
 .node.on{background:var(--accent-weak)}
 .node.on .n-name{color:var(--accent);font-weight:700}
-.node.lv2{padding-left:30px}
-.node.lv2::before{content:"";position:absolute;left:17px;top:0;bottom:50%;width:8px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);border-bottom-left-radius:4px}
-.n-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
-.n-sub{grid-column:1/2;display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--faint)}
-.n-prog{width:46px;height:4px;border-radius:2px;background:var(--surface-2);overflow:hidden}
-.n-prog i{display:block;height:100%;background:var(--st-done)}
-.n-count{font-size:12px;color:var(--muted);grid-row:1/3;grid-column:2}
+.node.lv2{padding-left:32px}
+.node.lv2::before{content:"";position:absolute;left:18px;top:0;bottom:50%;width:8px;border-left:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong);border-bottom-left-radius:4px}
+.n-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:15px}
+.n-sub{grid-column:1/2;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--faint)}
+.n-prog{width:44px;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.n-prog i{display:block;height:100%;background:var(--accent)}
+.n-count{font-size:13px;color:var(--muted);font-weight:600;grid-row:1/3;grid-column:2;font-variant-numeric:tabular-nums}
 .node .icon-btn{grid-row:1/3;grid-column:3;opacity:0}
 .node:hover .icon-btn,.node.on .icon-btn,.node .icon-btn:focus-visible{opacity:1}
-.tree-empty{padding:14px 10px;color:var(--muted);font-size:12.5px;line-height:1.6}
+.tree-empty{margin:4px 4px 8px;padding:16px;border-radius:14px;background:var(--surface-3);color:var(--muted);font-size:13px;line-height:1.6}
 .tree-empty b{color:var(--fg)}
-.tree-sep{height:1px;background:var(--line);margin:8px 6px}
+.tree-sep{height:1px;background:var(--line);margin:8px 8px}
 .node.muted .n-name{color:var(--muted)}
 
 /* main */
-.main-h{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-start;justify-content:space-between;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
-.crumb{font-size:12.5px;color:var(--faint);display:flex;gap:6px;flex-wrap:wrap}
-.crumb a{color:var(--muted);cursor:pointer;text-decoration:none}
-.crumb a:hover{color:var(--accent);text-decoration:underline}
-.main-h h2{font-size:19px;margin-top:2px}
-.meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:12.5px;color:var(--muted)}
-.meta b{color:var(--fg);font-weight:500}
+.main-h{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start;justify-content:space-between;padding:24px 24px 16px}
+.crumb{font-size:13px;color:var(--faint);display:flex;gap:6px;flex-wrap:wrap}
+.crumb a{color:var(--faint);cursor:pointer;text-decoration:none}
+.crumb a:hover{color:var(--accent)}
+.main-h h2{font-size:22px;font-weight:700;margin-top:4px;letter-spacing:-.015em}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:13px;color:var(--muted)}
+.meta b{color:var(--fg);font-weight:600}
 .main-h-r{display:flex;gap:8px;flex-wrap:wrap}
 
-.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 18px}
-.tabs{display:flex;gap:2px;background:var(--surface-2);padding:3px;border-radius:9px;flex-wrap:wrap}
-.tab{border:0;background:transparent;padding:6px 12px;border-radius:7px;cursor:pointer;color:var(--muted);font-weight:500;font-size:13px;display:inline-flex;gap:6px;align-items:center}
-.tab .c{font-size:11.5px;color:var(--faint)}
-.tab.on{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:0 24px 16px}
+.tabs,.seg{display:inline-flex;gap:2px;background:var(--surface-2);padding:4px;border-radius:12px;flex-wrap:wrap}
+.tab,.seg button{border:0;background:transparent;height:32px;padding:0 14px;border-radius:9px;cursor:pointer;color:var(--muted);font-weight:600;font-size:14px;display:inline-flex;gap:6px;align-items:center;transition:background-color .2s var(--ease),color .2s var(--ease)}
+.tab .c{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
+.tab.on,.seg button.on{background:var(--surface);color:var(--fg);box-shadow:var(--shadow-1)}
 .tab.on .c{color:var(--accent)}
 .tools-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .search{position:relative}
-.search input{height:36px;width:240px;max-width:100%;border:1px solid var(--line);border-radius:8px;padding:0 30px 0 12px;background:var(--surface)}
-.search button{position:absolute;right:4px;top:5px}
+.search input{height:40px;width:260px;max-width:100%;border:1px solid transparent;border-radius:12px;padding:0 34px 0 14px;background:var(--surface-2);font-size:14px;transition:background-color .2s var(--ease),border-color .2s var(--ease)}
+.search input::placeholder{color:var(--faint)}
+.search input:focus{outline:0;background:var(--surface);border-color:var(--accent);box-shadow:0 0 0 .5px var(--accent)}
+.search button{position:absolute;right:4px;top:4px}
 
 .table-wrap{overflow-x:auto;border-top:1px solid var(--line)}
 table{width:100%;border-collapse:collapse}
 .list{min-width:900px}
-.list th{position:sticky;top:0;background:var(--surface-2);text-align:left;font-size:12px;font-weight:500;color:var(--muted);padding:9px 10px;white-space:nowrap}
-.list td{padding:10px;border-top:1px solid var(--line);vertical-align:middle}
-.list tr:hover td{background:color-mix(in srgb,var(--surface-2) 45%,transparent)}
+.list th{position:sticky;top:0;background:var(--surface);text-align:left;font-size:13px;font-weight:600;color:var(--faint);padding:12px;white-space:nowrap;border-bottom:1px solid var(--line)}
+.list td{padding:14px 12px;border-top:1px solid var(--line);vertical-align:middle;font-size:14px}
+.list tbody tr:first-child td{border-top:0}
+.list tr:hover td{background:var(--surface-3)}
 .list tr.sel td{background:var(--accent-weak)}
-.list .c-chk{width:40px;text-align:center}
-.list .c-act{text-align:right;white-space:nowrap;width:130px}
-.org{color:var(--muted);font-size:13px}
-.org.none{color:var(--faint);font-style:italic}
-.nm{font-weight:500}
-.dim{color:var(--faint)}
-.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
-.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.list .c-chk{width:44px;text-align:center;padding-left:20px}
+.list .c-act{text-align:right;white-space:nowrap;width:140px;padding-right:20px}
+.org{color:var(--muted)}
+.org.none{color:var(--faint)}
+.nm{font-weight:600}
+.dim{color:var(--disabled)}
+.pill{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap}
 .p-unused{color:var(--st-unused);background:var(--st-unused-bg)}
 .p-ing{color:var(--st-ing);background:var(--st-ing-bg)}
 .p-done{color:var(--st-done);background:var(--st-done-bg)}
-.sent{font-size:11.5px;color:var(--muted);margin-top:3px}
+.sent{font-size:12px;color:var(--muted);margin-top:4px}
 .sent.no{color:var(--faint)}
 .type{font-family:var(--mono);font-weight:500}
-.empty{padding:48px 16px;text-align:center;color:var(--muted)}
-.list-f{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
-.list-f select{height:30px;border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:0 6px}
+.empty{padding:56px 16px;text-align:center;color:var(--muted)}
+.list-f{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 24px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.list-f select{height:32px;border:0;border-radius:10px;background:var(--surface-2);padding:0 8px;font-size:13px}
 
-/* bulk bar */
-.bulk{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--fg);color:var(--bg);padding:8px 8px 8px 16px;border-radius:12px;box-shadow:var(--shadow);max-width:calc(100% - 32px)}
+/* bulk action bar */
+.bulk{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--toast-bg);color:var(--toast-fg);padding:10px 10px 10px 20px;border-radius:20px;box-shadow:var(--shadow-toast);max-width:calc(100% - 32px)}
 .bulk .cnt{font-weight:700;margin-right:6px}
-.bulk .btn{background:transparent;border-color:color-mix(in srgb,var(--bg) 35%,transparent);color:var(--bg)}
-.bulk .btn:hover{background:color-mix(in srgb,var(--bg) 14%,transparent)}
-.bulk .btn.primary{background:var(--bg);color:var(--fg);border-color:var(--bg)}
-.bulk .hint{font-size:12px;opacity:.75}
+.bulk .btn{background:rgba(255,255,255,.12);color:var(--toast-fg)}
+.bulk .btn:hover{background:rgba(255,255,255,.2)}
+.bulk .btn.primary{background:var(--accent);color:#fff}
+.bulk .btn.primary:hover{background:var(--accent-press)}
+.bulk .hint{font-size:12px;opacity:.7}
 
-/* popover menu */
-.menu{position:absolute;z-index:50;min-width:190px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:5px}
-.menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:6px;cursor:pointer}
+/* menu (trigger 근처에 펼침) */
+.menu{position:absolute;z-index:50;min-width:200px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-2);padding:6px}
+.menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:15px;font-weight:500}
 .menu button:hover:not(:disabled){background:var(--surface-2)}
 .menu button.danger{color:var(--danger)}
-.menu button:disabled{color:var(--faint);cursor:not-allowed}
-.menu small{display:block;font-size:11.5px;color:var(--faint);margin-top:1px}
-.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.menu button:disabled{opacity:.3;cursor:not-allowed}
+.menu small{display:block;font-size:12px;color:var(--faint);margin-top:2px;font-weight:400}
+.menu hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
 
-/* drawer */
+/* drawer (sheet) */
 .overlay{position:fixed;inset:0;background:var(--overlay);z-index:60}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);z-index:61;background:var(--surface);display:flex;flex-direction:column;box-shadow:var(--shadow);
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);z-index:61;background:var(--surface);display:flex;flex-direction:column;box-shadow:var(--shadow-3);border-radius:24px 0 0 24px;
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-inset-right,0px)}
-.d-h{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line)}
-.d-h h3{font-size:17px}
-.d-h p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
-.d-b{flex:1;overflow:auto;padding:18px 22px;display:flex;flex-direction:column;gap:18px}
-.d-f{display:flex;justify-content:flex-end;gap:8px;padding:14px 22px;border-top:1px solid var(--line);align-items:center}
-.d-f .grow{flex:1;color:var(--muted);font-size:12.5px}
+.d-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:28px 24px 8px}
+.d-h h3{font-size:22px;font-weight:700;letter-spacing:-.015em}
+.d-h p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.d-b{flex:1;overflow:auto;padding:16px 24px 24px;display:flex;flex-direction:column;gap:24px}
+.d-f{display:flex;justify-content:flex-end;gap:8px;padding:16px 24px 20px;align-items:center;border-top:1px solid var(--line)}
+.d-f .btn{height:48px;border-radius:14px;padding:0 22px;font-size:16px;font-weight:700}
+.d-f .grow{flex:1;color:var(--muted);font-size:13px}
 .sec{display:flex;flex-direction:column;gap:12px}
-.sec-t{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em}
-.fld{display:flex;flex-direction:column;gap:5px}
-.fld label{font-size:13px;font-weight:500}
-.fld label .req{color:var(--danger);margin-left:2px}
-.fld input[type=text],.fld input[type=password],.fld input[type=number],.fld select,.fld textarea{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 11px;background:var(--surface);width:100%}
-.fld textarea{height:110px;padding:9px 11px;resize:vertical}
-.fld .help{font-size:12px;color:var(--faint)}
-.fld .err{font-size:12px;color:var(--danger)}
-.fld.bad input,.fld.bad select,.fld.bad textarea{border-color:var(--danger)}
+.sec-t{font-size:13px;font-weight:700;color:var(--faint)}
+.fld{display:flex;flex-direction:column;gap:8px}
+.fld label{font-size:14px;font-weight:600;color:var(--fg-2)}
+.fld label .req{color:var(--accent);margin-left:2px}
+.fld input[type=text],.fld input[type=password],.fld input[type=number],.fld select,.fld textarea{height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--surface-2);width:100%;font-size:15px;transition:background-color .2s var(--ease),border-color .2s var(--ease)}
+.fld input::placeholder,.fld textarea::placeholder{color:var(--faint)}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:0;background:var(--surface);border-color:var(--accent);box-shadow:0 0 0 .5px var(--accent)}
+.fld input:disabled{opacity:.5}
+.fld textarea{height:120px;padding:12px 14px;resize:vertical}
+.fld .help{font-size:13px;color:var(--faint)}
+.fld .err{font-size:13px;color:var(--danger)}
+.fld.bad input,.fld.bad select,.fld.bad textarea{border-color:var(--danger);box-shadow:0 0 0 .5px var(--danger)}
 .row{display:flex;gap:8px;align-items:flex-start}
 .row>*{min-width:0}
 .row .grow{flex:1}
-.seg{display:inline-flex;background:var(--surface-2);padding:3px;border-radius:9px;gap:2px}
-.seg button{border:0;background:transparent;padding:6px 14px;border-radius:7px;cursor:pointer;color:var(--muted);font-weight:500}
-.seg button.on{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.box{border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.box table td,.box table th{padding:8px 10px;border-top:1px solid var(--line);font-size:13px;text-align:left}
-.box table th{border-top:0;background:var(--surface-2);font-weight:500;color:var(--muted);font-size:12px}
-.callout{background:var(--surface-2);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--muted)}
+.row .btn{height:48px;border-radius:12px}
+.box{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.box table td,.box table th{padding:10px 14px;border-top:1px solid var(--line);font-size:14px;text-align:left}
+.box table th{border-top:0;background:var(--surface-3);font-weight:600;color:var(--faint);font-size:13px}
+.callout{background:var(--surface-2);border-radius:14px;padding:14px 16px;font-size:14px;color:var(--muted)}
 .callout b{color:var(--fg)}
-.check{display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:500}
-.check input{width:16px;height:16px}
+.check{display:flex;gap:10px;align-items:center;cursor:pointer;font-weight:600;font-size:15px}
+.d-b details summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:600}
 
 /* dialog */
-.dlg{position:fixed;z-index:70;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100% - 32px));background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:22px}
-.dlg h3{font-size:16px;margin-bottom:8px}
-.dlg p{margin:0 0 18px;color:var(--muted)}
-.dlg p.warn{background:var(--st-ing-bg);color:var(--fg);padding:10px 12px;border-radius:8px;font-size:13px;margin-top:-6px}
-.void{font-size:11.5px;color:var(--danger);margin-top:2px}
-.dlg .acts{display:flex;justify-content:flex-end;gap:8px}
+.dlg{position:fixed;z-index:70;left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,calc(100% - 32px));background:var(--surface);border-radius:20px;box-shadow:var(--shadow-3);padding:24px}
+.dlg h3{font-size:20px;font-weight:700;margin-bottom:8px}
+.dlg p{margin:0 0 20px;color:var(--muted);font-size:15px}
+.dlg p.warn{background:var(--warn-bg);color:var(--fg-2);padding:12px 14px;border-radius:12px;font-size:14px;margin-top:-8px}
+.dlg .acts{display:flex;gap:8px}
+.dlg .acts .btn{flex:1;height:48px;border-radius:14px;font-size:16px;font-weight:700}
+.void{font-size:12px;color:var(--danger);margin-top:2px}
 
 /* toast */
-.toast{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:80;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;box-shadow:var(--shadow);font-weight:500;max-width:calc(100% - 32px)}
+.toast{position:fixed;top:calc(20px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:80;background:var(--toast-bg);color:var(--toast-fg);padding:14px 20px;border-radius:14px;box-shadow:var(--shadow-toast);font-weight:600;font-size:15px;max-width:calc(100% - 32px);display:flex;gap:10px;align-items:center}
 
 /* doc section */
-.doc{margin-top:56px;display:flex;flex-direction:column;gap:28px}
-.doc h2{font-size:22px}
-.doc h3{font-size:16px;margin-bottom:10px}
-.doc .lead{color:var(--muted);max-width:68ch;margin:6px 0 0}
+.doc{margin-top:64px;display:flex;flex-direction:column;gap:32px}
+.doc h2{font-size:24px;font-weight:700}
+.doc h3{font-size:18px;font-weight:700;margin-bottom:12px}
+.doc .lead{color:var(--muted);max-width:68ch;margin:8px 0 0}
 .changes{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
-.chg{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
-.chg h4{margin:0 0 8px;font-size:14.5px}
-.chg .ba{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:13px}
-.chg .ba dt{font-size:11.5px;font-weight:700;color:var(--faint);padding-top:2px}
+.chg{background:var(--surface);border-radius:20px;padding:20px}
+.chg h4{margin:0 0 10px;font-size:16px;font-weight:700}
+.chg .ba{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:14px;margin:0}
+.chg .ba dt{font-size:12px;font-weight:700;color:var(--faint);padding-top:2px}
 .chg .ba dd{margin:0;color:var(--muted)}
 .chg .ba dd.after{color:var(--fg)}
-.map{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+.map{background:var(--surface);border-radius:20px;overflow-x:auto}
 .map table{min-width:720px}
-.map th,.map td{padding:10px 14px;border-top:1px solid var(--line);text-align:left;font-size:13px;vertical-align:top}
-.map th{border-top:0;background:var(--surface-2);color:var(--muted);font-weight:500;font-size:12px}
-.map td:first-child{font-weight:500;white-space:nowrap}
-.tag{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--surface-2);color:var(--muted);margin-left:6px;white-space:nowrap}
+.map th,.map td{padding:12px 16px;border-top:1px solid var(--line);text-align:left;font-size:14px;vertical-align:top}
+.map th{border-top:0;color:var(--faint);font-weight:600;font-size:13px}
+.map td:first-child{font-weight:600;white-space:nowrap}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--surface-2);color:var(--muted);margin-left:6px;white-space:nowrap}
 .tag.new{background:var(--accent-weak);color:var(--accent)}
-.todo{margin:0;padding-left:20px;color:var(--muted);display:flex;flex-direction:column;gap:6px;max-width:80ch}
+.todo{margin:0;padding:20px 20px 20px 40px;background:var(--surface);border-radius:20px;color:var(--muted);display:flex;flex-direction:column;gap:10px;font-size:14px}
 .todo b{color:var(--fg)}
 
 @media (max-width:900px){
   .cols{grid-template-columns:1fr}
-  .tree-panel .tree{max-height:240px;overflow:auto}
+  .tree-panel .tree{max-height:260px;overflow:auto}
   .summary{grid-template-columns:1fr}
-  .sum-actions{justify-content:flex-start}
-  .search input{width:100%}
+  .sum-actions{justify-content:stretch}
+  .sum-actions .btn{flex:1}
   .search,.tools-r{width:100%}
+  .search input{width:100%}
   .tools-r>.search{flex:1}
+  .drawer{border-radius:0}
 }
 @media (prefers-reduced-motion:no-preference){
-  .drawer{animation:slide .18s ease-out}
-  .toast{animation:fade .18s ease-out}
-  @keyframes slide{from{transform:translateX(24px);opacity:.6}}
+  .drawer{animation:slide .32s var(--ease)}
+  .dlg{animation:pop .2s var(--ease)}
+  .toast{animation:fade .2s var(--ease)}
+  @keyframes slide{from{transform:translateX(32px);opacity:.4}}
+  @keyframes pop{from{opacity:0;transform:translate(-50%,-48%)}}
   @keyframes fade{from{opacity:0;transform:translate(-50%,-6px)}}
 }
 </style>
 
 <div class="wrap">
   <div class="proto">
-    <span><b>개편안 프로토타입</b> · 실제로 눌러볼 수 있습니다. 분류가 없고 검사코드 18개가 모두 미사용인 예시 상태에서 시작하며, 새로고침하면 처음으로 돌아갑니다.</span>
+    <span><b>개편안 프로토타입</b> · 실제로 눌러볼 수 있어요. 분류가 없고 검사코드 18개가 모두 미사용인 예시 상태에서 시작하며, 새로고침하면 처음으로 돌아가요.</span>
     <span style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
       <label for="roleSel">권한별 화면 보기
         <select id="roleSel">
@@ -452,7 +491,7 @@ function renderHeader(){
 function renderSummary(){
   const k=cnt(scoped());const none=scoped().filter(c=>!c.g1).length;
   $('#sTotal').textContent=k.total;
-  const seg=[['unused','var(--st-unused)'],['ing','var(--st-ing)'],['done','var(--st-done)']];
+  const seg=[['unused','var(--st-unused-bar)'],['ing','var(--st-ing)'],['done','var(--st-done)']];
   $('#sLegend').innerHTML=seg.map(([s,col])=>`<span><i style="background:${col}"></i>${ST[s]} <b class="num">${k[s]}</b></span>`).join('');
   $('#sBar').innerHTML=seg.map(([s,col])=>k[s]?`<span style="width:${k[s]/k.total*100}%;background:${col}" title="${ST[s]} ${k[s]}"></span>`:'').join('');
   $('#sNote').innerHTML=S.level==9&&none?`조직이 지정되지 않은 코드 ${none}개 · <a id="goNone">보기</a>`:'미사용 = 아직 아무도 검사를 시작하지 않은 코드';
@@ -471,7 +510,7 @@ function renderTree(){
   let h='';
   if(S.level==9){const k=cnt(scoped());h+=`<li><div class="node${S.sel=='all'?' on':''}" data-id="all" tabindex="0" role="button"><span class="n-name">${COMPANY} 전체</span><span class="n-sub">완료 ${k.done}/${k.total}</span><span class="n-count num">${k.total}</span></div></li><li class="tree-sep" aria-hidden="true"></li>`}
   h+=roots().map(g=>nodeHTML(g,1)).join('');
-  if(S.level==9&&!G.length)h+=`<li class="tree-empty">아직 분류가 없습니다.<br>위의 <b>+ 1차 분류</b>로 첫 그룹을 만들고, 만들 때 코드를 배정해 보세요.</li>`;
+  if(S.level==9&&!G.length)h+=`<li class="tree-empty">아직 분류가 없어요.<br>위의 <b>+ 1차 분류</b>로 첫 그룹을 만들면서 코드를 배정할 수 있어요.</li>`;
   if(S.level==9){const n=C.filter(c=>!c.g1).length;h+=`<li class="tree-sep" aria-hidden="true"></li><li><div class="node muted${S.sel=='none'?' on':''}" data-id="none" tabindex="0" role="button"><span class="n-name">조직 미지정</span><span class="n-sub">아직 조직에 배정하지 않은 코드</span><span class="n-count num">${n}</span></div></li>`}
   $('#tree').innerHTML=h;
 }
@@ -487,7 +526,7 @@ function renderMain(){
   const tabs=[['all','전체',k.total],['unused','미사용',k.unused],['ing','검사중',k.ing],['done','완료',k.done]];
   $('#tabs').innerHTML=tabs.map(([id,l,c])=>`<button class="tab${S.tab==id?' on':''}" role="tab" aria-selected="${S.tab==id}" data-tab="${id}">${l}<span class="c num">${c}</span></button>`).join('');
   const v=visible();
-  $('#rows').innerHTML=v.length?v.map(rowHTML).join(''):`<tr><td colspan="9" class="empty">${S.q?'"'+esc(S.q)+'"에 맞는 코드가 없습니다. 검색어를 지우거나 다른 조직을 골라 보세요.':'이 조직에 해당하는 코드가 없습니다.'}</td></tr>`;
+  $('#rows').innerHTML=v.length?v.map(rowHTML).join(''):`<tr><td colspan="9" class="empty">${S.q?'"'+esc(S.q)+'"에 맞는 코드가 없어요. 검색어를 지우거나 다른 조직을 골라 주세요.':'이 조직에 해당하는 코드가 없어요.'}</td></tr>`;
   $('#fCount').textContent=`총 ${v.length}건 · 1 / 1 페이지`;
   const all=v.length&&v.every(c=>S.chk.has(c.uid));$('#chkAll').checked=!!all;$('#chkAll').indeterminate=!all&&v.some(c=>S.chk.has(c.uid));
   $('#qClear').hidden=!S.q;
@@ -518,8 +557,8 @@ function renderBulk(){
     <button class="btn sm" id="bSend" ${k.unused?'':'disabled'}>발송 (미사용 ${k.unused}건)</button>
     ${S.level==9?'<button class="btn sm" id="bMove">소속 변경</button>':''}
     <button class="btn sm" id="bClear">선택 해제</button>
-    ${k.done&&k.done<sel.length?`<span class="hint">리포트에는 완료 인원만 포함됩니다</span>`:''}`;
-  $('#bReport').onclick=()=>toast(`선택한 완료 인원 ${k.done}명으로 조직리포트를 새 탭에서 엽니다`);
+    ${k.done&&k.done<sel.length?`<span class="hint">리포트에는 완료 인원만 포함돼요</span>`:''}`;
+  $('#bReport').onclick=()=>toast(`선택한 완료 인원 ${k.done}명으로 조직리포트를 새 탭에서 열어요`);
   $('#bSend').onclick=()=>openSend(sel.filter(c=>c.st=='unused'));
   if($('#bMove'))$('#bMove').onclick=()=>openMove(sel);
   $('#bClear').onclick=()=>{S.chk.clear();render()};
@@ -547,18 +586,18 @@ function nodeMenu(id,anchor){
   if(n.lv==1&&S.level>=8)items.push({label:'2차 분류 추가',run:()=>openGroup('add2',id)});
   items.push({label:'분류 정보 수정',run:()=>openGroup('edit',id)});
   const canDel=(n.lv==1&&S.level==9)||(n.lv==2&&S.level>=8);
-  if(canDel){items.push('-');items.push({label:'분류 삭제',danger:true,disabled:used>0,note:used>0?`검사를 시작한 코드 ${used}개가 있어 삭제할 수 없습니다`:'',run:()=>confirmDlg(`'${n.name}' 분류를 삭제할까요?`,'이 분류에 배정된 미사용 코드는 상위 분류로 돌아갑니다.','삭제',()=>delGroup(id))})}
+  if(canDel){items.push('-');items.push({label:'분류 삭제',danger:true,disabled:used>0,note:used>0?`검사를 시작한 코드 ${used}개가 있어 삭제할 수 없어요`:'',run:()=>confirmDlg(`'${n.name}' 분류를 삭제할까요?`,'이 분류에 배정된 미사용 코드는 상위 분류로 돌아가요.','삭제',()=>delGroup(id))})}
   openMenu(anchor,items);
 }
 function rowMenu(uid,anchor){
   const c=C.find(x=>x.uid==uid);const items=[];
   if(c.st=='unused'){items.push({label:'알림톡으로 발송',run:()=>openSend([c],'kakao')});items.push({label:'메일로 발송',run:()=>openSend([c],'mail')})}
-  if(c.st=='done')items.push({label:'결과 보기',note:'기본/상세 리포트 (기존 링크)',run:()=>toast(c.code+' 결과 리포트를 새 탭에서 엽니다')});
+  if(c.st=='done')items.push({label:'결과 보기',note:'기본/상세 리포트 (기존 링크)',run:()=>toast(c.code+' 결과 리포트를 새 탭에서 열어요')});
   if(S.level==9)items.push({label:'소속 변경',run:()=>openMove([c])});
   if(c.st=='unused'&&c.g1){const from=orgLabel(c),tg=cancelTarget(c),to=tg.label;
-    const warn=c.sent?`이 코드는 ${c.sent.to}님에게 ${c.sent.t=='kakao'?'알림톡':'메일'}으로 보낸 적이 있습니다. 할당을 취소해도 ${c.sent.to}님은 이 코드로 검사를 진행할 수 있습니다. 코드의 발송 표시는 초기화되고, 발송 이력에는 '할당 취소됨'으로 남습니다.`:'';
-    items.push('-');items.push({label:'할당 취소',note:`'${to}'(으)로 돌아갑니다`,danger:true,run:()=>confirmDlg('할당을 취소할까요?',`${c.code} 코드가 '${from}'에서 '${to}'(으)로 돌아갑니다.`+(tg.own?' 내 그룹의 코드를 반납하는 것이므로, 취소 후에는 이 코드가 내 목록에서 보이지 않습니다.':''),'할당 취소',()=>cancelAssign(c),warn)})}
-  if(c.st=='ing')items.unshift({label:'검사 진행 중',disabled:true,note:'완료되면 결과를 볼 수 있습니다',run:()=>{}});
+    const warn=c.sent?`이 코드는 ${c.sent.to}님에게 ${c.sent.t=='kakao'?'알림톡':'메일'}으로 보낸 적이 있어요. 할당을 취소해도 ${c.sent.to}님은 이 코드로 검사를 진행할 수 있어요. 코드의 발송 표시는 초기화되고, 발송 이력에는 '할당 취소됨'으로 남아요.`:'';
+    items.push('-');items.push({label:'할당 취소',note:`'${to}'(으)로 돌아가요`,danger:true,run:()=>confirmDlg('할당을 취소할까요?',`${c.code} 코드가 '${from}'에서 '${to}'(으)로 돌아가요.`+(tg.own?' 내 그룹의 코드를 반납하는 것이므로, 취소 후에는 이 코드가 내 목록에서 보이지 않아요.':''),'할당 취소',()=>cancelAssign(c),warn)})}
+  if(c.st=='ing')items.unshift({label:'검사 진행 중',disabled:true,note:'완료되면 결과를 볼 수 있어요',run:()=>{}});
   openMenu(anchor,items);
 }
 
@@ -575,7 +614,7 @@ function cancelAssign(c){
   c.g1=tg.g1;c.g2=tg.g2;
   c.sent=null;
   HIST.forEach(h=>{if(h.codes.includes(c.code)&&!h.voided.includes(c.code))h.voided.push(c.code)});
-  S.chk.delete(c.uid);render();toast(`할당을 취소했습니다 · '${to}'(으)로 이동${had?' · 발송 표시 초기화':''}`);
+  S.chk.delete(c.uid);render();toast(`할당을 취소했어요 · '${to}'(으)로 이동${had?' · 발송 표시 초기화':''}`);
 }
 function confirmDlg(title,body,okLabel,ok,warn){
   const ov=document.createElement('div');ov.className='overlay dlg-ov';ov.style.zIndex=69;ov.onclick=closeDlg;
@@ -605,8 +644,8 @@ function histHTML(){
   const tot=HIST.reduce((a,h)=>a+h.total,0),ns=HIST.reduce((a,h)=>a+resendCount(h),0);
   return `<div class="callout">발송 이력 <b>${HIST.length}</b>건 · 전체 대상 <b>${tot}</b>명 · 미진행 <b>${ns}</b>명</div>
     <div class="box"><table><thead><tr><th>발송일시</th><th>수단</th><th>결과</th><th>검사 상태</th><th></th></tr></thead><tbody>
-    ${HIST.length?'':'<tr><td colspan="5" class="dim" style="text-align:center;padding:16px">아직 발송 이력이 없습니다</td></tr>'}${HIST.map((h,i)=>{const rs=resendCount(h);return `<tr><td class="num">${esc(h.d.slice(5))}</td><td>${h.t=='kakao'?'알림톡':'메일'}</td><td>${h.ok}/${h.total} 성공${h.voided.length?`<div class="void">할당 취소됨 ${h.voided.length}건</div>`:''}</td><td>${rs?'미진행 '+rs:'모두 진행'}</td><td>${rs?`<button class="btn sm" data-resend="${i}">재발송</button>`:'<span class="dim">-</span>'}</td></tr>`}).join('')}
-    </tbody></table></div><div class="help" style="font-size:12px;color:var(--faint)">재발송은 검사를 시작하지 않은 대상에게만 기존 내용으로 다시 보냅니다. 할당 취소된 코드는 이력에만 남고 재발송 대상에서 빠집니다.</div>`;
+    ${HIST.length?'':'<tr><td colspan="5" class="dim" style="text-align:center;padding:16px">아직 발송 이력이 없어요</td></tr>'}${HIST.map((h,i)=>{const rs=resendCount(h);return `<tr><td class="num">${esc(h.d.slice(5))}</td><td>${h.t=='kakao'?'알림톡':'메일'}</td><td>${h.ok}/${h.total} 성공${h.voided.length?`<div class="void">할당 취소됨 ${h.voided.length}건</div>`:''}</td><td>${rs?'미진행 '+rs:'모두 진행'}</td><td>${rs?`<button class="btn sm" data-resend="${i}">재발송</button>`:'<span class="dim">-</span>'}</td></tr>`}).join('')}
+    </tbody></table></div><div class="help" style="font-size:12px;color:var(--faint)">재발송은 검사를 시작하지 않은 대상에게만 기존 내용으로 다시 보내요. 할당 취소된 코드는 이력에만 남고 재발송 대상에서 빠져요.</div>`;
 }
 
 /* send */
@@ -621,36 +660,36 @@ function openSend(fixed,type){
   type=type||'kakao';const isFixed=fixed&&fixed.length;let recips=[];
   const sendBody=`
     <div class="fld"><label>발송 수단</label><div class="seg" id="sType"><button data-t="kakao">알림톡</button><button data-t="mail">메일</button></div></div>
-    ${isFixed?`<div class="callout">선택한 미사용 코드 <b>${fixed.length}건</b>을 각 수신자에게 보냅니다.</div>
+    ${isFixed?`<div class="callout">선택한 미사용 코드 <b>${fixed.length}건</b>을 각 수신자에게 보내요.</div>
       <div class="sec">${fixed.map((c,i)=>`<div class="fld"><label for="fx${i}"><span class="mono">${esc(c.code)}</span> <span class="dim" style="font-weight:400">${c.g1?esc(orgLabel(c)):'조직 미지정'}</span></label><div class="row"><input id="fx${i}n" type="text" placeholder="수신자 이름" value="${c.sent?esc(c.sent.to):''}" class="grow" aria-label="수신자 이름"><input id="fx${i}" type="text" class="grow cont" placeholder="" aria-label="연락처"></div></div>`).join('')}</div>`:
-    `<div class="fld"><label for="sGroup">발송 그룹<span class="req">*</span></label><select id="sGroup"><option value="">그룹을 선택하세요</option>${groupOptions().map(o=>`<option value="${o.v}" ${o.n?'':'disabled'}>${esc(o.l)} (미사용 ${o.n}개)</option>`).join('')}</select><div class="help">선택한 그룹의 미사용 코드만 발송됩니다.</div></div>
-     <div class="fld"><label for="sSender">발송자 이름<span class="req">*</span></label><input id="sSender" type="text" value="${COMPANY}"><div class="help">메일·알림톡 본문에 표시됩니다.</div></div>
+    `<div class="fld"><label for="sGroup">발송 그룹<span class="req">*</span></label><select id="sGroup"><option value="">그룹을 선택해 주세요</option>${groupOptions().map(o=>`<option value="${o.v}" ${o.n?'':'disabled'}>${esc(o.l)} (미사용 ${o.n}개)</option>`).join('')}</select><div class="help">선택한 그룹의 미사용 코드만 발송돼요.</div></div>
+     <div class="fld"><label for="sSender">발송자 이름<span class="req">*</span></label><input id="sSender" type="text" value="${COMPANY}"><div class="help">메일·알림톡 본문에 표시돼요.</div></div>
      <div class="sec"><div class="sec-t">수신자</div>
        <div class="row"><input id="rName" type="text" placeholder="이름" class="grow" aria-label="수신자 이름"><input id="rCont" type="text" placeholder="" class="grow cont" aria-label="연락처"><input id="rCode" type="text" placeholder="코드 (비우면 자동)" class="grow" aria-label="코드"><button class="btn" id="rAdd">추가</button></div>
-       <details><summary style="cursor:pointer;color:var(--accent);font-size:13px">여러 명 붙여넣기</summary><div class="fld" style="margin-top:8px"><textarea id="rPaste" placeholder="홍길동 01012345678 10M0-SAF4-4YJ0&#10;김철수 01098765432" aria-label="붙여넣기"></textarea><div class="row"><span class="help grow">한 줄에 한 명. 코드는 선택입니다.</span><button class="btn sm" id="rPasteAdd">목록에 추가</button></div></div></details>
+       <details><summary style="cursor:pointer;color:var(--accent);font-size:13px">여러 명 붙여넣기</summary><div class="fld" style="margin-top:8px"><textarea id="rPaste" placeholder="홍길동 01012345678 10M0-SAF4-4YJ0&#10;김철수 01098765432" aria-label="붙여넣기"></textarea><div class="row"><span class="help grow">한 줄에 한 명. 코드는 선택이에요.</span><button class="btn sm" id="rPasteAdd">목록에 추가</button></div></div></details>
        <div class="fld"><div class="box"><table><thead><tr><th>이름</th><th>연락처</th><th>코드</th><th></th></tr></thead><tbody id="rList"></tbody></table></div></div>
      </div>`}`;
   const histBody=histHTML();
-  const d=drawer(isFixed?'검사코드 발송':'검사코드 발송',isFixed?'':'코드를 받을 사람을 등록하면 미사용 코드가 자동으로 짝지어집니다.',
+  const d=drawer(isFixed?'검사코드 발송':'검사코드 발송',isFixed?'':'코드를 받을 사람을 등록하면 미사용 코드가 자동으로 짝지어져요.',
     `${isFixed?'':`<div class="seg" id="sTab"><button data-v="send" class="on">발송</button><button data-v="hist">발송 이력</button></div>`}<div id="paneSend" class="sec" style="gap:18px">${sendBody}</div><div id="paneHist" class="sec" hidden>${histBody}</div>`,
     `<span class="grow" id="sSum"></span><button class="btn" id="sCancel">취소</button><button class="btn primary" id="sGo">발송</button>`);
   const setType=t=>{type=t;d.querySelectorAll('#sType button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));d.querySelectorAll('.cont').forEach(i=>i.placeholder=t=='kakao'?'휴대폰 번호':'이메일');recips.forEach(r=>r.c='');renderR()};
   d.querySelector('#sType').onclick=e=>{const b=e.target.closest('button');if(b)setType(b.dataset.t)};
   const st=d.querySelector('#sTab');if(st)st.onclick=e=>{const b=e.target.closest('button');if(!b)return;st.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==b));$('#paneSend').hidden=b.dataset.v!='send';$('#paneHist').hidden=b.dataset.v=='send';$('#sGo').hidden=b.dataset.v!='send';$('#sSum').hidden=b.dataset.v!='send'};
-  d.querySelectorAll('[data-resend]').forEach(b=>b.onclick=()=>{const n=resendCount(HIST[+b.dataset.resend]);confirmDlg('재발송할까요?',`검사를 시작하지 않은 ${n}명에게 기존 내용으로 다시 보냅니다. 할당 취소된 코드는 제외됩니다.`,'재발송',()=>toast(n+'명에게 재발송했습니다'))});
+  d.querySelectorAll('[data-resend]').forEach(b=>b.onclick=()=>{const n=resendCount(HIST[+b.dataset.resend]);confirmDlg('재발송할까요?',`검사를 시작하지 않은 ${n}명에게 기존 내용으로 다시 보내요. 할당 취소된 코드는 제외돼요.`,'재발송',()=>toast(n+'명에게 재발송했어요'))});
   const valid=v=>type=='kakao'?/^01[0-9]-?\d{3,4}-?\d{4}$/.test(v.replace(/\s/g,'')):/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
   function avail(){const g=$('#sGroup');if(!g||!g.value)return 0;return (groupOptions().find(o=>o.v==g.value)||{n:0}).n}
   function renderR(){
-    const l=$('#rList');if(l)l.innerHTML=recips.length?recips.map((r,i)=>`<tr><td>${esc(r.n)}</td><td>${esc(r.c)||'<span class="dim">-</span>'}</td><td class="mono">${r.code?esc(r.code):'<span class="dim">자동</span>'}</td><td style="text-align:right"><button class="icon-btn" data-rm="${i}" aria-label="삭제">×</button></td></tr>`).join(''):'<tr><td colspan="4" class="dim" style="text-align:center;padding:16px">아직 등록한 수신자가 없습니다</td></tr>';
+    const l=$('#rList');if(l)l.innerHTML=recips.length?recips.map((r,i)=>`<tr><td>${esc(r.n)}</td><td>${esc(r.c)||'<span class="dim">-</span>'}</td><td class="mono">${r.code?esc(r.code):'<span class="dim">자동</span>'}</td><td style="text-align:right"><button class="icon-btn" data-rm="${i}" aria-label="삭제">×</button></td></tr>`).join(''):'<tr><td colspan="4" class="dim" style="text-align:center;padding:16px">아직 등록한 수신자가 없어요</td></tr>';
     if(l)l.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{recips.splice(+b.dataset.rm,1);renderR()});
     $('#sSum').textContent=isFixed?`${fixed.length}건 발송`:`사용 가능 ${avail()}개 · 수신자 ${recips.length}명`;
   }
   if(!isFixed){
     $('#sGroup').onchange=()=>{fieldErr('sGroup','');renderR()};
     $('#rAdd').onclick=()=>{const n=$('#rName').value.trim(),c=$('#rCont').value.trim(),k=$('#rCode').value.trim();
-      if(!n){$('#rName').focus();toast('수신자 이름을 입력하세요');return}
-      if(!valid(c)){toast(type=='kakao'?'휴대폰 번호 형식을 확인하세요 (예: 010-1234-5678)':'이메일 형식을 확인하세요');$('#rCont').focus();return}
-      if(recips.some(r=>r.c==c)){toast('이미 등록한 연락처입니다');return}
+      if(!n){$('#rName').focus();toast('수신자 이름을 입력해 주세요');return}
+      if(!valid(c)){toast(type=='kakao'?'휴대폰 번호 형식을 확인해 주세요 (예: 010-1234-5678)':'이메일 형식을 확인해 주세요');$('#rCont').focus();return}
+      if(recips.some(r=>r.c==c)){toast('이미 등록한 연락처예요');return}
       recips.push({n,c,code:k});$('#rName').value=$('#rCont').value=$('#rCode').value='';$('#rName').focus();renderR()};
     $('#rPasteAdd').onclick=()=>{let ok=0,bad=0;$('#rPaste').value.split('\n').forEach(line=>{const p=line.trim().split(/\s+/);if(!p[0])return;if(p[1]&&valid(p[1])&&!recips.some(r=>r.c==p[1])){recips.push({n:p[0],c:p[1],code:p[2]||''});ok++}else bad++});$('#rPaste').value='';renderR();toast(`${ok}명 추가${bad?` · ${bad}줄은 형식이 맞지 않아 제외`:''}`)};
   }
@@ -658,19 +697,19 @@ function openSend(fixed,type){
   $('#sCancel').onclick=closeDrawer;
   $('#sGo').onclick=()=>{
     const label=type=='kakao'?'알림톡':'메일';const now='2026.11.13 '+new Date().toTimeString().slice(0,5);
-    if(isFixed){let ok=true;fixed.forEach((c,i)=>{const v=$('#fx'+i).value.trim();if(!valid(v)){ok=false;fieldErr('fx'+i,type=='kakao'?'휴대폰 번호를 확인하세요':'이메일을 확인하세요')}else fieldErr('fx'+i,'')});if(!ok)return;
+    if(isFixed){let ok=true;fixed.forEach((c,i)=>{const v=$('#fx'+i).value.trim();if(!valid(v)){ok=false;fieldErr('fx'+i,type=='kakao'?'휴대폰 번호를 확인해 주세요':'이메일을 확인해 주세요')}else fieldErr('fx'+i,'')});if(!ok)return;
       fixed.forEach((c,i)=>{c.sent={t:type,n:(c.sent?c.sent.n:0)+1,d:now,to:$('#fx'+i+'n').value.trim()||'-'}});
-      HIST.unshift({d:now,t:type,total:fixed.length,ok:fixed.length,ns:fixed.length,codes:fixed.map(c=>c.code),voided:[]});closeDrawer();render();toast(`${fixed.length}명에게 ${label}을 보냈습니다`);return}
-    let ok=fieldErr('sGroup',$('#sGroup').value?'':'발송 그룹을 선택하세요');
-    ok=fieldErr('sSender',$('#sSender').value.trim()?'':'발송자 이름을 입력하세요')&&ok;
-    if(!recips.length){toast('수신자를 1명 이상 등록하세요');ok=false}
-    else if(recips.filter(r=>!r.code).length>avail()){toast(`사용 가능한 코드(${avail()}개)보다 수신자가 많습니다`);ok=false}
+      HIST.unshift({d:now,t:type,total:fixed.length,ok:fixed.length,ns:fixed.length,codes:fixed.map(c=>c.code),voided:[]});closeDrawer();render();toast(`${fixed.length}명에게 ${label}을 보냈어요`);return}
+    let ok=fieldErr('sGroup',$('#sGroup').value?'':'발송 그룹을 선택해 주세요');
+    ok=fieldErr('sSender',$('#sSender').value.trim()?'':'발송자 이름을 입력해 주세요')&&ok;
+    if(!recips.length){toast('수신자를 1명 이상 등록해 주세요');ok=false}
+    else if(recips.filter(r=>!r.code).length>avail()){toast(`사용 가능한 코드(${avail()}개)보다 수신자가 많아요`);ok=false}
     if(!ok)return;
-    confirmDlg(`${recips.length}명에게 발송할까요?`,'코드를 직접 입력한 수신자는 그 코드로, 나머지는 미사용 코드가 순서대로 배정됩니다.','발송',()=>{
+    confirmDlg(`${recips.length}명에게 발송할까요?`,'코드를 직접 입력한 수신자는 그 코드로, 나머지는 미사용 코드가 순서대로 배정돼요.','발송',()=>{
       const [g1,g2]=$('#sGroup').value.split('|');const pool=C.filter(c=>c.st=='unused'&&inScope(c)&&c.g1==(g1||'')&&c.g2==(g2||''));
       const sentCodes=[];recips.forEach(r=>{const c=pool.shift();if(c){c.sent={t:type,n:(c.sent?c.sent.n:0)+1,d:now,to:r.n};sentCodes.push(c.code)}});
       HIST.unshift({d:now,t:type,total:recips.length,ok:recips.length,ns:recips.length,codes:sentCodes,voided:[]});
-      closeDrawer();render();toast(`${recips.length}명에게 ${label}을 보냈습니다`)});
+      closeDrawer();render();toast(`${recips.length}명에게 ${label}을 보냈어요`)});
   };
   renderR();
 }
@@ -689,7 +728,7 @@ function openGroup(mode,id){
     <div class="sec"><div class="sec-t">담당자 로그인 계정</div>
       <label class="check"><input type="checkbox" id="gAcc" ${n&&n.mgr?'checked':''}> 담당자가 직접 로그인해서 이 분류를 관리하게 하기</label>
       <div id="gAccF" class="sec" ${n&&n.mgr?'':'hidden'}>
-        <div class="fld"><label for="gId">아이디 (이메일)</label><div class="row"><input id="gId" type="text" class="grow" placeholder="name@company.com" ${n&&n.mgr?'value="manager@neoeyes.co.kr" disabled':''}><button class="btn" id="gIdChk" ${n&&n.mgr?'disabled':''}>중복 확인</button></div>${n&&n.mgr?'<div class="help">아이디는 바꿀 수 없습니다.</div>':''}</div>
+        <div class="fld"><label for="gId">아이디 (이메일)</label><div class="row"><input id="gId" type="text" class="grow" placeholder="name@company.com" ${n&&n.mgr?'value="manager@neoeyes.co.kr" disabled':''}><button class="btn" id="gIdChk" ${n&&n.mgr?'disabled':''}>중복 확인</button></div>${n&&n.mgr?'<div class="help">아이디는 바꿀 수 없어요.</div>':''}</div>
         <div class="fld"><label for="gPw">${n&&n.mgr?'새 비밀번호':'비밀번호'}</label><input id="gPw" type="password" maxlength="16" autocomplete="new-password"><div class="help">4자 이상${n&&n.mgr?' · 비워두면 그대로 유지':''}</div></div>
       </div>
     </div>
@@ -698,58 +737,58 @@ function openGroup(mode,id){
     `<button class="btn" id="gCancel">취소</button><button class="btn primary" id="gSave">저장</button>`);
   let idOk=!!(n&&n.mgr);
   $('#gAcc').onchange=e=>{$('#gAccF').hidden=!e.target.checked};
-  $('#gIdChk').onclick=()=>{const v=$('#gId').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){fieldErr('gId','이메일 형식으로 입력하세요');return}idOk=true;fieldErr('gId','');toast('사용할 수 있는 아이디입니다')};
+  $('#gIdChk').onclick=()=>{const v=$('#gId').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){fieldErr('gId','이메일 형식으로 입력해 주세요');return}idOk=true;fieldErr('gId','');toast('사용할 수 있는 아이디예요')};
   $('#gId').oninput=()=>{idOk=false};
   $('#gCancel').onclick=closeDrawer;
   $('#gSave').onclick=()=>{
-    let ok=fieldErr('gName',$('#gName').value.trim()?'':'분류 이름을 입력하세요');
-    if($('#gAcc').checked&&!(n&&n.mgr)){ok=fieldErr('gId',idOk?'':'아이디 중복 확인을 해주세요')&&ok;ok=fieldErr('gPw',$('#gPw').value.length>=4?'':'비밀번호를 4자 이상 입력하세요')&&ok}
-    const ce=$('#gCnt');const k=ce?+ce.value||0:0;if(ce)ok=fieldErr('gCnt',k>pool?`배정 가능한 코드는 ${pool}개입니다`:k<0?'0 이상 입력하세요':'')&&ok;
+    let ok=fieldErr('gName',$('#gName').value.trim()?'':'분류 이름을 입력해 주세요');
+    if($('#gAcc').checked&&!(n&&n.mgr)){ok=fieldErr('gId',idOk?'':'아이디 중복 확인을 해 주세요')&&ok;ok=fieldErr('gPw',$('#gPw').value.length>=4?'':'비밀번호를 4자 이상 입력해 주세요')&&ok}
+    const ce=$('#gCnt');const k=ce?+ce.value||0:0;if(ce)ok=fieldErr('gCnt',k>pool?`배정 가능한 코드는 ${pool}개예요`:k<0?'0 이상 입력해 주세요':'')&&ok;
     if(!ok)return;
     const name=$('#gName').value.trim(),mgr=$('#gMgr').value.trim();let nid=id;
     if(mode=='edit'){const t=G.find(g=>g.id==id)||G.flatMap(g=>g.ch).find(c=>c.id==id);t.name=name;t.mgr=mgr}
     else{nid='g'+Date.now();const o={id:nid,name,mgr,ch:[]};if(lv==1)G.push(o);else G.find(g=>g.id==id).ch.push({id:nid,name,mgr})}
     if(k){const src=C.filter(c=>c.st=='unused'&&(lv==1?!c.g1:c.g1==(parent?parent.id:'')&&!c.g2)).slice(0,k);src.forEach(c=>{if(lv==1)c.g1=nid;else{c.g1=parent.id;c.g2=nid}})}
-    closeDrawer();S.sel=nid;render();toast(mode=='edit'?'저장했습니다':`'${name}' 분류를 만들었습니다${k?` · 코드 ${k}개 배정`:''}`)};
+    closeDrawer();S.sel=nid;render();toast(mode=='edit'?'저장했어요':`'${name}' 분류를 만들었어요${k?` · 코드 ${k}개 배정`:''}`)};
 }
 function delGroup(id){
   const n=nodes()[id];
   C.forEach(c=>{if(n.lv==1&&c.g1==id){c.g1='';c.g2=''}if(n.lv==2&&c.g2==id)c.g2=''});
   if(n.lv==1)G.splice(G.findIndex(g=>g.id==id),1);else{const p=G.find(g=>g.id==n.parent);p.ch=p.ch.filter(c=>c.id!=id)}
-  if(S.sel==id)S.sel=n.parent||'all';render();toast(`'${n.name}' 분류를 삭제했습니다`);
+  if(S.sel==id)S.sel=n.parent||'all';render();toast(`'${n.name}' 분류를 삭제했어요`);
 }
 
 /* move */
 function openMove(list){
   const d=drawer('소속 변경',`선택한 검사코드 ${list.length}건`,`
     <div class="box"><table><thead><tr><th>검사코드</th><th>현재 소속</th><th>사용자</th></tr></thead><tbody>${list.slice(0,8).map(c=>`<tr><td class="mono">${esc(c.code)}</td><td>${c.g1?esc(orgLabel(c)):'<span class="dim">미지정</span>'}</td><td>${esc(c.name)||'<span class="dim">-</span>'}</td></tr>`).join('')}${list.length>8?`<tr><td colspan="3" class="dim">외 ${list.length-8}건</td></tr>`:''}</tbody></table></div>
-    <div class="fld"><label for="mv1">옮길 1차 분류<span class="req">*</span></label><select id="mv1"><option value="">선택하세요</option><option value="-">조직 미지정 (분류 해제)</option>${G.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select></div>
-    <div class="fld"><label for="mv2">옮길 2차 분류</label><select id="mv2" disabled><option value="">1차 분류를 먼저 고르세요</option></select></div>
-    <div class="help" style="font-size:12px;color:var(--faint)">변경 내역은 "변경 이력"에 남습니다. 검사 결과는 그대로 유지됩니다.</div>`,
+    <div class="fld"><label for="mv1">옮길 1차 분류<span class="req">*</span></label><select id="mv1"><option value="">선택해 주세요</option><option value="-">조직 미지정 (분류 해제)</option>${G.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select></div>
+    <div class="fld"><label for="mv2">옮길 2차 분류</label><select id="mv2" disabled><option value="">1차 분류를 먼저 골라 주세요</option></select></div>
+    <div class="help" style="font-size:12px;color:var(--faint)">변경 내역은 "변경 이력"에 남아요. 검사 결과는 그대로 유지돼요.</div>`,
     `<button class="btn" id="mvCancel">취소</button><button class="btn primary" id="mvGo">소속 변경</button>`);
-  $('#mv1').onchange=e=>{const g=G.find(x=>x.id==e.target.value);const s=$('#mv2');s.disabled=!g||!g.ch.length;s.innerHTML=g?`<option value="">${g.ch.length?'2차 분류 없이 '+esc(g.name)+'에 둠':'하위 분류 없음'}</option>`+g.ch.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join(''):'<option value="">1차 분류를 먼저 고르세요</option>';fieldErr('mv1','')};
+  $('#mv1').onchange=e=>{const g=G.find(x=>x.id==e.target.value);const s=$('#mv2');s.disabled=!g||!g.ch.length;s.innerHTML=g?`<option value="">${g.ch.length?'2차 분류 없이 '+esc(g.name)+'에 둠':'하위 분류 없음'}</option>`+g.ch.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join(''):'<option value="">1차 분류를 먼저 골라 주세요</option>';fieldErr('mv1','')};
   $('#mvCancel').onclick=closeDrawer;
-  $('#mvGo').onclick=()=>{const v=$('#mv1').value;if(!fieldErr('mv1',v?'':'옮길 분류를 선택하세요'))return;
+  $('#mvGo').onclick=()=>{const v=$('#mv1').value;if(!fieldErr('mv1',v?'':'옮길 분류를 선택해 주세요'))return;
     const g1=v=='-'?'':v,g2=$('#mv2').value;const tgt=g1?gName(g1)+(g2?' / '+gName(g2):''):'조직 미지정';
-    confirmDlg('소속을 변경할까요?',`검사코드 ${list.length}건을 '${tgt}'(으)로 옮깁니다.`,'변경',()=>{list.forEach(c=>{c.g1=g1;c.g2=g2});S.chk.clear();closeDrawer();render();toast(`${list.length}건을 '${tgt}'(으)로 옮겼습니다`)})};
+    confirmDlg('소속을 변경할까요?',`검사코드 ${list.length}건을 '${tgt}'(으)로 옮겨요.`,'변경',()=>{list.forEach(c=>{c.g1=g1;c.g2=g2});S.chk.clear();closeDrawer();render();toast(`${list.length}건을 '${tgt}'(으)로 옮겼어요`)})};
 }
 
 /* simple forms */
 function openForm(kind){
-  if(kind=='request'){drawer('검사코드 추가요청','요청하시면 담당자가 확인 후 연락드립니다.',`
+  if(kind=='request'){drawer('검사코드 추가요청','요청하시면 담당자가 확인 후 연락드려요.',`
     <div class="fld"><label for="fq1">단체명</label><input id="fq1" type="text" value="${COMPANY}"></div>
     <div class="fld"><label for="fq2">담당자 이름<span class="req">*</span></label><input id="fq2" type="text"></div>
     <div class="row"><div class="fld grow"><label for="fq3">휴대전화<span class="req">*</span></label><input id="fq3" type="text" placeholder="010-0000-0000"></div><div class="fld grow"><label for="fq4">이메일<span class="req">*</span></label><input id="fq4" type="text"></div></div>
     <div class="fld"><label for="fq5">추가 요청 수량<span class="req">*</span></label><input id="fq5" type="number" min="1" value="10" style="width:140px"></div>`,
     `<button class="btn" id="fC">취소</button><button class="btn primary" id="fGo">요청 보내기</button>`);
-    $('#fGo').onclick=()=>{let ok=fieldErr('fq2',$('#fq2').value.trim()?'':'담당자 이름을 입력하세요');ok=fieldErr('fq3',/^01\d-?\d{3,4}-?\d{4}$/.test($('#fq3').value.trim())?'':'휴대전화 번호를 확인하세요')&&ok;ok=fieldErr('fq4',/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('#fq4').value.trim())?'':'이메일 형식을 확인하세요')&&ok;ok=fieldErr('fq5',+$('#fq5').value>0?'':'1개 이상 입력하세요')&&ok;if(!ok)return;closeDrawer();toast('추가요청을 보냈습니다')};
+    $('#fGo').onclick=()=>{let ok=fieldErr('fq2',$('#fq2').value.trim()?'':'담당자 이름을 입력해 주세요');ok=fieldErr('fq3',/^01\d-?\d{3,4}-?\d{4}$/.test($('#fq3').value.trim())?'':'휴대전화 번호를 확인해 주세요')&&ok;ok=fieldErr('fq4',/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('#fq4').value.trim())?'':'이메일 형식을 확인해 주세요')&&ok;ok=fieldErr('fq5',+$('#fq5').value>0?'':'1개 이상 입력해 주세요')&&ok;if(!ok)return;closeDrawer();toast('추가요청을 보냈어요')};
   }else{drawer('관리 정보 수정','',`
     <div class="fld"><label>단체명</label><input type="text" value="${COMPANY}" disabled></div>
     <div class="fld"><label for="fa1">담당자 이름</label><input id="fa1" type="text" value="네오아이즈"></div>
     <div class="row"><div class="fld grow"><label for="fa2">휴대전화</label><input id="fa2" type="text" value="010-0000-0000"></div><div class="fld grow"><label for="fa3">이메일</label><input id="fa3" type="text" value="admin@neoeyes.co.kr"></div></div>
     <div class="fld"><label for="fa4">새 비밀번호</label><input id="fa4" type="password" autocomplete="new-password"><div class="help">바꿀 때만 입력 · 4자 이상</div></div>`,
     `<button class="btn" id="fC">취소</button><button class="btn primary" id="fGo">저장</button>`);
-    $('#fGo').onclick=()=>{const p=$('#fa4').value;if(!fieldErr('fa4',p&&p.length<4?'비밀번호를 4자 이상 입력하세요':''))return;closeDrawer();toast('저장했습니다')};
+    $('#fGo').onclick=()=>{const p=$('#fa4').value;if(!fieldErr('fa4',p&&p.length<4?'비밀번호를 4자 이상 입력해 주세요':''))return;closeDrawer();toast('저장했어요')};
   }
   $('#fC').onclick=closeDrawer;
 }
@@ -765,7 +804,7 @@ $('#qClear').onclick=()=>{S.q='';$('#q').value='';renderMain();$('#q').focus()};
 $('#rows').addEventListener('change',e=>{const c=e.target.closest('[data-chk]');if(!c)return;const u=+c.dataset.chk;c.checked?S.chk.add(u):S.chk.delete(u);renderMain();renderBulk()});
 $('#rows').addEventListener('click',e=>{const m=e.target.closest('[data-rmenu]');if(m){e.stopPropagation();rowMenu(+m.dataset.rmenu,m);return}
   const a=e.target.closest('[data-act]');if(!a)return;const c=C.find(x=>x.uid==+a.dataset.uid);
-  if(a.dataset.act=='result')toast(c.code+' 결과 리포트를 새 탭에서 엽니다');else openSend([c])});
+  if(a.dataset.act=='result')toast(c.code+' 결과 리포트를 새 탭에서 열어요');else openSend([c])});
 $('#chkAll').onchange=e=>{visible().forEach(c=>e.target.checked?S.chk.add(c.uid):S.chk.delete(c.uid));renderMain();renderBulk()};
 $('#sendBtn').onclick=()=>openSend();
 $('#reqBtn').onclick=()=>openForm('request');
@@ -773,14 +812,14 @@ $('#add1Btn').onclick=()=>openGroup('add1');
 $('#grpBtn').onclick=e=>{e.stopPropagation();nodeMenu(S.sel,e.currentTarget)};
 $('#exportBtn').onclick=e=>{e.stopPropagation();const v=selList();const done=v.filter(c=>c.st=='done').length;const scope=$('#mTitle').textContent;
   openMenu(e.currentTarget,[
-    {label:'검사내역 엑셀 다운로드',note:`${scope} · ${v.length}건`,run:()=>confirmDlg('엑셀로 내려받을까요?',`${scope}의 검사내역 ${v.length}건을 내려받습니다.`,'다운로드',()=>toast('엑셀 파일을 만들고 있습니다'))},
-    {label:'조직리포트 (현재 범위 전체)',note:done?`${scope} · 완료 ${done}명`:'완료한 인원이 없어 만들 수 없습니다',disabled:!done,run:()=>toast(`${scope} 조직리포트를 새 탭에서 엽니다`)}
+    {label:'검사내역 엑셀 다운로드',note:`${scope} · ${v.length}건`,run:()=>confirmDlg('엑셀로 내려받을까요?',`${scope}의 검사내역 ${v.length}건을 내려받아요.`,'다운로드',()=>toast('엑셀 파일을 만들고 있어요'))},
+    {label:'조직리포트 (현재 범위 전체)',note:done?`${scope} · 완료 ${done}명`:'완료한 인원이 없어 만들 수 없어요',disabled:!done,run:()=>toast(`${scope} 조직리포트를 새 탭에서 열어요`)}
   ])};
 $('#acctBtn').onclick=e=>{e.stopPropagation();openMenu(e.currentTarget,[
   ...(S.level==9?[{label:'관리 정보 수정',run:()=>openForm('account')}]:[]),
-  {label:'로그아웃',run:()=>toast('프로토타입에서는 로그아웃하지 않습니다')}])};
+  {label:'로그아웃',run:()=>toast('프로토타입에서는 로그아웃하지 않아요')}])};
 $('#roleSel').onchange=e=>{S.level=+e.target.value;S.sel={9:'all',8:R1(),7:R2()}[S.level];S.chk.clear();S.tab='all';render()};
-$('#psize').onchange=()=>toast('페이지당 '+$('#psize').value+'건으로 표시합니다');
+$('#psize').onchange=()=>toast('페이지당 '+$('#psize').value+'건씩 보여드려요');
 
 render();
 })();
