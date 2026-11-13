@@ -70,7 +70,17 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;cursor:po
 h1,h2,h3,h4{text-wrap:balance;margin:0;letter-spacing:-.02em}
 
 /* prototype info strip (bottom-info 스타일) */
-.proto{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-top:16px;padding:10px 16px;border-radius:14px;background:var(--accent-weak);color:var(--fg-2);font-size:13px}
+/* 프로토타입 안내: 기본 접힘(작은 알약), 누르면 펼쳐짐 */
+.proto{margin-top:16px;border-radius:14px;background:var(--accent-weak);color:var(--fg-2);font-size:13px}
+.proto:not([open]){display:inline-block}
+.proto>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:14px}
+.proto>summary::-webkit-details-marker{display:none}
+.proto>summary::after{content:"▾";color:var(--accent);font-size:11px;transition:transform .2s var(--ease)}
+.proto[open]>summary::after{transform:rotate(180deg)}
+.proto>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.proto-s{color:var(--muted)}
+.proto[open] .proto-s{display:none}
+.proto-b{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:0 16px 10px}
 .proto b{color:var(--accent);font-weight:700}
 .proto label{display:flex;gap:8px;align-items:center;font-weight:600}
 .proto select{height:32px;border:0;border-radius:10px;background:var(--surface);padding:0 8px;font-size:13px}
@@ -370,8 +380,10 @@ fieldset.step-b:disabled{opacity:.4}
 </head>
 <body>
 <div class="wrap">
-  <div class="proto">
-    <span><b>개편안 프로토타입</b> · 실제로 눌러볼 수 있어요. 분류가 없고 검사코드 18개가 모두 미사용인 예시 상태에서 시작하며, 새로고침하면 처음으로 돌아가요.</span>
+  <details class="proto">
+    <summary><b>개편안 프로토타입</b><span class="proto-s">권한별 화면 보기 · 개편 포인트</span></summary>
+    <div class="proto-b">
+    <span>실제로 눌러볼 수 있어요. 분류가 없고 검사코드 18개가 모두 미사용인 예시 상태에서 시작하며, 새로고침하면 처음으로 돌아가요.</span>
     <span style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
       <label for="roleSel">권한별 화면 보기
         <select id="roleSel">
@@ -382,7 +394,8 @@ fieldset.step-b:disabled{opacity:.4}
       </label>
       <a href="#changes" id="docToggle" aria-controls="changes" aria-expanded="false">개편 포인트 보기 ↓</a>
     </span>
-  </div>
+    </div>
+  </details>
 
   <header class="hdr">
     <div class="brand">
