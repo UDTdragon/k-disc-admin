@@ -570,7 +570,7 @@ function renderGuide(){
   if(collapsed){
     intro.innerHTML=`<div><b class="intro-t">검사코드 ${cnt(scoped()).total}개가 준비됐어요</b><p>${steps.length}단계로 진행하면 코드를 그룹별로 나눠 보내고 결과를 모아 볼 수 있어요.</p></div>
       <ol class="flow">${steps.map(([t,d,ok,a,l],i)=>`<li class="${ok?'done':i==cur?'now':''}"${i==cur?' aria-current="step"':''}><span class="g-n" aria-hidden="true">${ok?'✓':i+1}</span><b>${t}</b>${ok?'<span class="sr-only"> (완료)</span>':''}<p>${d}</p>${i==cur&&a?`<button class="btn sm" data-g="${a}">${l}</button>`:''}</li>`).join('')}</ol>
-      <div class="intro-f"><span>코드 목록은 왼쪽의 <b>${S.level==9?esc(COMPANY)+' 전체':'분류'}</b>를 누르면 볼 수 있어요.</span><button class="btn sm" data-g="list">목록 보기</button></div>`;
+      <div class="intro-f"><span>코드 목록은 조직에서 <b>${S.level==9?esc(COMPANY)+' 전체':'분류'}</b>를 누르면 볼 수 있어요.</span><button class="btn sm" data-g="list">목록 보기</button></div>`;
     return}
   // 한 줄 진행 표시: 지금 할 단계(첫 미완료)만 강조하고 그 단계의 버튼 하나만 보여 줌. 설명은 툴팁
   g.innerHTML=`<b>시작하기</b><ol class="g-steps">${steps.map(([t,d,ok],i)=>`<li class="${ok?'done':i==cur?'now':''}" title="${d}"${i==cur?' aria-current="step"':''}><span class="g-n" aria-hidden="true">${ok?'✓':i+1}</span>${t}${ok?'<span class="sr-only"> (완료)</span>':''}</li>`).join('')}</ol>
