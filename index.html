@@ -102,18 +102,22 @@ h1,h2,h3,h4{text-wrap:balance;margin:0;letter-spacing:-.02em}
 .icon-btn:hover{background:var(--surface-2);color:var(--fg)}
 
 /* summary card */
-.summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;background:var(--surface);border-radius:20px;padding:24px}
-.sum-top{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;margin-bottom:14px}
-.sum-total{font-size:15px;color:var(--muted);font-weight:600}
-.sum-total strong{font-size:28px;color:var(--fg);font-weight:700;margin:0 2px 0 8px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--muted)}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
-.legend b{color:var(--fg);font-weight:700;font-variant-numeric:tabular-nums}
-.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--surface-2);gap:2px}
+.summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;background:var(--surface);border-radius:20px;padding:20px 24px}
+/* 보유 | 미사용 | 검사중 | 완료 숫자 칸. 상태 칸을 누르면 그 상태 목록으로 이동 */
+.stats{display:flex;flex-wrap:wrap;align-items:stretch;gap:4px}
+.stat{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:10px 16px;border-radius:14px;min-width:104px;text-align:left}
+.stat.total{padding:4px 28px 4px 0;margin-right:12px;border-right:1px solid var(--line);border-radius:0}
+.st-l{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--muted)}
+.st-l i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.stat strong{font-size:28px;font-weight:700;line-height:1.2;color:var(--fg);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat strong small{font-size:15px;font-weight:600;color:var(--muted);margin-left:2px}
+button.stat{border:0;background:none;font:inherit;color:inherit;cursor:pointer;transition:background-color .2s var(--ease)}
+button.stat:hover{background:var(--surface-3)}
+button.stat:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+button.stat.zero strong{color:var(--disabled)}
+.mini{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+.bar{display:flex;width:120px;height:6px;border-radius:3px;overflow:hidden;background:var(--surface-2);gap:2px}
 .bar span{display:block;height:100%}
-.sum-note{margin-top:10px;font-size:13px;color:var(--faint)}
-.sum-note a{color:var(--accent);cursor:pointer;font-weight:600}
 .sum-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .sum-actions .btn{height:48px;border-radius:14px;padding:0 20px;font-size:16px;font-weight:700}
 
@@ -344,6 +348,8 @@ fieldset.step-b:disabled{opacity:.4}
   .cols{grid-template-columns:1fr}
   .tree-panel .tree{max-height:260px;overflow:auto}
   .summary{grid-template-columns:1fr}
+  .stat.total{flex-basis:100%;border-right:0;margin:0 0 4px;padding-right:0}
+  .stats .stats .stat{flex:1;min-width:0;padding:10px 12px}
   .sum-actions{justify-content:stretch}
   .sum-actions .btn{flex:1}
   .search,.tools-r{width:100%}
@@ -390,13 +396,9 @@ fieldset.step-b:disabled{opacity:.4}
   </header>
 
   <section class="summary" aria-label="검사코드 현황">
-    <div>
-      <div class="sum-top">
-        <span class="sum-total">보유 검사코드<strong class="num" id="sTotal">0</strong>개</span>
-        <div class="legend" id="sLegend"></div>
-      </div>
-      <div class="bar" id="sBar"></div>
-      <div class="sum-note" id="sNote"></div>
+    <div class="stats">
+      <div class="stat total"><span class="st-l">보유 검사코드</span><strong><span id="sTotal">0</span><small>개</small></strong><div class="mini"><div class="bar" id="sBar" aria-hidden="true"></div><span id="sRate"></span></div></div>
+      <div class="stats" id="sLegend"></div>
     </div>
     <div class="sum-actions">
       <button class="btn" id="reqBtn">검사코드 추가요청</button>
@@ -593,9 +595,10 @@ function renderSummary(){
   const k=cnt(scoped());
   $('#sTotal').textContent=k.total;
   const seg=[['unused','var(--st-unused-bar)'],['ing','var(--st-ing)'],['done','var(--st-done)']];
-  $('#sLegend').innerHTML=seg.map(([s,col])=>`<span><i style="background:${col}"></i>${ST[s]} <b class="num">${k[s]}</b></span>`).join('');
-  $('#sBar').innerHTML=seg.map(([s,col])=>k[s]?`<span style="width:${k[s]/k.total*100}%;background:${col}" title="${ST[s]} ${k[s]}"></span>`:'').join('');
-  $('#sNote').innerHTML='미사용 = 아직 아무도 검사를 시작하지 않은 코드'; // 미지정 코드 수는 왼쪽 '조직 미지정'에서 보여 줌
+  const tip={unused:'아직 아무도 검사를 시작하지 않은 코드',ing:'검사를 시작했지만 아직 끝나지 않은 코드',done:'검사를 마친 코드'};
+  $('#sLegend').innerHTML=seg.map(([s,col])=>`<button class="stat${k[s]?'':' zero'}" data-st="${s}" title="${tip[s]} · 누르면 목록으로 이동" aria-label="${ST[s]} ${k[s]}개, ${tip[s]}. 목록 보기"><span class="st-l"><i style="background:${col}"></i>${ST[s]}</span><strong>${k[s]}</strong></button>`).join('');
+  $('#sBar').innerHTML=seg.map(([s,col])=>k[s]?`<span style="width:${k[s]/k.total*100}%;background:${col}"></span>`:'').join('');
+  $('#sRate').textContent=`완료율 ${k.total?Math.round(k.done/k.total*100):0}%`;
 }
 /* 2차 관리자(7)는 상위 1차 분류를 수정·관리할 수 없음 (원본도 자기 2차 그룹만 표시) */
 const canManage=lv=>!(S.level==7&&lv==1);
@@ -1022,6 +1025,9 @@ $('#tree').addEventListener('click',e=>{const f=e.target.closest('[data-fold]');
 $('#tree').addEventListener('keydown',e=>{const n=e.target.closest('.node');if(n&&e.target==n&&(e.key=='Enter'||e.key==' ')){e.preventDefault();select(n.dataset.id)}});
 $('#crumb').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a&&a.dataset.go)select(a.dataset.go)});
 $('#tabs').addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){S.tab=t.dataset.tab;S.viewed=true;S.listOpen=true;renderMain();renderGuide()}});
+// 현황 숫자 칸: 내 관리 범위 전체 기준이라 맨 위 분류로 돌아가서 그 상태 탭을 엶
+$('#sLegend').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;
+  S.sel={9:'all',8:R1(),7:R2()}[S.level];S.tab=b.dataset.st;S.chk.clear();S.viewed=true;S.listOpen=true;render();$('#tabs').scrollIntoView({behavior:'smooth',block:'center'})});
 $('#q').addEventListener('input',e=>{S.q=e.target.value;S.listOpen=true;renderMain();renderGuide()});
 $('#qClear').onclick=()=>{S.q='';$('#q').value='';renderMain();$('#q').focus()};
 $('#rows').addEventListener('change',e=>{const c=e.target.closest('[data-chk]');if(!c)return;const u=+c.dataset.chk;c.checked?S.chk.add(u):S.chk.delete(u);renderMain();renderBulk()});
