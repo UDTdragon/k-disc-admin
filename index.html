@@ -418,7 +418,7 @@ fieldset.step-b:disabled{opacity:.4}
         <div class="chg"><h4>행 버튼 정리, 위험 동작 분리</h4><dl class="ba"><dt>기존</dt><dd>수정·삭제·보기, 메일·알림톡·할당취소가 같은 모양으로 나란히 있음. 삭제 불가는 누른 뒤 alert로 안내</dd><dt>개편</dt><dd class="after">행마다 주 동작 1개 + ⋯ 메뉴. 삭제·할당 취소는 빨간색으로 분리하고, 못 하는 이유를 메뉴 안에 미리 표시</dd></dl></div>
         <div class="chg"><h4>모달 8개 → 우측 패널, alert → 필드 안내</h4><dl class="ba"><dt>기존</dt><dd>":: " 제목의 표 형식 모달, 검증 결과는 60여 개의 alert 창</dd><dt>개편</dt><dd class="after">목록을 보면서 쓸 수 있는 우측 패널. 오류는 해당 입력칸 아래에, 결과는 상단 알림으로 표시</dd></dl></div>
         <div class="chg"><h4>분류 추가 폼을 줄 단위로 나눔</h4><dl class="ba"><dt>기존</dt><dd>그룹 정보, 담당자 로그인 계정, 코드 지급이 한 표에 섞여 있음</dd><dt>개편</dt><dd class="after">한 줄에 분류 하나(이름·담당자·코드 수)를 두고 "+ 줄 추가"·붙여넣기로 여러 개를 한 번에 만듦. 담당자 계정은 줄마다 필요할 때만 펼침. 코드 수 합계를 남은 코드와 비교해 미리 보여줌</dd></dl></div>
-        <div class="chg"><h4>권한 범위를 화면에 표시</h4><dl class="ba"><dt>기존</dt><dd>레벨에 따라 버튼이 말없이 사라짐</dd><dt>개편</dt><dd class="after">우측 상단에 내 권한과 관리 범위를 표시 (위쪽 "권한별 화면 보기"로 확인 가능)</dd></dl></div>
+        <div class="chg"><h4>권한 범위를 화면에 표시</h4><dl class="ba"><dt>기존</dt><dd>레벨에 따라 버튼이 말없이 사라짐</dd><dt>개편</dt><dd class="after">우측 상단에 내 관리 범위를 표시 (권한 이름은 마우스를 올리면 표시, 위쪽 "권한별 화면 보기"로 확인 가능)</dd></dl></div>
       </div>
     </div>
 
@@ -501,7 +501,7 @@ function render(){renderHeader();renderSummary();renderTree();renderMain();rende
 function renderHeader(){
   const m=nodes(),n1=m[R1()],n2=m[R2()];
   const r={9:['기업관리자','네오아이즈 전체'],8:['1차 담당자',n1?n1.name:''],7:['2차 담당자',n1&&n2?n1.name+' / '+n2.name:'']}[S.level];
-  $('#roleChip').textContent=r[0]+' · 관리 범위: '+r[1];
+  $('#roleChip').textContent='관리 범위: '+r[1];$('#roleChip').title=r[0];
   $('#acctName').textContent=S.level==9?COMPANY:((S.level==8?n1:n2)||{}).mgr||'담당자';
   const o8=$('#roleSel option[value="8"]'),o7=$('#roleSel option[value="7"]');
   o8.disabled=!n1;o8.textContent=n1?`1차 담당자 (${n1.name})`:'1차 담당자 (1차 분류를 만들면 선택 가능)';
