@@ -19,7 +19,7 @@
   --st-unused:#4E5968; --st-unused-bg:#F2F4F6; --st-unused-bar:#D1D6DB;
   --st-ing:#3182F6; --st-ing-bg:#E8F3FF;
   --st-done:#0B7A3E; --st-done-bg:#E3F5EA;
-  --warn-bg:#FFF3E3; --danger:#F04452; --danger-bg:#FEECEE;
+  --warn:#F08C00; --warn-bg:#FFF3E3; --danger:#F04452; --danger-bg:#FEECEE;
   --toast-bg:#191F28; --toast-fg:#FFFFFF;
   --overlay:rgba(0,0,0,.4);
   --shadow-1:0 1px 2px rgba(0,19,43,.04),0 1px 1px rgba(0,19,43,.04);
@@ -38,7 +38,7 @@
   --st-unused:#C3C3C6; --st-unused-bg:#2C2C35; --st-unused-bar:#4D4D59;
   --st-ing:#7DB0FF; --st-ing-bg:#202C4D;
   --st-done:#5BCB8E; --st-done-bg:#163021;
-  --warn-bg:#3A2B14; --danger:#FF6B76; --danger-bg:#3B1D22;
+  --warn:#FFB347; --warn-bg:#3A2B14; --danger:#FF6B76; --danger-bg:#3B1D22;
   --toast-bg:#3C3C47; --toast-fg:#FFFFFF;
   --overlay:rgba(0,0,0,.56);
   --shadow-1:0 1px 2px rgba(0,0,0,.3); --shadow-2:0 4px 12px rgba(0,0,0,.35); --shadow-3:0 12px 32px rgba(0,0,0,.45); --shadow-toast:0 8px 24px rgba(0,0,0,.5);
@@ -50,7 +50,7 @@
   --st-unused:#C3C3C6; --st-unused-bg:#2C2C35; --st-unused-bar:#4D4D59;
   --st-ing:#7DB0FF; --st-ing-bg:#202C4D;
   --st-done:#5BCB8E; --st-done-bg:#163021;
-  --warn-bg:#3A2B14; --danger:#FF6B76; --danger-bg:#3B1D22;
+  --warn:#FFB347; --warn-bg:#3A2B14; --danger:#FF6B76; --danger-bg:#3B1D22;
   --toast-bg:#3C3C47; --toast-fg:#FFFFFF;
   --overlay:rgba(0,0,0,.56);
   --shadow-1:0 1px 2px rgba(0,0,0,.3); --shadow-2:0 4px 12px rgba(0,0,0,.35); --shadow-3:0 12px 32px rgba(0,0,0,.45); --shadow-toast:0 8px 24px rgba(0,0,0,.5);
@@ -126,12 +126,29 @@ h1,h2,h3,h4{text-wrap:balance;margin:0;letter-spacing:-.02em}
 .tree-h h2{font-size:17px;font-weight:700}
 .tree{list-style:none;margin:0;padding:0 8px 12px}
 .tree ul{list-style:none;margin:0;padding:0}
-.node{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:2px 8px;padding:10px 6px 10px 12px;border-radius:12px;cursor:pointer;position:relative;transition:background-color .2s var(--ease)}
+.node{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:2px 8px;padding:10px 6px 10px 38px;border-radius:12px;cursor:pointer;position:relative;transition:background-color .2s var(--ease)}
 .node:hover{background:var(--surface-3)}
 .node.on{background:var(--accent-weak)}
 .node.on .n-name{color:var(--accent);font-weight:700}
-.node.lv2{padding-left:32px}
-.node.lv2::before{content:"";position:absolute;left:18px;top:0;bottom:50%;width:8px;border-left:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong);border-bottom-left-radius:4px}
+/* 앞쪽 20px 칸: 전체 아이콘 / 1차 펼치기 버튼 / 미지정 점 */
+.n-lead{position:absolute;left:10px;top:11px;width:20px;height:20px;display:flex;align-items:center;justify-content:center;color:var(--faint)}
+button.n-lead{border:0;background:none;padding:0;border-radius:6px;cursor:pointer;transition:transform .2s var(--ease),background-color .2s var(--ease)}
+button.n-lead:hover{background:var(--line);color:var(--fg-2)}
+button.n-lead[aria-expanded=true]{transform:rotate(90deg)}
+.tree li.grp+li.grp{margin-top:6px}
+.tree li.grp>ul{position:relative;margin-top:2px}
+.tree li.grp>ul::before{content:"";position:absolute;left:19px;top:0;bottom:10px;border-left:1px solid var(--line-strong)}
+.node.lv2{padding:7px 6px 7px 50px}
+.node.lv2 .n-name{font-size:14px;font-weight:500;color:var(--fg-2)}
+.tree-label{padding:12px 12px 6px;font-size:12px;font-weight:700;color:var(--faint)}
+.node.all .n-lead{color:var(--accent)}
+.node.none{background:var(--surface-2);margin-top:4px}
+.node.none:hover{background:var(--line)}
+.node.none.on{background:var(--accent-weak)}
+.node.none .n-lead i{width:8px;height:8px;border-radius:4px;background:var(--warn)}
+.node.none.empty .n-lead i{background:var(--disabled)}
+.node.none.empty .n-name,.node.none.empty .n-count{color:var(--faint)}
+.node.none:not(.empty) .n-count{color:var(--fg)}
 .n-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:15px}
 .n-sub{grid-column:1/2;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--faint)}
 .n-prog{width:44px;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
@@ -142,7 +159,6 @@ h1,h2,h3,h4{text-wrap:balance;margin:0;letter-spacing:-.02em}
 .tree-empty{margin:4px 4px 8px;padding:16px;border-radius:14px;background:var(--surface-3);color:var(--muted);font-size:13px;line-height:1.6}
 .tree-empty b{color:var(--fg)}
 .tree-sep{height:1px;background:var(--line);margin:8px 8px}
-.node.muted .n-name{color:var(--muted)}
 
 /* main */
 .main-h{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start;justify-content:space-between;padding:24px 24px 16px}
@@ -478,7 +494,7 @@ let C=raw.map((code,i)=>({uid:i+1,code,g1:'',g2:'',st:'unused',name:'',tel:'',ty
 const R1=()=>G[0]?G[0].id:'';
 const R2=()=>G[0]&&G[0].ch[0]?G[0].ch[0].id:'';
 
-const S={level:9,sel:'all',tab:'all',q:'',chk:new Set()};
+const S={level:9,sel:'all',tab:'all',q:'',chk:new Set(),fold:new Set()};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ST={unused:'미사용',ing:'검사중',done:'완료'};
@@ -522,19 +538,24 @@ function renderSummary(){
 const canManage=lv=>!(S.level==7&&lv==1);
 function nodeHTML(n,lv){
   const k=cnt(scoped().filter(c=>inSel(c,n.id)));const pct=k.total?Math.round(k.done/k.total*100):0;
-  return `<li><div class="node lv${lv}${S.sel==n.id?' on':''}" data-id="${n.id}" tabindex="0" role="button" aria-pressed="${S.sel==n.id}">
+  const kids=n.ch&&n.ch.length?n.ch:null;
+  const open=kids&&(!S.fold.has(n.id)||kids.some(c=>c.id==S.sel)); // 선택한 2차가 접힌 곳에 숨지 않도록
+  const sub=k.total?`<span class="n-prog" aria-hidden="true"><i style="width:${pct}%"></i></span>완료 ${k.done}/${k.total}`:'코드 없음';
+  return `<li${lv==1?' class="grp"':''}><div class="node lv${lv}${S.sel==n.id?' on':''}" data-id="${n.id}" tabindex="0" role="button" aria-pressed="${S.sel==n.id}">
+    ${kids?`<button class="n-lead" data-fold="${n.id}" aria-expanded="${!!open}" aria-label="${esc(n.name)} 하위 분류 ${open?'접기':'펼치기'}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}
     <span class="n-name">${esc(n.name)}</span>
-    <span class="n-sub"><span class="n-prog" aria-hidden="true"><i style="width:${pct}%"></i></span>완료 ${k.done}/${k.total}${n.mgr?' · '+esc(n.mgr):''}</span>
+    <span class="n-sub">${sub}${n.mgr?' · '+esc(n.mgr):''}${kids&&!open?` · 하위 ${kids.length}개`:''}</span>
     <span class="n-count num">${k.total}</span>
     ${canManage(lv)?`<button class="icon-btn" data-menu="${n.id}" aria-label="${esc(n.name)} 관리">⋯</button>`:''}
-  </div>${n.ch&&n.ch.length?'<ul>'+n.ch.map(c=>nodeHTML(c,2)).join('')+'</ul>':''}</li>`;
+  </div>${open?'<ul>'+kids.map(c=>nodeHTML(c,2)).join('')+'</ul>':''}</li>`;
 }
 function renderTree(){
   let h='';
-  if(S.level==9){const k=cnt(scoped());h+=`<li><div class="node${S.sel=='all'?' on':''}" data-id="all" tabindex="0" role="button"><span class="n-name">${COMPANY} 전체</span><span class="n-sub">완료 ${k.done}/${k.total}</span><span class="n-count num">${k.total}</span></div></li><li class="tree-sep" aria-hidden="true"></li>`}
-  h+=roots().map(g=>nodeHTML(g,1)).join('');
+  if(S.level==9){const k=cnt(scoped());h+=`<li><div class="node all${S.sel=='all'?' on':''}" data-id="all" tabindex="0" role="button"><span class="n-lead" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1.5" fill="currentColor"/><rect x="9" y="2" width="5" height="5" rx="1.5" fill="currentColor" opacity=".55"/><rect x="2" y="9" width="5" height="5" rx="1.5" fill="currentColor" opacity=".55"/><rect x="9" y="9" width="5" height="5" rx="1.5" fill="currentColor" opacity=".3"/></svg></span><span class="n-name">${COMPANY} 전체</span><span class="n-sub">완료 ${k.done}/${k.total}</span><span class="n-count num">${k.total}</span></div></li><li class="tree-sep" aria-hidden="true"></li>`}
+  const R=roots();
+  if(R.length)h+=`<li class="tree-label" aria-hidden="true">분류 ${R.length}개</li>`+R.map(g=>nodeHTML(g,1)).join('');
   if(S.level==9&&!G.length)h+=`<li class="tree-empty">아직 분류가 없어요.<br>위의 <b>+ 1차 분류</b>로 첫 그룹을 만들면서 코드를 배정할 수 있어요.</li>`;
-  if(S.level==9){const n=C.filter(c=>!c.g1).length;h+=`<li class="tree-sep" aria-hidden="true"></li><li><div class="node muted${S.sel=='none'?' on':''}" data-id="none" tabindex="0" role="button"><span class="n-name">조직 미지정</span><span class="n-sub">아직 조직에 배정하지 않은 코드</span><span class="n-count num">${n}</span></div></li>`}
+  if(S.level==9){const n=C.filter(c=>!c.g1).length;h+=`<li class="tree-sep" aria-hidden="true"></li><li><div class="node none${n?'':' empty'}${S.sel=='none'?' on':''}" data-id="none" tabindex="0" role="button"><span class="n-lead" aria-hidden="true"><i></i></span><span class="n-name">조직 미지정</span><span class="n-sub">${n?'아직 조직에 배정하지 않은 코드':'모든 코드가 배정됐어요'}</span><span class="n-count num">${n}</span></div></li>`}
   $('#tree').innerHTML=h;
 }
 function renderMain(){
@@ -932,7 +953,8 @@ function openForm(kind){
 
 /* ---------- events ---------- */
 function select(id){S.sel=id;S.chk.clear();render()}
-$('#tree').addEventListener('click',e=>{const m=e.target.closest('[data-menu]');if(m){e.stopPropagation();nodeMenu(m.dataset.menu,m);return}const n=e.target.closest('.node');if(n)select(n.dataset.id)});
+$('#tree').addEventListener('click',e=>{const f=e.target.closest('[data-fold]');if(f){e.stopPropagation();const id=f.dataset.fold;S.fold.has(id)?S.fold.delete(id):S.fold.add(id);renderTree();const b=$(`#tree [data-fold="${id}"]`);if(b)b.focus();return}
+  const m=e.target.closest('[data-menu]');if(m){e.stopPropagation();nodeMenu(m.dataset.menu,m);return}const n=e.target.closest('.node');if(n)select(n.dataset.id)});
 $('#tree').addEventListener('keydown',e=>{const n=e.target.closest('.node');if(n&&e.target==n&&(e.key=='Enter'||e.key==' ')){e.preventDefault();select(n.dataset.id)}});
 $('#crumb').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a&&a.dataset.go)select(a.dataset.go)});
 $('#tabs').addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){S.tab=t.dataset.tab;renderMain()}});
