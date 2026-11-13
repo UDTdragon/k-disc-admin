@@ -103,6 +103,8 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .n-count{font-size:12px;color:var(--muted);grid-row:1/3;grid-column:2}
 .node .icon-btn{grid-row:1/3;grid-column:3;opacity:0}
 .node:hover .icon-btn,.node.on .icon-btn,.node .icon-btn:focus-visible{opacity:1}
+.tree-empty{padding:14px 10px;color:var(--muted);font-size:12.5px;line-height:1.6}
+.tree-empty b{color:var(--fg)}
 .tree-sep{height:1px;background:var(--line);margin:8px 6px}
 .node.muted .n-name{color:var(--muted)}
 
@@ -255,7 +257,7 @@ table{width:100%;border-collapse:collapse}
 
 <div class="wrap">
   <div class="proto">
-    <span><b>개편안 프로토타입</b> · 실제로 눌러볼 수 있습니다. 데이터는 캡처 화면을 바탕으로 한 예시이며, 저장되지 않습니다.</span>
+    <span><b>개편안 프로토타입</b> · 실제로 눌러볼 수 있습니다. 분류가 없고 검사코드 18개가 모두 미사용인 예시 상태에서 시작하며, 새로고침하면 처음으로 돌아갑니다.</span>
     <span style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
       <label for="roleSel">권한별 화면 보기
         <select id="roleSel">
@@ -406,35 +408,15 @@ table{width:100%;border-collapse:collapse}
 <script>
 (function(){
 const COMPANY='네오아이즈';
-const G=[
-  {id:'dx',name:'DX팀',mgr:'홍길동',ch:[{id:'dx1',name:'1팀',mgr:'이철수'},{id:'dx2',name:'2팀',mgr:''}]},
-  {id:'lec',name:'강사팀',mgr:'',ch:[{id:'lec1',name:'1팀',mgr:''},{id:'lec2',name:'2팀',mgr:''}]},
-  {id:'ops',name:'운영팀',mgr:'',ch:[]},
-  {id:'plan',name:'경영기획팀',mgr:'',ch:[{id:'acc',name:'회계',mgr:''},{id:'hr',name:'인사',mgr:''}]}
-];
-const raw=[
- ['1WGS-79RO-R5A2','plan','','done','홍길동','2222','IC','2026.09.10'],
- ['1WGW-BEW6-K2OP','ops','','done','김연아','0000','DI','2026.09.10'],
- ['1WH7-8ORW-V7IZ','ops','','done','박지성','1234','SI','2026.09.10'],
- ['1WH9-X5M2-1KWU','','','done','최산','0000','SD','2026.10.28'],
- ['1WHJ-V8ZC-5OIR','ops','','done','카리나','2222','IC','2026.10.28'],
- ['1WHL-HE2Q-NOSR','ops','','done','차두리','3247','ID','2026.09.10'],
- ['1WHL-YGBR-3DAK','dx','dx1','done','강호동','5678','IS','2026.09.10'],
- ['1WHN-BVZZ-RBUA','dx','','done','유재석','7777','SD','2026.09.10'],
- ['27S6-DUPJ-RZ3R','ops','','done','박명수','5678','D','2026.10.28'],
- ['27SQ-YPUP-0VD7','plan','hr','done','정형돈','3555','IC','2026.10.28'],
- ['27SR-CKAT-5UTS','plan','acc','done','원이','7899','DI','2026.10.28'],
- ['27ST-QM3K-8ALE','lec','lec2','done','노홍철','1004','S','2026.10.28'],
- ['27SV-H2RN-4KBD','plan','hr','done','하하','2580','CS','2026.10.28'],
- ['2AC2-ZE4M-8QWY','dx','dx2','ing','이수근','4321','','2026.11.12'],
- ['2AB1-K9QE-7HTM','lec','lec1','unused','','','',''],
- ['2AB4-PL0Q-3XRC','dx','dx2','unused','','','',''],
- ['2AB6-TT8C-1MVN','dx','dx1','unused','','','',''],
- ['2AC0-W7NA-5GZD','','','unused','','','','']
-];
-let C=raw.map((r,i)=>({uid:i+1,code:r[0],g1:r[1],g2:r[2],st:r[3],name:r[4],tel:r[5]?'010-****-'+r[5]:'',type:r[6],date:r[7],sent:null}));
-C[14].sent={t:'kakao',n:2,d:'2026.11.10 14:22',to:'김민지'};
-C[16].sent={t:'mail',n:1,d:'2026.11.11 09:05',to:'오세훈'};
+/* 예시 시작 상태: 분류 없음, 검사코드 18개 모두 미사용 */
+const G=[];
+const raw=['1WGS-79RO-R5A2','1WGW-BEW6-K2OP','1WH7-8ORW-V7IZ','1WH9-X5M2-1KWU','1WHJ-V8ZC-5OIR','1WHL-HE2Q-NOSR',
+ '1WHL-YGBR-3DAK','1WHN-BVZZ-RBUA','27S6-DUPJ-RZ3R','27SQ-YPUP-0VD7','27SR-CKAT-5UTS','27ST-QM3K-8ALE',
+ '27SV-H2RN-4KBD','2AC2-ZE4M-8QWY','2AB1-K9QE-7HTM','2AB4-PL0Q-3XRC','2AB6-TT8C-1MVN','2AC0-W7NA-5GZD'];
+let C=raw.map((code,i)=>({uid:i+1,code,g1:'',g2:'',st:'unused',name:'',tel:'',type:'',date:'',sent:null}));
+/* 권한 미리보기: 첫 번째 1차 분류와 그 첫 번째 2차 분류의 담당자로 봄 */
+const R1=()=>G[0]?G[0].id:'';
+const R2=()=>G[0]&&G[0].ch[0]?G[0].ch[0].id:'';
 
 const S={level:9,sel:'all',tab:'all',q:'',chk:new Set()};
 const $=s=>document.querySelector(s);
@@ -444,22 +426,26 @@ const ST={unused:'미사용',ing:'검사중',done:'완료'};
 function nodes(){const m={};G.forEach(a=>{m[a.id]={...a,lv:1,parent:null};a.ch.forEach(b=>{m[b.id]={...b,lv:2,parent:a.id}})});return m}
 function gName(id){const n=nodes()[id];return n?n.name:''}
 function orgLabel(c){return c.g1?gName(c.g1)+(c.g2?' / '+gName(c.g2):''):''}
-function inScope(c){return S.level==9||(S.level==8&&c.g1=='dx')||(S.level==7&&c.g2=='dx1')}
+function inScope(c){return S.level==9||(S.level==8&&!!c.g1&&c.g1==R1())||(S.level==7&&!!c.g2&&c.g2==R2())}
 function inSel(c,sel){sel=sel||S.sel;if(sel=='all')return true;if(sel=='none')return !c.g1;const n=nodes()[sel];if(!n)return false;return n.lv==1?c.g1==sel:c.g2==sel}
 function cnt(list){const o={total:list.length,unused:0,ing:0,done:0};list.forEach(c=>o[c.st]++);return o}
 function scoped(){return C.filter(inScope)}
 function selList(){return scoped().filter(c=>inSel(c))}
 function visible(){const q=S.q.trim().toLowerCase();return selList().filter(c=>(S.tab=='all'||c.st==S.tab)&&(!q||c.code.toLowerCase().includes(q)||c.name.toLowerCase().includes(q)))}
-function roots(){if(S.level==9)return G;if(S.level==8)return G.filter(g=>g.id=='dx');const p=G.find(g=>g.id=='dx');return [{...p,ch:p.ch.filter(c=>c.id=='dx1')}]}
+function roots(){if(S.level==9)return G;if(S.level==8)return G.filter(g=>g.id==R1());const p=G.find(g=>g.id==R1());return p?[{...p,ch:p.ch.filter(c=>c.id==R2())}]:[]}
 
 function toast(msg){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 
 /* ---------- render ---------- */
 function render(){renderHeader();renderSummary();renderTree();renderMain();renderBulk()}
 function renderHeader(){
-  const r={9:['기업관리자','네오아이즈 전체'],8:['1차 담당자','DX팀'],7:['2차 담당자','DX팀 / 1팀']}[S.level];
+  const m=nodes(),n1=m[R1()],n2=m[R2()];
+  const r={9:['기업관리자','네오아이즈 전체'],8:['1차 담당자',n1?n1.name:''],7:['2차 담당자',n1&&n2?n1.name+' / '+n2.name:'']}[S.level];
   $('#roleChip').textContent=r[0]+' · 관리 범위: '+r[1];
-  $('#acctName').textContent={9:'네오아이즈',8:'홍길동',7:'이철수'}[S.level];
+  $('#acctName').textContent=S.level==9?COMPANY:((S.level==8?n1:n2)||{}).mgr||'담당자';
+  const o8=$('#roleSel option[value="8"]'),o7=$('#roleSel option[value="7"]');
+  o8.disabled=!n1;o8.textContent=n1?`1차 담당자 (${n1.name})`:'1차 담당자 (1차 분류를 만들면 선택 가능)';
+  o7.disabled=!n2;o7.textContent=n2?`2차 담당자 (${n1.name} / ${n2.name})`:'2차 담당자 (2차 분류를 만들면 선택 가능)';
   $('#reqBtn').hidden=S.level!=9;
   $('#add1Btn').hidden=S.level!=9;
 }
@@ -485,6 +471,7 @@ function renderTree(){
   let h='';
   if(S.level==9){const k=cnt(scoped());h+=`<li><div class="node${S.sel=='all'?' on':''}" data-id="all" tabindex="0" role="button"><span class="n-name">${COMPANY} 전체</span><span class="n-sub">완료 ${k.done}/${k.total}</span><span class="n-count num">${k.total}</span></div></li><li class="tree-sep" aria-hidden="true"></li>`}
   h+=roots().map(g=>nodeHTML(g,1)).join('');
+  if(S.level==9&&!G.length)h+=`<li class="tree-empty">아직 분류가 없습니다.<br>위의 <b>+ 1차 분류</b>로 첫 그룹을 만들고, 만들 때 코드를 배정해 보세요.</li>`;
   if(S.level==9){const n=C.filter(c=>!c.g1).length;h+=`<li class="tree-sep" aria-hidden="true"></li><li><div class="node muted${S.sel=='none'?' on':''}" data-id="none" tabindex="0" role="button"><span class="n-name">조직 미지정</span><span class="n-sub">아직 조직에 배정하지 않은 코드</span><span class="n-count num">${n}</span></div></li>`}
   $('#tree').innerHTML=h;
 }
@@ -612,17 +599,13 @@ function drawer(title,sub,body,foot){
 function fieldErr(id,msg){const f=document.getElementById(id).closest('.fld');f.classList.toggle('bad',!!msg);let e=f.querySelector('.err');if(!e){e=document.createElement('div');e.className='err';f.appendChild(e)}e.textContent=msg||'';e.hidden=!msg;return !msg}
 
 /* send history (예시) — 할당 취소된 코드는 voided에 기록하고 원본 이력은 남김 */
-const HIST=[
-  {d:'2026.11.11 09:05',t:'mail',total:1,ok:1,ns:1,codes:['2AB6-TT8C-1MVN'],voided:[]},
-  {d:'2026.11.10 14:22',t:'kakao',total:5,ok:5,ns:3,codes:['2AB1-K9QE-7HTM'],voided:[]},
-  {d:'2026.10.28 10:40',t:'kakao',total:3,ok:3,ns:0,codes:[],voided:[]}
-];
+const HIST=[];
 const resendCount=h=>Math.max(0,h.ns-h.voided.length);
 function histHTML(){
   const tot=HIST.reduce((a,h)=>a+h.total,0),ns=HIST.reduce((a,h)=>a+resendCount(h),0);
   return `<div class="callout">발송 이력 <b>${HIST.length}</b>건 · 전체 대상 <b>${tot}</b>명 · 미진행 <b>${ns}</b>명</div>
     <div class="box"><table><thead><tr><th>발송일시</th><th>수단</th><th>결과</th><th>검사 상태</th><th></th></tr></thead><tbody>
-    ${HIST.map((h,i)=>{const rs=resendCount(h);return `<tr><td class="num">${esc(h.d.slice(5))}</td><td>${h.t=='kakao'?'알림톡':'메일'}</td><td>${h.ok}/${h.total} 성공${h.voided.length?`<div class="void">할당 취소됨 ${h.voided.length}건</div>`:''}</td><td>${rs?'미진행 '+rs:'모두 진행'}</td><td>${rs?`<button class="btn sm" data-resend="${i}">재발송</button>`:'<span class="dim">-</span>'}</td></tr>`}).join('')}
+    ${HIST.length?'':'<tr><td colspan="5" class="dim" style="text-align:center;padding:16px">아직 발송 이력이 없습니다</td></tr>'}${HIST.map((h,i)=>{const rs=resendCount(h);return `<tr><td class="num">${esc(h.d.slice(5))}</td><td>${h.t=='kakao'?'알림톡':'메일'}</td><td>${h.ok}/${h.total} 성공${h.voided.length?`<div class="void">할당 취소됨 ${h.voided.length}건</div>`:''}</td><td>${rs?'미진행 '+rs:'모두 진행'}</td><td>${rs?`<button class="btn sm" data-resend="${i}">재발송</button>`:'<span class="dim">-</span>'}</td></tr>`}).join('')}
     </tbody></table></div><div class="help" style="font-size:12px;color:var(--faint)">재발송은 검사를 시작하지 않은 대상에게만 기존 내용으로 다시 보냅니다. 할당 취소된 코드는 이력에만 남고 재발송 대상에서 빠집니다.</div>`;
 }
 
@@ -796,7 +779,7 @@ $('#exportBtn').onclick=e=>{e.stopPropagation();const v=selList();const done=v.f
 $('#acctBtn').onclick=e=>{e.stopPropagation();openMenu(e.currentTarget,[
   ...(S.level==9?[{label:'관리 정보 수정',run:()=>openForm('account')}]:[]),
   {label:'로그아웃',run:()=>toast('프로토타입에서는 로그아웃하지 않습니다')}])};
-$('#roleSel').onchange=e=>{S.level=+e.target.value;S.sel={9:'all',8:'dx',7:'dx1'}[S.level];S.chk.clear();S.tab='all';render()};
+$('#roleSel').onchange=e=>{S.level=+e.target.value;S.sel={9:'all',8:R1(),7:R2()}[S.level];S.chk.clear();S.tab='all';render()};
 $('#psize').onchange=()=>toast('페이지당 '+$('#psize').value+'건으로 표시합니다');
 
 render();
