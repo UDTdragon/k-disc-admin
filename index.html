@@ -325,7 +325,7 @@ fieldset.step-b:disabled{opacity:.4}
           <option value="7">2차 담당자 (DX팀 / 1팀)</option>
         </select>
       </label>
-      <a href="#changes">개편 포인트 보기 ↓</a>
+      <a href="#changes" id="docToggle" aria-controls="changes" aria-expanded="false">개편 포인트 보기 ↓</a>
     </span>
   </div>
 
@@ -402,7 +402,7 @@ fieldset.step-b:disabled{opacity:.4}
     </section>
   </div>
 
-  <section class="doc" id="changes">
+  <section class="doc" id="changes" hidden>
     <div>
       <h2>개편 포인트</h2>
       <p class="lead">기존 조직관리자 페이지(group/index.html)의 기능은 하나도 빼지 않고, 위치와 표현만 바꿨습니다. 아래는 무엇이 왜 바뀌는지, 그리고 기존 기능이 새 화면 어디로 옮겨가는지입니다.</p>
@@ -932,6 +932,10 @@ $('#sendBtn').onclick=()=>openSend();
 $('#reqBtn').onclick=()=>openForm('request');
 $('#add1Btn').onclick=()=>openGroup('add1');
 $('#grpBtn').onclick=e=>{e.stopPropagation();nodeMenu(S.sel,e.currentTarget)};
+/* 개편 포인트 문서: 기본은 접힘, 상단 링크로 펼치기/접기 (주소에 #changes가 있으면 펼친 채로 시작) */
+const setDoc=on=>{$('#changes').hidden=!on;const t=$('#docToggle');t.textContent=on?'개편 포인트 접기 ↑':'개편 포인트 보기 ↓';t.setAttribute('aria-expanded',on)};
+$('#docToggle').onclick=e=>{e.preventDefault();const on=$('#changes').hidden;setDoc(on);if(on)$('#changes').scrollIntoView({behavior:'smooth'})};
+if(location.hash=='#changes')setDoc(true);
 $('#exportBtn').onclick=e=>{e.stopPropagation();const v=selList();const done=v.filter(c=>c.st=='done').length;const scope=$('#mTitle').textContent;
   openMenu(e.currentTarget,[
     {label:'검사내역 엑셀 다운로드',note:`${scope} · ${v.length}건`,run:()=>confirmDlg('엑셀로 내려받을까요?',`${scope}의 검사내역 ${v.length}건을 내려받아요.`,'다운로드',()=>toast('엑셀 파일을 만들고 있어요'))},
