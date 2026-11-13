@@ -375,7 +375,7 @@ table{width:100%;border-collapse:collapse}
           <tr><td>검색 · 초기화</td><td>목록 검색창, × 버튼으로 초기화</td><td>전체</td></tr>
           <tr><td>코드 일괄 발송 (발송 / 이력 / 재발송)</td><td>현황 바 "검사코드 발송" 패널의 발송·이력 탭</td><td>전체</td></tr>
           <tr><td>메일 · 알림톡 개별 발송, 최근발송 표시</td><td>미사용 행의 "발송" 버튼, 상태 배지 아래 발송 정보</td><td>전체</td></tr>
-          <tr><td>할당 취소</td><td>미사용 행 ⋯ 메뉴. 확인창에 돌아갈 그룹(2차 → 1차, 1차 → 조직 미지정)과 발송 여부 경고를 표시. 코드의 발송 표시는 초기화하고, 발송 이력에는 "할당 취소됨"으로 남김 <span class="tag new">보완</span></td><td>전체</td></tr>
+          <tr><td>할당 취소</td><td>미사용 행 ⋯ 메뉴. 돌아갈 곳은 취소한 사람 기준: 아래 그룹의 코드는 나에게, 내 그룹이 가진 코드는 바로 위로 (총관리자 → 항상 회사, 1차 → 2차 코드는 1차로·자기 코드는 회사로, 2차 → 1차로). 확인창에 돌아갈 곳과 발송 여부 경고를 표시. 코드의 발송 표시는 초기화하고, 발송 이력에는 "할당 취소됨"으로 남김 <span class="tag new">보완</span></td><td>전체</td></tr>
           <tr><td>결과보기 (기본 / 상세)</td><td>완료 행의 "결과" 버튼 (기존 리포트 링크 그대로)</td><td>전체</td></tr>
           <tr><td>검사내역 엑셀다운</td><td>"내보내기" 메뉴</td><td>전체</td></tr>
           <tr><td>조직리포트 (전체)</td><td>"내보내기" 메뉴: 현재 보고 있는 조직 범위로 생성</td><td>전체</td></tr>
@@ -391,6 +391,7 @@ table{width:100%;border-collapse:collapse}
       <ul class="todo">
         <li><b>지표 SQL 통일</b>: 지금은 레벨(9/8/7)과 위치(상단/표)마다 집계 조건이 다릅니다. 상태 정의를 하나로 정하고 쿼리를 한 곳에서 쓰도록 맞춰야 숫자가 일치합니다.</li>
         <li><b>이름 부분 검색</b>: 이름이 암호화되어 저장돼 지금은 완전일치만 됩니다. 범위 안의 목록을 복호화해 비교할지, 검색용 컬럼을 둘지 정해야 합니다.</li>
+        <li><b>할당 취소 시 돌아갈 곳</b>: 지금 <span class="mono">CodeCancel</span>은 누가 취소하든 한 단계 위로만 올립니다. 세션 레벨로 나눠야 합니다. 레벨 9는 <span class="mono">company_add_uid</span>·<span class="mono">company_order_uid</span>를 모두 0으로, 레벨 8은 2차 코드면 <span class="mono">company_order_uid</span>만 0·자기 1차 코드면 둘 다 0으로, 레벨 7은 <span class="mono">company_order_uid</span>만 0으로 합니다. 각 레벨이 자기 범위 밖의 코드를 취소하지 못하도록 서버에서도 확인해야 합니다.</li>
         <li><b>할당 취소 시 발송 표시 초기화</b>: 지금은 최근발송 조회가 코드 번호만으로 <span class="mono">tb_code_send_log</span>를 찾아, 할당을 취소해도 예전 수신자가 계속 표시됩니다. 이력에 무효 표시 컬럼(예: <span class="mono">is_void</span>)을 두고 <span class="mono">CodeCancel</span>에서 기록한 뒤, 최근발송·재발송 집계에서 제외해야 합니다. 이력 원본은 지우지 않습니다.</li>
         <li><b>상태 탭</b>: 이미 있는 <span class="mono">code_state</span> 파라미터를 그대로 쓰면 됩니다.</li>
         <li><b>기존 URL 유지</b>: <span class="mono">cate_1</span>, <span class="mono">cate_2</span>, <span class="mono">find_word</span> 파라미터를 그대로 받으면 기존 링크와 리포트 연결이 깨지지 않습니다.</li>
@@ -567,18 +568,24 @@ function rowMenu(uid,anchor){
   if(c.st=='unused'){items.push({label:'알림톡으로 발송',run:()=>openSend([c],'kakao')});items.push({label:'메일로 발송',run:()=>openSend([c],'mail')})}
   if(c.st=='done')items.push({label:'결과 보기',note:'기본/상세 리포트 (기존 링크)',run:()=>toast(c.code+' 결과 리포트를 새 탭에서 엽니다')});
   if(S.level==9)items.push({label:'소속 변경',run:()=>openMove([c])});
-  if(c.st=='unused'&&c.g1){const from=orgLabel(c),to=c.g2?gName(c.g1):'조직 미지정';
+  if(c.st=='unused'&&c.g1){const from=orgLabel(c),tg=cancelTarget(c),to=tg.label;
     const warn=c.sent?`이 코드는 ${c.sent.to}님에게 ${c.sent.t=='kakao'?'알림톡':'메일'}으로 보낸 적이 있습니다. 할당을 취소해도 ${c.sent.to}님은 이 코드로 검사를 진행할 수 있습니다. 코드의 발송 표시는 초기화되고, 발송 이력에는 '할당 취소됨'으로 남습니다.`:'';
-    items.push('-');items.push({label:'할당 취소',note:`'${to}'(으)로 돌아갑니다`,danger:true,run:()=>confirmDlg('할당을 취소할까요?',`${c.code} 코드가 '${from}'에서 '${to}'(으)로 돌아갑니다.`,'할당 취소',()=>cancelAssign(c),warn)})}
+    items.push('-');items.push({label:'할당 취소',note:`'${to}'(으)로 돌아갑니다`,danger:true,run:()=>confirmDlg('할당을 취소할까요?',`${c.code} 코드가 '${from}'에서 '${to}'(으)로 돌아갑니다.`+(tg.own?' 내 그룹의 코드를 반납하는 것이므로, 취소 후에는 이 코드가 내 목록에서 보이지 않습니다.':''),'할당 취소',()=>cancelAssign(c),warn)})}
   if(c.st=='ing')items.unshift({label:'검사 진행 중',disabled:true,note:'완료되면 결과를 볼 수 있습니다',run:()=>{}});
   openMenu(anchor,items);
 }
 
 /* ---------- dialog ---------- */
 function closeDlg(){const d=$('.dlg');if(d){d.remove();$('.dlg-ov').remove()}}
+/* 할당 취소 규칙: 아래 그룹의 코드를 취소하면 취소한 사람에게, 내 그룹이 가진 코드를 취소하면 바로 위로 */
+function cancelTarget(c){
+  if(S.level==9)return {g1:'',g2:'',label:'조직 미지정 (회사)',own:false};
+  if(S.level==8)return c.g2?{g1:c.g1,g2:'',label:gName(c.g1),own:false}:{g1:'',g2:'',label:'조직 미지정 (회사)',own:true};
+  return {g1:c.g1,g2:'',label:gName(c.g1),own:true};
+}
 function cancelAssign(c){
-  const to=c.g2?gName(c.g1):'조직 미지정';const had=!!c.sent;
-  if(c.g2)c.g2='';else c.g1='';
+  const tg=cancelTarget(c),to=tg.label;const had=!!c.sent;
+  c.g1=tg.g1;c.g2=tg.g2;
   c.sent=null;
   HIST.forEach(h=>{if(h.codes.includes(c.code)&&!h.voided.includes(c.code))h.voided.push(c.code)});
   S.chk.delete(c.uid);render();toast(`할당을 취소했습니다 · '${to}'(으)로 이동${had?' · 발송 표시 초기화':''}`);
