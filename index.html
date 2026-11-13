@@ -248,6 +248,14 @@ table{width:100%;border-collapse:collapse}
 .grp-row{border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .grp-row-h{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700;color:var(--fg-2);min-height:32px}
 .grp-row .check{font-size:14px}
+.opt-sum{display:flex;align-items:center;gap:12px;background:var(--surface-2);border-radius:14px;padding:10px 10px 10px 16px;font-size:14px;color:var(--muted)}
+.opt-sum b{color:var(--fg);font-weight:600}
+.step{display:flex;flex-direction:column;gap:12px}
+.step-t{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700}
+.step-n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:11px;background:var(--accent);color:#fff;font-size:12px;font-variant-numeric:tabular-nums}
+fieldset.step-b{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:12px;transition:opacity .2s var(--ease)}
+fieldset.step-b:disabled{opacity:.4}
+.step.off .step-n{background:var(--disabled)}
 .d-b details summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:600}
 
 /* dialog */
@@ -426,7 +434,7 @@ table{width:100%;border-collapse:collapse}
           <tr><td>2차분류 추가 · 수정 · 삭제</td><td>트리 노드 ⋯ 메뉴, 목록 상단 "그룹 관리". 추가는 1차와 같은 여러 개 추가 방식 <span class="tag new">보완</span></td><td>기존 규칙 유지</td></tr>
           <tr><td>그룹별 "보기"</td><td>트리 노드 클릭</td><td>전체</td></tr>
           <tr><td>검색 · 초기화</td><td>목록 검색창, × 버튼으로 초기화</td><td>전체</td></tr>
-          <tr><td>코드 일괄 발송 (발송 / 이력 / 재발송)</td><td>현황 바 "검사코드 발송" 패널의 발송·이력 탭</td><td>전체</td></tr>
+          <tr><td>코드 일괄 발송 (발송 / 이력 / 재발송)</td><td>현황 바 "검사코드 발송" 패널의 발송·이력 탭. ① 발송 그룹 → ② 받을 사람 순서로 안내하고, 발송 수단·발송자 이름은 한 줄 요약으로 접어 둠. 그룹이 하나면 미리 선택 <span class="tag new">보완</span></td><td>전체</td></tr>
           <tr><td>메일 · 알림톡 개별 발송, 최근발송 표시</td><td>미사용 행의 "발송" 버튼, 상태 배지 아래 발송 정보</td><td>전체</td></tr>
           <tr><td>할당 취소</td><td>미사용 행 ⋯ 메뉴. 돌아갈 곳은 취소한 사람 기준: 아래 그룹의 코드는 나에게, 내 그룹이 가진 코드는 바로 위로 (총관리자 → 항상 회사, 1차 → 2차 코드는 1차로·자기 코드는 회사로, 2차 → 1차로). 확인창에 돌아갈 곳과 발송 여부 경고를 표시. 코드의 발송 표시는 초기화하고, 발송 이력에는 "할당 취소됨"으로 남김 <span class="tag new">보완</span></td><td>전체</td></tr>
           <tr><td>결과보기 (기본 / 상세)</td><td>완료 행의 "결과" 버튼 (기존 리포트 링크 그대로)</td><td>전체</td></tr>
@@ -675,23 +683,34 @@ function groupOptions(){
 }
 function openSend(fixed,type){
   type=type||'kakao';const isFixed=fixed&&fixed.length;let recips=[];
+  const typeFld=`<div class="fld"><label>발송 수단</label><div class="seg" id="sType"><button data-t="kakao">알림톡</button><button data-t="mail">메일</button></div></div>`;
+  const opts=groupOptions().filter(o=>o.n);const only=opts.length==1?opts[0].v:'';
   const sendBody=`
-    <div class="fld"><label>발송 수단</label><div class="seg" id="sType"><button data-t="kakao">알림톡</button><button data-t="mail">메일</button></div></div>
-    ${isFixed?`<div class="callout">선택한 미사용 코드 <b>${fixed.length}건</b>을 각 수신자에게 보내요.</div>
+    ${isFixed?typeFld+`<div class="callout">선택한 미사용 코드 <b>${fixed.length}건</b>을 각 수신자에게 보내요.</div>
       <div class="sec">${fixed.map((c,i)=>`<div class="fld"><label for="fx${i}"><span class="mono">${esc(c.code)}</span> <span class="dim" style="font-weight:400">${c.g1?esc(orgLabel(c)):'조직 미지정'}</span></label><div class="row"><input id="fx${i}n" type="text" placeholder="수신자 이름" value="${c.sent?esc(c.sent.to):''}" class="grow" aria-label="수신자 이름"><input id="fx${i}" type="text" class="grow cont" placeholder="" aria-label="연락처"></div></div>`).join('')}</div>`:
-    `<div class="fld"><label for="sGroup">발송 그룹<span class="req">*</span></label><select id="sGroup"><option value="">그룹을 선택해 주세요</option>${groupOptions().map(o=>`<option value="${o.v}" ${o.n?'':'disabled'}>${esc(o.l)} (미사용 ${o.n}개)</option>`).join('')}</select><div class="help">선택한 그룹의 미사용 코드만 발송돼요.</div></div>
-     <div class="fld"><label for="sSender">발송자 이름<span class="req">*</span></label><input id="sSender" type="text" value="${COMPANY}"><div class="help">메일·알림톡 본문에 표시돼요.</div></div>
-     <div class="sec"><div class="sec-t">수신자</div>
+    `<div class="opt-sum"><span class="grow" id="sOptTxt"></span><button class="btn sm" id="sOptBtn" aria-expanded="false" aria-controls="sOptF">변경</button></div>
+     <div id="sOptF" class="sec" hidden>${typeFld}
+       <div class="fld"><label for="sSender">발송자 이름<span class="req">*</span></label><input id="sSender" type="text" value="${COMPANY}"><div class="help">메일·알림톡 본문에 표시돼요.</div></div></div>
+     <div class="step"><div class="step-t"><span class="step-n">1</span>발송 그룹 선택</div>
+       <div class="fld"><select id="sGroup" aria-label="발송 그룹"><option value="">그룹을 선택해 주세요</option>${groupOptions().map(o=>`<option value="${o.v}" ${o.n?'':'disabled'} ${o.v===only&&only?'selected':''}>${esc(o.l)} (미사용 ${o.n}개)</option>`).join('')}</select><div class="help">${only?'고를 수 있는 그룹이 하나라 미리 선택했어요.':'선택한 그룹의 미사용 코드만 발송돼요.'}</div></div></div>
+     <div class="step" id="stepR"><div class="step-t"><span class="step-n">2</span>받을 사람 등록</div>
+       <p class="help" id="rLock" style="margin:0;font-size:13px;color:var(--faint)">발송 그룹을 먼저 선택해 주세요.</p>
+       <fieldset class="step-b" id="rBody">
        <div class="fld"><div class="row"><input id="rName" type="text" placeholder="이름" class="grow" aria-label="수신자 이름"><input id="rCont" type="text" placeholder="" class="grow cont" aria-label="연락처"><input id="rCode" type="text" placeholder="코드 (비우면 자동)" class="grow" aria-label="코드"><button class="btn" id="rAdd">추가</button></div><div class="help">입력하고 Enter를 눌러도 추가돼요.</div></div>
        <details><summary style="cursor:pointer;color:var(--accent);font-size:13px">여러 명 붙여넣기</summary><div class="fld" style="margin-top:8px"><textarea id="rPaste" placeholder="홍길동 01012345678 10M0-SAF4-4YJ0&#10;김철수 01098765432" aria-label="붙여넣기"></textarea><div class="row"><span class="help grow">한 줄에 한 명. 코드는 선택이에요.</span><button class="btn sm" id="rPasteAdd">목록에 추가</button></div></div></details>
        <div class="fld"><div class="box"><table><thead><tr><th>이름</th><th>연락처</th><th>코드</th><th></th></tr></thead><tbody id="rList"></tbody></table></div></div>
-     </div>`}`;
+       </fieldset></div>`}`;
   const histBody=histHTML();
   const d=drawer(isFixed?'검사코드 발송':'검사코드 발송',isFixed?'':'코드를 받을 사람을 등록하면 미사용 코드가 자동으로 짝지어져요.',
     `${isFixed?'':`<div class="seg" id="sTab"><button data-v="send" class="on">발송</button><button data-v="hist">발송 이력</button></div>`}<div id="paneSend" class="sec" style="gap:18px">${sendBody}</div><div id="paneHist" class="sec" hidden>${histBody}</div>`,
     `<span class="grow" id="sSum"></span><button class="btn" id="sCancel">취소</button><button class="btn primary" id="sGo">발송</button>`);
-  const setType=t=>{type=t;d.querySelectorAll('#sType button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));d.querySelectorAll('.cont').forEach(i=>i.placeholder=t=='kakao'?'휴대폰 번호':'이메일');recips.forEach(r=>r.c='');renderR()};
-  d.querySelector('#sType').onclick=e=>{const b=e.target.closest('button');if(b)setType(b.dataset.t)};
+  const optTxt=()=>{const o=$('#sOptTxt');if(o)o.innerHTML=`<b>${type=='kakao'?'알림톡':'메일'}</b>으로 · 발송자 <b>${esc($('#sSender').value.trim()||'미입력')}</b>`};
+  const showOpt=on=>{$('#sOptF').hidden=!on;$('#sOptBtn').textContent=on?'접기':'변경';$('#sOptBtn').setAttribute('aria-expanded',on)};
+  const setType=t=>{type=t;d.querySelectorAll('#sType button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));d.querySelectorAll('.cont').forEach(i=>i.placeholder=t=='kakao'?'휴대폰 번호':'이메일');optTxt();renderR()};
+  // 연락처 형식이 수단마다 달라서, 받을 사람이 있으면 확인 후 목록을 비움
+  d.querySelector('#sType').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.t==type)return;
+    if(recips.length)confirmDlg('발송 수단을 바꿀까요?',`등록한 받을 사람 ${recips.length}명의 연락처가 ${b.dataset.t=='kakao'?'휴대폰 번호':'이메일'} 형식과 맞지 않아 목록을 비워요.`,'바꾸기',()=>{recips=[];setType(b.dataset.t)});
+    else setType(b.dataset.t)};
   const st=d.querySelector('#sTab');if(st)st.onclick=e=>{const b=e.target.closest('button');if(!b)return;st.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==b));$('#paneSend').hidden=b.dataset.v!='send';$('#paneHist').hidden=b.dataset.v=='send';$('#sGo').hidden=b.dataset.v!='send';$('#sSum').hidden=b.dataset.v!='send'};
   d.querySelectorAll('[data-resend]').forEach(b=>b.onclick=()=>{const n=resendCount(HIST[+b.dataset.resend]);confirmDlg('재발송할까요?',`검사를 시작하지 않은 ${n}명에게 기존 내용으로 다시 보내요. 할당 취소된 코드는 제외돼요.`,'재발송',()=>toast(n+'명에게 재발송했어요'))});
   const valid=v=>type=='kakao'?/^01[0-9]-?\d{3,4}-?\d{4}$/.test(v.replace(/\s/g,'')):/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
@@ -699,10 +718,16 @@ function openSend(fixed,type){
   function renderR(){
     const l=$('#rList');if(l)l.innerHTML=recips.length?recips.map((r,i)=>`<tr><td>${esc(r.n)}</td><td>${esc(r.c)||'<span class="dim">-</span>'}</td><td class="mono">${r.code?esc(r.code):'<span class="dim">자동</span>'}</td><td style="text-align:right"><button class="icon-btn" data-rm="${i}" aria-label="삭제">×</button></td></tr>`).join(''):'<tr><td colspan="4" class="dim" style="text-align:center;padding:16px">아직 등록한 수신자가 없어요</td></tr>';
     if(l)l.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{recips.splice(+b.dataset.rm,1);renderR()});
-    $('#sSum').textContent=isFixed?`${fixed.length}건 발송`:`사용 가능 ${avail()}개 · 수신자 ${recips.length}명`;
+    if(isFixed){$('#sSum').textContent=`${fixed.length}건 발송`;return}
+    $('#sSum').textContent=!$('#sGroup').value?'발송 그룹을 선택해 주세요':recips.length?`미사용 ${avail()}개 중 ${recips.length}명에게 보내요`:`미사용 ${avail()}개 · 받을 사람을 등록해 주세요`;
+    $('#sGo').disabled=!recips.length;
   }
   if(!isFixed){
-    $('#sGroup').onchange=()=>{fieldErr('sGroup','');renderR()};
+    const lock=()=>{const on=!!$('#sGroup').value;$('#rBody').disabled=!on;$('#rLock').hidden=on;$('#stepR').classList.toggle('off',!on)};
+    $('#sGroup').onchange=()=>{fieldErr('sGroup','');lock();renderR();if($('#sGroup').value)$('#rName').focus()};
+    $('#sOptBtn').onclick=()=>showOpt($('#sOptF').hidden);
+    $('#sSender').oninput=optTxt;
+    lock();
     $('#rAdd').onclick=()=>{const n=$('#rName').value.trim(),c=$('#rCont').value.trim(),k=$('#rCode').value.trim();
       if(!n){$('#rName').focus();toast('수신자 이름을 입력해 주세요');return}
       if(!valid(c)){toast(type=='kakao'?'휴대폰 번호 형식을 확인해 주세요 (예: 010-1234-5678)':'이메일 형식을 확인해 주세요');$('#rCont').focus();return}
@@ -720,7 +745,7 @@ function openSend(fixed,type){
       fixed.forEach((c,i)=>{c.sent={t:type,n:(c.sent?c.sent.n:0)+1,d:now,to:$('#fx'+i+'n').value.trim()||'-'}});
       HIST.unshift({d:now,t:type,total:fixed.length,ok:fixed.length,ns:fixed.length,codes:fixed.map(c=>c.code),voided:[]});closeDrawer();render();toast(`${fixed.length}명에게 ${label}을 보냈어요`);return}
     let ok=fieldErr('sGroup',$('#sGroup').value?'':'발송 그룹을 선택해 주세요');
-    ok=fieldErr('sSender',$('#sSender').value.trim()?'':'발송자 이름을 입력해 주세요')&&ok;
+    if(!fieldErr('sSender',$('#sSender').value.trim()?'':'발송자 이름을 입력해 주세요')){ok=false;showOpt(true)}
     if(!recips.length){toast('수신자를 1명 이상 등록해 주세요');ok=false}
     if(!ok)return;
     const [g1,g2]=$('#sGroup').value.split('|');
