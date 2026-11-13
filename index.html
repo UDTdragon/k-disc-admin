@@ -192,7 +192,8 @@ button.n-lead[aria-expanded=true]{transform:rotate(90deg)}
 .flow li.done{background:var(--surface-3)}
 .flow li.done .g-n{background:var(--st-done);border-color:var(--st-done);color:#fff}
 .flow li.done b,.flow li.done p{color:var(--faint)}
-@media (max-width:720px){.flow{flex-direction:column;gap:28px}.flow li+li::before{left:50%;top:-25px;transform:translateX(-50%) rotate(90deg)}}
+@media (max-width:720px){.guide>b{flex:1}.guide .g-steps{order:3;flex-basis:100%}
+  .flow{flex-direction:column;gap:28px}.flow li+li::before{left:50%;top:-25px;transform:translateX(-50%) rotate(90deg)}}
 .intro-f{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
 .hint{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:9px;background:var(--surface-2);color:var(--faint);font-size:12px;font-weight:700;vertical-align:2px;margin-left:2px;cursor:help}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
