@@ -505,13 +505,15 @@ function renderSummary(){
   $('#sNote').innerHTML=S.level==9&&none?`조직이 지정되지 않은 코드 ${none}개 · <a id="goNone">보기</a>`:'미사용 = 아직 아무도 검사를 시작하지 않은 코드';
   const g=$('#goNone');if(g)g.onclick=()=>select('none');
 }
+/* 2차 관리자(7)는 상위 1차 분류를 수정·관리할 수 없음 (원본도 자기 2차 그룹만 표시) */
+const canManage=lv=>!(S.level==7&&lv==1);
 function nodeHTML(n,lv){
   const k=cnt(scoped().filter(c=>inSel(c,n.id)));const pct=k.total?Math.round(k.done/k.total*100):0;
   return `<li><div class="node lv${lv}${S.sel==n.id?' on':''}" data-id="${n.id}" tabindex="0" role="button" aria-pressed="${S.sel==n.id}">
     <span class="n-name">${esc(n.name)}</span>
     <span class="n-sub"><span class="n-prog" aria-hidden="true"><i style="width:${pct}%"></i></span>완료 ${k.done}/${k.total}${n.mgr?' · '+esc(n.mgr):''}</span>
     <span class="n-count num">${k.total}</span>
-    <button class="icon-btn" data-menu="${n.id}" aria-label="${esc(n.name)} 관리">⋯</button>
+    ${canManage(lv)?`<button class="icon-btn" data-menu="${n.id}" aria-label="${esc(n.name)} 관리">⋯</button>`:''}
   </div>${n.ch&&n.ch.length?'<ul>'+n.ch.map(c=>nodeHTML(c,2)).join('')+'</ul>':''}</li>`;
 }
 function renderTree(){
@@ -530,7 +532,7 @@ function renderMain(){
   $('#mTitle').textContent=S.sel=='all'?COMPANY+' 전체':S.sel=='none'?'조직 미지정':n.name;
   const k=cnt(selList());const pct=k.total?Math.round(k.done/k.total*100):0;
   $('#mMeta').innerHTML=(n?`<span>담당자 <b>${esc(n.mgr||'미지정')}</b></span>`:'')+`<span>코드 <b class="num">${k.total}</b>개</span><span>완료율 <b class="num">${pct}%</b></span>`+(n&&n.lv==1?`<span>하위 분류 <b>${n.ch.length}</b>개</span>`:'');
-  $('#grpBtn').hidden=!n;
+  $('#grpBtn').hidden=!n||!canManage(n.lv);
   const tabs=[['all','전체',k.total],['unused','미사용',k.unused],['ing','검사중',k.ing],['done','완료',k.done]];
   $('#tabs').innerHTML=tabs.map(([id,l,c])=>`<button class="tab${S.tab==id?' on':''}" role="tab" aria-selected="${S.tab==id}" data-tab="${id}">${l}<span class="c num">${c}</span></button>`).join('');
   const v=visible();
@@ -594,7 +596,7 @@ function nodeMenu(id,anchor){
   if(n.lv==1&&S.level>=8)items.push({label:'2차 분류 추가',run:()=>openGroup('add2',id)});
   items.push({label:'분류 정보 수정',run:()=>openGroup('edit',id)});
   const canDel=(n.lv==1&&S.level==9)||(n.lv==2&&S.level>=8);
-  if(canDel){items.push('-');items.push({label:'분류 삭제',danger:true,disabled:used>0,note:used>0?`검사를 시작한 코드 ${used}개가 있어 삭제할 수 없어요`:'',run:()=>confirmDlg(`'${n.name}' 분류를 삭제할까요?`,'이 분류에 배정된 미사용 코드는 상위 분류로 돌아가요.','삭제',()=>delGroup(id))})}
+  if(canDel){items.push('-');items.push({label:'분류 삭제',danger:true,disabled:used>0,note:used>0?`검사를 시작한 코드 ${used}개가 있어 삭제할 수 없어요`:'',run:()=>confirmDlg(`'${n.name}' 분류를 삭제할까요?`,'이 분류에 배정된 미사용 코드는 상위 분류로 돌아가요.','삭제',()=>delGroup(id),'',true)})}
   openMenu(anchor,items);
 }
 function rowMenu(uid,anchor){
@@ -604,7 +606,7 @@ function rowMenu(uid,anchor){
   if(S.level==9)items.push({label:'소속 변경',run:()=>openMove([c])});
   if(c.st=='unused'&&c.g1){const from=orgLabel(c),tg=cancelTarget(c),to=tg.label;
     const warn=c.sent?`이 코드는 ${c.sent.to}님에게 ${c.sent.t=='kakao'?'알림톡':'메일'}으로 보낸 적이 있어요. 할당을 취소해도 ${c.sent.to}님은 이 코드로 검사를 진행할 수 있어요. 코드의 발송 표시는 초기화되고, 발송 이력에는 '할당 취소됨'으로 남아요.`:'';
-    items.push('-');items.push({label:'할당 취소',note:`'${to}'(으)로 돌아가요`,danger:true,run:()=>confirmDlg('할당을 취소할까요?',`${c.code} 코드가 '${from}'에서 '${to}'(으)로 돌아가요.`+(tg.own?' 내 그룹의 코드를 반납하는 것이므로, 취소 후에는 이 코드가 내 목록에서 보이지 않아요.':''),'할당 취소',()=>cancelAssign(c),warn)})}
+    items.push('-');items.push({label:'할당 취소',note:`'${to}'(으)로 돌아가요`,danger:true,run:()=>confirmDlg('할당을 취소할까요?',`${c.code} 코드가 '${from}'에서 '${to}'(으)로 돌아가요.`+(tg.own?' 내 그룹의 코드를 반납하는 것이므로, 취소 후에는 이 코드가 내 목록에서 보이지 않아요.':''),'할당 취소',()=>cancelAssign(c),warn,true)})}
   if(c.st=='ing')items.unshift({label:'검사 진행 중',disabled:true,note:'완료되면 결과를 볼 수 있어요',run:()=>{}});
   openMenu(anchor,items);
 }
@@ -624,10 +626,10 @@ function cancelAssign(c){
   HIST.forEach(h=>{if(h.codes.includes(c.code)&&!h.voided.includes(c.code))h.voided.push(c.code)});
   S.chk.delete(c.uid);render();toast(`할당을 취소했어요 · '${to}'(으)로 이동${had?' · 발송 표시 초기화':''}`);
 }
-function confirmDlg(title,body,okLabel,ok,warn){
+function confirmDlg(title,body,okLabel,ok,warn,danger){
   const ov=document.createElement('div');ov.className='overlay dlg-ov';ov.style.zIndex=69;ov.onclick=closeDlg;
   const d=document.createElement('div');d.className='dlg';d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');
-  d.innerHTML=`<h3>${esc(title)}</h3><p>${esc(body)}</p>${warn?`<p class="warn">${esc(warn)}</p>`:''}<div class="acts"><button class="btn" id="dNo">취소</button><button class="btn danger fill" id="dOk">${esc(okLabel)}</button></div>`;
+  d.innerHTML=`<h3>${esc(title)}</h3><p>${esc(body)}</p>${warn?`<p class="warn">${esc(warn)}</p>`:''}<div class="acts"><button class="btn" id="dNo">취소</button><button class="btn ${danger?'danger fill':'primary'}" id="dOk">${esc(okLabel)}</button></div>`;
   document.body.append(ov,d);$('#dNo').onclick=closeDlg;$('#dOk').onclick=()=>{closeDlg();ok()};$('#dNo').focus();
 }
 
@@ -711,13 +713,25 @@ function openSend(fixed,type){
     let ok=fieldErr('sGroup',$('#sGroup').value?'':'발송 그룹을 선택해 주세요');
     ok=fieldErr('sSender',$('#sSender').value.trim()?'':'발송자 이름을 입력해 주세요')&&ok;
     if(!recips.length){toast('수신자를 1명 이상 등록해 주세요');ok=false}
-    else if(recips.filter(r=>!r.code).length>avail()){toast(`사용 가능한 코드(${avail()}개)보다 수신자가 많아요`);ok=false}
     if(!ok)return;
+    const [g1,g2]=$('#sGroup').value.split('|');
+    // 발송 전 코드를 먼저 쓰고, 이미 보낸 적 있는 코드는 마지막에 씀 (한 코드를 두 사람이 쓰는 일을 줄이기 위해)
+    const ever=c=>!!c.sent||HIST.some(h=>h.codes.includes(c.code)); // 할당 취소로 발송 표시가 지워진 코드도 포함
+    const pool=C.filter(c=>c.st=='unused'&&inScope(c)&&c.g1==(g1||'')&&c.g2==(g2||'')).sort((a,b)=>ever(a)-ever(b));
+    const typed=[];
+    for(const r of recips){if(!r.code)continue;const k=r.code.trim().toUpperCase();const c=pool.find(x=>x.code==k);
+      if(!c){toast(`${k} 코드는 선택한 그룹의 미사용 코드가 아니에요`);return}
+      if(typed.includes(c)){toast(`${k} 코드를 두 명에게 입력했어요`);return}
+      typed.push(c)}
+    const rest=pool.filter(c=>!typed.includes(c)),auto=recips.length-typed.length;
+    if(auto>rest.length){toast(`자동으로 배정할 코드가 부족해요 (남은 미사용 코드 ${rest.length}개)`);return}
+    const pairs=recips.map(r=>[r,r.code?typed.shift():rest.shift()]);
+    const reused=pairs.filter(([,c])=>ever(c)).length;
     confirmDlg(`${recips.length}명에게 발송할까요?`,'코드를 직접 입력한 수신자는 그 코드로, 나머지는 미사용 코드가 순서대로 배정돼요.','발송',()=>{
-      const [g1,g2]=$('#sGroup').value.split('|');const pool=C.filter(c=>c.st=='unused'&&inScope(c)&&c.g1==(g1||'')&&c.g2==(g2||''));
-      const sentCodes=[];recips.forEach(r=>{const c=pool.shift();if(c){c.sent={t:type,n:(c.sent?c.sent.n:0)+1,d:now,to:r.n};sentCodes.push(c.code)}});
+      const sentCodes=[];pairs.forEach(([r,c])=>{c.sent={t:type,n:(c.sent?c.sent.n:0)+1,d:now,to:r.n};sentCodes.push(c.code)});
       HIST.unshift({d:now,t:type,total:recips.length,ok:recips.length,ns:recips.length,codes:sentCodes,voided:[]});
-      closeDrawer();render();toast(`${recips.length}명에게 ${label}을 보냈어요`)});
+      closeDrawer();render();toast(`${recips.length}명에게 ${label}을 보냈어요`)},
+      reused?`이 중 ${reused}개는 이미 다른 사람에게 보낸 적 있는 코드예요. 이전에 받은 사람도 이 코드로 검사를 진행할 수 있어요.`:'');
   };
   renderR();
 }
