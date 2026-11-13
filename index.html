@@ -589,7 +589,7 @@ function renderTree(){
   const R=roots();
   if(R.length)h+=`<li class="tree-label" aria-hidden="true">분류 ${R.length}개</li>`+R.map(g=>nodeHTML(g,1)).join('');
   if(S.level==9&&!G.length&&S.guideOff)h+=`<li class="tree-empty">아직 분류가 없어요.<br>위의 <b>+ 1차 분류</b>로 첫 그룹을 만들면서 코드를 배정할 수 있어요.</li>`;
-  if(S.level==9){const n=C.filter(c=>!c.g1).length;h+=`<li class="tree-sep" aria-hidden="true"></li><li><div class="node none${n?'':' empty'}${S.sel=='none'?' on':''}" data-id="none" tabindex="0" role="button"><span class="n-lead" aria-hidden="true"><i></i></span><span class="n-name">조직 미지정</span><span class="n-sub">${n?'아직 조직에 배정하지 않은 코드':'모든 코드가 배정됐어요'}</span><span class="n-count num">${n}</span></div></li>`}
+  if(S.level==9){const n=C.filter(c=>!c.g1).length;h+=`${h.endsWith('tree-sep" aria-hidden="true"></li>')?'':'<li class="tree-sep" aria-hidden="true"></li>'}<li><div class="node none${n?'':' empty'}${S.sel=='none'?' on':''}" data-id="none" tabindex="0" role="button"><span class="n-lead" aria-hidden="true"><i></i></span><span class="n-name">조직 미지정</span><span class="n-sub">${n?'아직 조직에 배정하지 않은 코드':'모든 코드가 배정됐어요'}</span><span class="n-count num">${n}</span></div></li>`}
   $('#tree').innerHTML=h;
 }
 function renderMain(){
