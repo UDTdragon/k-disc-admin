@@ -720,7 +720,7 @@ function openSend(fixed,type){
     if(l)l.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{recips.splice(+b.dataset.rm,1);renderR()});
     if(isFixed){$('#sSum').textContent=`${fixed.length}건 발송`;return}
     $('#sSum').textContent=!$('#sGroup').value?'발송 그룹을 선택해 주세요':recips.length?`미사용 ${avail()}개 중 ${recips.length}명에게 보내요`:`미사용 ${avail()}개 · 받을 사람을 등록해 주세요`;
-    $('#sGo').disabled=!recips.length;
+    $('#sGo').disabled=!recips.length&&!$('#rPaste').value.trim(); // 붙여넣기만 한 상태에서도 눌러서 목록에 넣을 수 있게
   }
   if(!isFixed){
     const lock=()=>{const on=!!$('#sGroup').value;$('#rBody').disabled=!on;$('#rLock').hidden=on;$('#stepR').classList.toggle('off',!on)};
@@ -735,8 +735,14 @@ function openSend(fixed,type){
       recips.push({n,c,code:k});$('#rName').value=$('#rCont').value=$('#rCode').value='';$('#rName').focus();renderR()};
     // Enter로 추가. 한글 조합 중 Enter(isComposing)는 글자 확정용이라 무시
     ['#rName','#rCont','#rCode'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.isComposing&&e.keyCode!=229){e.preventDefault();$('#rAdd').click()}}));
-    $('#rPasteAdd').onclick=()=>{let ok=0,bad=0;$('#rPaste').value.split('\n').forEach(line=>{const p=line.trim().split(/\s+/);if(!p[0])return;if(p[1]&&valid(p[1])&&!recips.some(r=>r.c==p[1])){recips.push({n:p[0],c:p[1],code:p[2]||''});ok++}else bad++});$('#rPaste').value='';renderR();toast(`${ok}명 추가${bad?` · ${bad}줄은 형식이 맞지 않아 제외`:''}`)};
+    $('#rPasteAdd').onclick=()=>{const [ok,bad]=pasteR();toast(`${ok}명 추가${badMsg(bad)}`)};
+    $('#rPaste').oninput=renderR;
   }
+  // 형식이 틀린 줄은 붙여넣기 칸에 남겨서 고칠 수 있게 함
+  function pasteR(){let ok=0;const badL=[];
+    $('#rPaste').value.split('\n').filter(l=>l.trim()).forEach(line=>{const p=line.trim().split(/\s+/);if(p[1]&&valid(p[1])&&!recips.some(r=>r.c==p[1])){recips.push({n:p[0],c:p[1],code:p[2]||''});ok++}else badL.push(line)});
+    $('#rPaste').value=badL.join('\n');if(badL.length)$('#rPaste').closest('details').open=true;renderR();return [ok,badL.length]}
+  const badMsg=b=>b?` · ${b}줄은 형식이 맞지 않거나 이미 등록한 연락처라 붙여넣기 칸에 남겨 뒀어요`:'';
   setType(type);
   $('#sCancel').onclick=closeDrawer;
   $('#sGo').onclick=()=>{
@@ -744,6 +750,9 @@ function openSend(fixed,type){
     if(isFixed){let ok=true;fixed.forEach((c,i)=>{const v=$('#fx'+i).value.trim();if(!valid(v)){ok=false;fieldErr('fx'+i,type=='kakao'?'휴대폰 번호를 확인해 주세요':'이메일을 확인해 주세요')}else fieldErr('fx'+i,'')});if(!ok)return;
       fixed.forEach((c,i)=>{c.sent={t:type,n:(c.sent?c.sent.n:0)+1,d:now,to:$('#fx'+i+'n').value.trim()||'-'}});
       HIST.unshift({d:now,t:type,total:fixed.length,ok:fixed.length,ns:fixed.length,codes:fixed.map(c=>c.code),voided:[]});closeDrawer();render();toast(`${fixed.length}명에게 ${label}을 보냈어요`);return}
+    // 붙여넣기 칸에 남은 내용이 있으면 먼저 목록에 넣고, 확인할 수 있게 발송은 멈춤
+    if($('#rPaste').value.trim()){const [ok,bad]=pasteR();if(ok){toast(`붙여넣은 ${ok}명을 목록에 넣었어요. 확인하고 발송해 주세요${badMsg(bad)}`);return}
+      if(bad){toast(`붙여넣기 칸의 ${bad}줄이 형식에 맞지 않아요. 고치거나 지운 뒤 발송해 주세요`);return}}
     let ok=fieldErr('sGroup',$('#sGroup').value?'':'발송 그룹을 선택해 주세요');
     if(!fieldErr('sSender',$('#sSender').value.trim()?'':'발송자 이름을 입력해 주세요')){ok=false;showOpt(true)}
     if(!recips.length){toast('수신자를 1명 이상 등록해 주세요');ok=false}
@@ -849,14 +858,21 @@ function openGroupAdd(lv,pid){
       if(rows.some((r,j)=>j!=i&&r.acc&&r.id.trim()==v)){fieldErr(`g${i}id`,'다른 줄에서 같은 아이디를 쓰고 있어요');return}
       rows[i].idOk=true;fieldErr(`g${i}id`,'');toast('사용할 수 있는 아이디예요')}});
   $('#gAddRow').onclick=()=>{rows.push(blank());draw();$(`#g${rows.length-1}name`).focus()};
-  $('#gPasteAdd').onclick=()=>{let ok=0,bad=0;
-    const add=$('#gPaste').value.split('\n').map(l=>l.split(/\t|,/).map(s=>s.trim())).filter(p=>p[0]||p[1]||p[2]);
+  // 형식이 틀린 줄은 붙여넣기 칸에 남겨서 고칠 수 있게 함
+  const pasteG=()=>{let ok=0;const badL=[];
+    const lines=$('#gPaste').value.split('\n').filter(l=>l.trim());
     if(rows.length==1&&!rows[0].name.trim()&&!rows[0].mgr.trim()&&!rows[0].cnt&&!rows[0].acc)rows=[];
-    add.forEach(p=>{if(!p[0]||(p[2]&&!/^\d+$/.test(p[2]))){bad++;return}rows.push({...blank(),name:p[0].slice(0,20),mgr:(p[1]||'').slice(0,20),cnt:canCnt?(p[2]||''):''});ok++});
+    lines.forEach(l=>{const p=l.split(/\t|,/).map(s=>s.trim());if(!p[0]||(p[2]&&!/^\d+$/.test(p[2]))){badL.push(l);return}rows.push({...blank(),name:p[0].slice(0,20),mgr:(p[1]||'').slice(0,20),cnt:canCnt?(p[2]||''):''});ok++});
     if(!rows.length)rows=[blank()];
-    $('#gPaste').value='';draw();toast(`${ok}개 추가${bad?` · ${bad}줄은 형식이 맞지 않아 제외`:''}`)};
+    $('#gPaste').value=badL.join('\n');if(badL.length)$('#gPaste').closest('details').open=true;draw();
+    return [ok,badL.length]};
+  const badMsg=b=>b?` · ${b}줄은 형식이 맞지 않아 붙여넣기 칸에 남겨 뒀어요`:'';
+  $('#gPasteAdd').onclick=()=>{const [ok,bad]=pasteG();toast(`${ok}개 추가${badMsg(bad)}`)};
   $('#gCancel').onclick=closeDrawer;
   $('#gSave').onclick=()=>{
+    // 붙여넣기 칸에 남은 내용이 있으면 먼저 목록에 넣고, 확인할 수 있게 저장은 멈춤
+    if($('#gPaste').value.trim()){const [ok,bad]=pasteG();if(ok){toast(`붙여넣은 ${ok}개를 목록에 넣었어요. 확인하고 저장해 주세요${badMsg(bad)}`);return}
+      if(bad){toast(`붙여넣기 칸의 ${bad}줄이 형식에 맞지 않아요. 고치거나 지운 뒤 저장해 주세요`);return}}
     let ok=true;const seen=[];
     rows.forEach((r,i)=>{const nm=r.name.trim();
       ok=fieldErr(`g${i}name`,!nm?'분류 이름을 입력해 주세요':exist.includes(nm)?'이미 있는 분류 이름이에요':seen.includes(nm)?'위 줄과 이름이 같아요':'')&&ok;seen.push(nm);
