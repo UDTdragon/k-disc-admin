@@ -163,6 +163,7 @@ button.n-lead[aria-expanded=true]{transform:rotate(90deg)}
 /* main */
 .guide{margin:20px 20px 0;padding:18px 20px;border-radius:16px;background:var(--surface-2);display:flex;flex-direction:column;gap:12px}
 .guide-h{display:flex;align-items:center;gap:8px}
+.guide .btn{background:var(--surface);flex:none} /* 카드 배경과 같은 회색이라 흰 버튼으로 구분 */
 .guide-h b{font-size:16px}
 .guide-h .c{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
 .guide ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
@@ -534,7 +535,7 @@ function toast(msg){const t=document.createElement('div');t.className='toast';t.
 function render(){renderHeader();renderSummary();renderTree();renderMain();renderBulk();renderGuide()}
 /* 시작하기 카드: 처음 쓰는 사람에게 할 일 순서를 보여 줌. 모두 끝내거나 닫으면 사라짐 */
 function renderGuide(){
-  const sent=HIST.length>0||scoped().some(c=>c.sent);
+  const sent=scoped().some(c=>c.sent)||(S.level==9&&HIST.length>0); // 담당자는 내 범위의 코드를 보낸 적이 있을 때만 완료
   const steps=S.level==9?[
     ['분류 만들기','팀·부서별로 그룹을 만들어요.',G.length>0,'add1','1차 분류 추가'],
     ['코드 배정하기','분류를 만들 때 코드 수를 넣거나, 조직 미지정 코드를 골라 소속을 바꿔요.',C.some(c=>c.g1),'none','미지정 코드 보기'],
