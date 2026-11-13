@@ -59,7 +59,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 img{max-width:100%}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.5;letter-spacing:-.005em;-webkit-font-smoothing:antialiased;
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.5;letter-spacing:-.005em;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 112px}
 .wrap{max-width:1360px;margin:0 auto}
 button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
@@ -176,7 +176,8 @@ table{width:100%;border-collapse:collapse}
 .list tr:hover td{background:var(--surface-3)}
 .list tr.sel td{background:var(--accent-weak)}
 .list .c-chk{width:44px;text-align:center;padding-left:20px}
-.list .c-act{text-align:right;white-space:nowrap;width:140px;padding-right:20px}
+.list .c-act{text-align:right;white-space:nowrap;width:140px;padding-right:20px;position:sticky;right:0;z-index:1;box-shadow:-1px 0 0 var(--line)}
+.list td.c-act{background:var(--surface)} /* 좁은 화면에서 가로 스크롤해도 발송·⋯ 버튼이 보이도록 오른쪽 고정 */
 .org{color:var(--muted)}
 .org.none{color:var(--faint)}
 .nm{font-weight:600}
@@ -629,7 +630,7 @@ function cancelAssign(c){
 function confirmDlg(title,body,okLabel,ok,warn,danger){
   const ov=document.createElement('div');ov.className='overlay dlg-ov';ov.style.zIndex=69;ov.onclick=closeDlg;
   const d=document.createElement('div');d.className='dlg';d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');
-  d.innerHTML=`<h3>${esc(title)}</h3><p>${esc(body)}</p>${warn?`<p class="warn">${esc(warn)}</p>`:''}<div class="acts"><button class="btn" id="dNo">취소</button><button class="btn ${danger?'danger fill':'primary'}" id="dOk">${esc(okLabel)}</button></div>`;
+  d.innerHTML=`<h3>${esc(title)}</h3><p>${esc(body)}</p>${warn?`<p class="warn">${esc(warn)}</p>`:''}<div class="acts"><button class="btn" id="dNo">닫기</button><button class="btn ${danger?'danger fill':'primary'}" id="dOk">${esc(okLabel)}</button></div>`;
   document.body.append(ov,d);$('#dNo').onclick=closeDlg;$('#dOk').onclick=()=>{closeDlg();ok()};$('#dNo').focus();
 }
 
@@ -645,6 +646,8 @@ function drawer(title,sub,body,foot){
   const f=d.querySelector('.d-b input:not([type=checkbox]):not([disabled]),.d-b select,.d-b .seg button');if(f)f.focus();
   return d;
 }
+// 입력을 고치면 그 칸의 오류 표시를 바로 지움 (다시 저장할 때 재검사)
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const f=e.target.closest&&e.target.closest('.fld.bad');if(!f)return;f.classList.remove('bad');const er=f.querySelector('.err');if(er)er.hidden=true}));
 function fieldErr(id,msg){const f=document.getElementById(id).closest('.fld');f.classList.toggle('bad',!!msg);let e=f.querySelector('.err');if(!e){e=document.createElement('div');e.className='err';f.appendChild(e)}e.textContent=msg||'';e.hidden=!msg;return !msg}
 
 /* send history (예시) — 할당 취소된 코드는 voided에 기록하고 원본 이력은 남김 */
