@@ -187,9 +187,9 @@ button.n-lead[aria-expanded=true]{transform:rotate(90deg)}
 .node.none{margin-top:2px}
 .node.none.on{background:var(--accent-weak)}
 .node.none .n-lead i{width:8px;height:8px;border-radius:4px;background:var(--warn)}
-.node.none.empty .n-lead i{background:var(--disabled)}
-.node.none.empty .n-name,.node.none.empty .n-count{color:var(--faint)}
-.node.none:not(.empty) .n-count{color:var(--warn-fg);font-weight:700} /* 배정이 필요한 코드 수 */
+.node.none.all-set .n-lead i{background:var(--disabled)} /* 표의 .empty(빈 안내 칸)와 이름이 겹치지 않게 */
+.node.none.all-set .n-name,.node.none.all-set .n-count{color:var(--faint)}
+.node.none:not(.all-set) .n-count{color:var(--warn-fg);font-weight:700} /* 배정이 필요한 코드 수 */
 .n-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:14.5px}
 .n-name:has(.n-txt){display:flex;align-items:center;gap:6px}
 .n-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -288,7 +288,7 @@ table{width:100%;border-collapse:collapse}
 .sendc .multi{color:var(--warn-fg);font-weight:600} /* 받은 사람이 바뀐 적 있음: 모두 같은 코드로 검사 가능 */
 .list .sub{color:var(--faint);font-size:13px}
 .type{font-family:var(--mono);font-weight:500}
-.empty{padding:56px 16px;text-align:center;color:var(--muted)}
+.list td.empty{padding:56px 16px;text-align:center;color:var(--muted)}
 .list-f{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 24px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
 .list-f select{height:32px;border:0;border-radius:10px;background:var(--surface-2);padding:0 8px;font-size:13px}
 
@@ -771,7 +771,7 @@ function renderTree(){
   if(R.length)h+=`<li class="tree-label" aria-hidden="true">1차 그룹 ${R.length}개</li>`+R.map(g=>nodeHTML(g,1)).join('');
   if(S.level==9&&!G.length)h+=`<li class="tree-empty"><b>아직 그룹이 없어요</b><br>위의 <b>+ 1차 그룹</b>으로 팀·부서별 그룹을 만들면 코드를 나눠 배정할 수 있어요.</li>`;
   // 그룹 미지정은 1차 그룹이 생긴 뒤에만 표시 (처음에는 모든 코드가 미지정이라 전체와 같음)
-  if(S.level==9&&G.length){const n=C.filter(c=>!c.g1).length;h+=`${h.endsWith('tree-sep" aria-hidden="true"></li>')?'':'<li class="tree-sep" aria-hidden="true"></li>'}<li><div class="node none${n?'':' empty'}${isOn('none')?' on':''}" data-id="none" tabindex="0" role="button" aria-pressed="${isOn('none')}"><span class="n-lead" aria-hidden="true"><i></i></span><span class="n-name">그룹 미지정</span><span class="n-count num" title="${n?'아직 그룹에 배정하지 않은 코드예요':'모든 코드가 그룹에 배정됐어요'}">${n}<span class="sr-only">${n?'개, 배정이 필요해요':'개, 모두 배정됐어요'}</span></span></div></li>`}
+  if(S.level==9&&G.length){const n=C.filter(c=>!c.g1).length;h+=`${h.endsWith('tree-sep" aria-hidden="true"></li>')?'':'<li class="tree-sep" aria-hidden="true"></li>'}<li><div class="node none${n?'':' all-set'}${isOn('none')?' on':''}" data-id="none" tabindex="0" role="button" aria-pressed="${isOn('none')}"><span class="n-lead" aria-hidden="true"><i></i></span><span class="n-name">그룹 미지정</span><span class="n-count num" title="${n?'아직 그룹에 배정하지 않은 코드예요':'모든 코드가 그룹에 배정됐어요'}">${n}<span class="sr-only">${n?'개, 배정이 필요해요':'개, 모두 배정됐어요'}</span></span></div></li>`}
   $('#tree').innerHTML=h.replace(/<li class="tree-sep" aria-hidden="true"><\/li>$/,''); // 아래에 아무것도 없을 때 남는 구분선 제거
 }
 function pruneChk(){const v=new Set(visible().map(c=>c.uid));let n=0;S.chk.forEach(u=>{if(!v.has(u)){S.chk.delete(u);n++}});return n}
