@@ -725,6 +725,8 @@ const pctOf=k=>k.total?Math.round(k.done/k.total*100):0;
 /* 할 일 줄: 숫자 대신 손을 써야 하는 것만 버튼과 함께 (내 관리 범위 기준) */
 // 처음 접속 단계: 기업관리자이고 그룹이 없고 시작하기를 닫지 않았으며 "코드 목록 먼저 보기"를 누르지 않았을 때
 const stage0=()=>S.level==9&&!G.length&&guideActive()&&!S.listOpen;
+// 미발송 = 미사용 중 한 번도 보내지 않은 코드. 기업관리자는 그룹에 넣은 코드만 (그룹 미지정은 할 일에서 따로)
+const unsentList=()=>scoped().filter(c=>c.st=='unused'&&!c.sent&&(S.level!=9||c.g1));
 function renderTasks(){
   const el=$('#tasks'),k=cnt(scoped()),s0=stage0(),cols=$('.cols');
   $('#add1Btn').classList.toggle('cue',S.level==9&&!G.length&&guideActive());
@@ -745,7 +747,7 @@ function renderTasks(){
       <span class="t-note">${d}</span>${act?`<button class="btn sm" data-g="${act}">${lab}</button>`:''}<button class="icon-btn" data-g="close" aria-label="시작하기 안내 닫기">×</button>`;
     return}
   const sc=scoped();
-  const notSent=sc.filter(c=>c.st=='unused'&&!c.sent&&(S.level!=9||c.g1)).length; // 기업관리자는 그룹에 넣은 코드만 (미지정은 따로)
+  const notSent=unsentList().length;
   const ing=sc.filter(c=>c.st=='ing').length;
   const none=S.level==9&&G.length?C.filter(c=>!c.g1).length:0;
   const item=(col,txt,n,unit,act,lab)=>`<span class="t-item"><i class="dot" style="background:${col}" aria-hidden="true"></i>${txt} <b>${n}${unit}</b><button class="btn sm" data-t="${act}">${lab}</button></span>`;
@@ -756,7 +758,7 @@ function renderTasks(){
 $('#tasks').addEventListener('click',e=>{const g=e.target.closest('[data-g]'),t=e.target.closest('[data-t]');
   if(g){const a=g.dataset.g;if(a=='close'){S.guideOff=true;render()}else if(a=='list'){S.listOpen=true;render()}else if(a=='add1')openGroup('add1');else if(a=='none')select('none');else if(a=='send')openSend();return}
   if(!t)return;const a=t.dataset.t;
-  if(a=='send')openSend();
+  if(a=='send'){const l=unsentList();l.length?openSend(l,null,'미발송 코드'):openSend()}
   else if(a=='ing'){S.sel={9:'all',8:R1(),7:R2()}[S.level];S.tab='ing';S.chk.clear();S.viewed=true;render();$('#tiles').scrollIntoView({behavior:'smooth',block:'center'})}
   else if(a=='none'){S.tab='all';select('none')}});
 ['mouseover','focusin','mouseout','focusout'].forEach(ev=>$('#tasks').addEventListener(ev,e=>{const b=e.target.closest('[data-g="add1"]');if(!b)return;
@@ -992,13 +994,13 @@ function histHTML(){
 /* send */
 function groupOptions(){
   const opts=[];const sc=scoped().filter(c=>c.st=='unused');
-  const add=(v,l,list)=>opts.push({v,l,n:list.length});
+  const add=(v,l,list)=>opts.push({v,l,n:list.length,u:list.filter(c=>!c.sent).length}); // n 미사용, u 그중 미발송
   if(S.level==9)add('|','그룹 미지정 코드',sc.filter(c=>!c.g1));
   roots().forEach(g=>{if(S.level>=8)add(g.id+'|',g.name,sc.filter(c=>c.g1==g.id&&!c.g2));g.ch.forEach(o=>add(g.id+'|'+o.id,g.name+' / '+o.name,sc.filter(c=>c.g2==o.id)))});
   return opts;
 }
-function openSend(fixed,type){
-  if(fixed&&fixed.length)return openSendFixed(fixed,type); // 선택한 코드 발송은 표 형태 창
+function openSend(fixed,type,label){
+  if(fixed&&fixed.length)return openSendFixed(fixed,type,label); // 선택한 코드 발송은 표 형태 창
   type=type||'kakao';const isFixed=fixed&&fixed.length;let recips=[];
   const typeFld=`<div class="fld"><label>발송 수단</label><div class="seg" id="sType"><button data-t="kakao">알림톡</button><button data-t="mail">메일</button></div></div>`;
   const opts=groupOptions().filter(o=>o.n);const only=opts.length==1?opts[0].v:'';
@@ -1009,7 +1011,7 @@ function openSend(fixed,type){
      <div id="sOptF" class="sec" hidden>${typeFld}
        <div class="fld"><label for="sSender">발송자 이름<span class="req">*</span></label><input id="sSender" type="text" value="${COMPANY}"><div class="help">메일·알림톡 본문에 표시돼요.</div></div></div>
      <div class="step"><div class="step-t"><span class="step-n">1</span>발송 그룹 선택</div>
-       <div class="fld"><select id="sGroup" aria-label="발송 그룹"><option value="">그룹을 선택해 주세요</option>${groupOptions().map(o=>`<option value="${o.v}" ${o.n?'':'disabled'} ${o.v===only&&only?'selected':''}>${esc(o.l)} (미사용 ${o.n}개)</option>`).join('')}</select><div class="help">${only?'고를 수 있는 그룹이 하나라 미리 선택했어요.':'선택한 그룹의 미사용 코드만 발송돼요.'}</div></div></div>
+       <div class="fld"><select id="sGroup" aria-label="발송 그룹"><option value="">그룹을 선택해 주세요</option>${groupOptions().map(o=>`<option value="${o.v}" ${o.n?'':'disabled'} ${o.v===only&&only?'selected':''}>${esc(o.l)} (미사용 ${o.n}개 · 미발송 ${o.u}개)</option>`).join('')}</select><div class="help">${only?'고를 수 있는 그룹이 하나라 미리 선택했어요. 미발송 코드부터 먼저 짝지어져요.':'선택한 그룹의 미사용 코드만 보내고, 미발송 코드부터 먼저 짝지어져요.'}</div></div></div>
      <div class="step" id="stepR"><div class="step-t"><span class="step-n">2</span>받을 사람 등록</div>
        <p class="help" id="rLock" style="margin:0;font-size:13px;color:var(--faint)">발송 그룹을 먼저 선택해 주세요.</p>
        <fieldset class="step-b" id="rBody">
@@ -1097,12 +1099,12 @@ function openSend(fixed,type){
 }
 
 /* 선택한 미사용 코드 발송: 한 줄에 한 사람, 엑셀 붙여넣기, 빈 줄은 보내지 않음, 예전 받은 사람은 미리 채우지 않음 */
-function openSendFixed(fixed,type){
+function openSendFixed(fixed,type,label){
   type=type||'kakao';let rows=fixed.map(c=>({c,n:'',t:''}));
   const valid=v=>type=='kakao'?/^01[0-9]-?\d{3,4}-?\d{4}$/.test(v.replace(/\s/g,'')):/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
   const contL=()=>type=='kakao'?'휴대폰 번호':'이메일';
   const d=drawer('검사코드 발송','',`
-    <div class="fx-top"><p>선택한 미사용 코드 <b>${fixed.length}개</b>를 보내요. 빈 줄은 보내지 않아요.</p><div class="seg" id="sType" role="group" aria-label="발송 수단"><button data-t="kakao">알림톡</button><button data-t="mail">메일</button></div></div>
+    <div class="fx-top"><p>${label||'선택한 미사용 코드'} <b>${fixed.length}개</b>를 보내요. 빈 줄은 보내지 않아요.</p><div class="seg" id="sType" role="group" aria-label="발송 수단"><button data-t="kakao">알림톡</button><button data-t="mail">메일</button></div></div>
     <div class="ga-more" style="justify-content:flex-start"><button class="btn sm" id="fxPasteT" aria-expanded="false" aria-controls="fxPasteBox">엑셀에서 붙여넣기</button><span class="help" style="font-size:13px;color:var(--faint)">이름·연락처 순서로 붙여넣으면 빈 줄부터 위에서 차례로 채워요</span></div>
     <div class="ga-paste fld" id="fxPasteBox" hidden><textarea id="fxPaste" placeholder="홍길동	010-1234-5678&#10;김철수	010-9876-5432" aria-label="받는 사람 붙여넣기"></textarea><div class="row"><span class="help grow">한 줄에 한 명. 탭·쉼표·띄어쓰기로 나눠요.</span><button class="btn sm" id="fxPasteAdd">채우기</button></div></div>
     <div><div class="fx-head" aria-hidden="true"><span>검사코드</span><span>받는 사람</span><span id="fxContH"></span><span></span></div><div class="fx-rows" id="fxRows"></div></div>`,
