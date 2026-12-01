@@ -807,7 +807,7 @@ const CELL={
   st:c=>`<span class="pill p-${c.st}">${ST[c.st]}</span>`,
   code:c=>`<span class="mono">${esc(c.code)}</span>`,
   // 그룹: 2차가 있으면 두 줄(위 1차 작게, 아래 2차). 긴 이름은 말줄임, 마우스를 올리면 전체 경로
-  org:c=>{if(!c.g1)return '<span class="org none">미지정</span>';const a=gName(c.g1),b=c.g2?gName(c.g2):'',full=esc(orgLabel(c));
+  org:c=>{if(!c.g1)return '<span class="sr-only">그룹 미지정</span>'; /* 화면에는 빈칸, 화면 낭독기에는 "그룹 미지정" */const a=gName(c.g1),b=c.g2?gName(c.g2):'',full=esc(orgLabel(c));
     return b?`<span class="org two" title="${full}"><small>${esc(a)}</small><span>${esc(b)}</span></span>`:`<span class="org" title="${full}">${esc(a)}</span>`},
   who:c=>c.name?`<span class="nm">${esc(c.name)}</span>${c.tel?`<small class="tel num">${esc(c.tel)}</small>`:''}`:dash,
   send:c=>{if(!c.sent)return '<span class="sendc no">발송 전</span>';
