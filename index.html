@@ -19,6 +19,7 @@
   --st-unused:#4E5968; --st-unused-bg:#F2F4F6; --st-unused-bar:#D1D6DB;
   --st-ing:#3182F6; --st-ing-bg:#E8F3FF;
   --st-done:#0B7A3E; --st-done-bg:#E3F5EA;
+  --disc-d:#D4452B; --disc-i:#9A7400; --disc-s:#1E8A4C; --disc-c:#1F6FE0;
   --warn:#F08C00; --warn-bg:#FFF3E3; --warn-fg:#B35F00; --danger:#F04452; --danger-bg:#FEECEE;
   --toast-bg:#191F28; --toast-fg:#FFFFFF;
   --overlay:rgba(0,0,0,.4);
@@ -38,6 +39,7 @@
   --st-unused:#C3C3C6; --st-unused-bg:#2C2C35; --st-unused-bar:#4D4D59;
   --st-ing:#7DB0FF; --st-ing-bg:#202C4D;
   --st-done:#5BCB8E; --st-done-bg:#163021;
+  --disc-d:#FF7A5C; --disc-i:#FFD24D; --disc-s:#4CD08A; --disc-c:#6AA8FF;
   --warn:#FFB347; --warn-bg:#3A2B14; --warn-fg:#FFB347; --danger:#FF6B76; --danger-bg:#3B1D22;
   --toast-bg:#3C3C47; --toast-fg:#FFFFFF;
   --overlay:rgba(0,0,0,.56);
@@ -50,6 +52,7 @@
   --st-unused:#C3C3C6; --st-unused-bg:#2C2C35; --st-unused-bar:#4D4D59;
   --st-ing:#7DB0FF; --st-ing-bg:#202C4D;
   --st-done:#5BCB8E; --st-done-bg:#163021;
+  --disc-d:#FF7A5C; --disc-i:#FFD24D; --disc-s:#4CD08A; --disc-c:#6AA8FF;
   --warn:#FFB347; --warn-bg:#3A2B14; --warn-fg:#FFB347; --danger:#FF6B76; --danger-bg:#3B1D22;
   --toast-bg:#3C3C47; --toast-fg:#FFFFFF;
   --overlay:rgba(0,0,0,.56);
@@ -308,7 +311,8 @@ table{width:100%;border-collapse:collapse}
 @media (prefers-reduced-motion:no-preference){.pop{animation:fade-in .12s var(--ease)}@keyframes fade-in{from{opacity:0}}}
 .sendc .multi{color:var(--warn-fg);font-weight:600} /* 받은 사람이 바뀐 적 있음: 모두 같은 코드로 검사 가능 */
 .list .sub{color:var(--faint);font-size:13px}
-.type{font-family:var(--mono);font-weight:500}
+.type{font-family:var(--mono);font-size:15px;font-weight:800;letter-spacing:.04em}
+.type .d{color:var(--disc-d)}.type .i{color:var(--disc-i)}.type .s{color:var(--disc-s)}.type .c{color:var(--disc-c)}
 .list td.empty{padding:56px 16px;text-align:center;color:var(--muted)}
 .list-f{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 24px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
 .list-f select{height:32px;border:0;border-radius:10px;background:var(--surface-2);padding:0 8px;font-size:13px}
@@ -800,6 +804,10 @@ function pruneChk(){const v=new Set(visible().map(c=>c.uid));let n=0;S.chk.forEa
 /* 표의 열은 상태 칸(탭)에 따라 바뀜: 미사용은 발송 상태, 검사중은 시작일, 완료는 유형·검사일 */
 const dash='<span class="dim">-</span>';
 const KIND={kakao:'알림톡',mail:'메일'};
+// DISC 유형: 글자마다 색 (D 주도형 · I 사교형 · S 안정형 · C 신중형)
+const DISC={D:'주도형',I:'사교형',S:'안정형',C:'신중형'};
+const typeHTML=t=>{const L=String(t).toUpperCase().split('').filter(x=>DISC[x]);const name=L.map(x=>`${x} ${DISC[x]}`).join(' · ');
+  return `<span class="type" title="${name}">${L.length?L.map(x=>`<span class="${x.toLowerCase()}">${x}</span>`).join(''):esc(t)}<span class="sr-only"> (${name})</span></span>`};
 // 코드별 발송 내역 (예전 데이터처럼 log가 없으면 마지막 발송 하나로 봄)
 const sendLog=c=>c.sent?(c.sent.log||[{t:c.sent.t,d:c.sent.d,to:c.sent.to}]):[];
 function markSent(c,t,d,to){const log=sendLog(c).concat({t,d,to});c.sent={t,n:(c.sent?c.sent.n||1:0)+1,d,to,log}}
@@ -814,9 +822,9 @@ const CELL={
     const log=sendLog(c),n=Math.max(c.sent.n||1,log.length),people=new Set(log.map(x=>x.to)).size;
     return `<span class="sendc" tabindex="0" data-pop="${c.uid}" aria-describedby="sendPop">최근 발송 (${KIND[c.sent.t]}) · ${esc(c.sent.to)}${n>1?` · <span class="${people>1?'multi':''}">총 ${n}회</span>${people>1?`<span class="sr-only"> (받은 사람 ${people}명)</span>`:''}`:''}</span>`},
   start:c=>c.date?`<span class="num">${esc(c.date)}</span>`:dash,
-  type:c=>c.type?`<span class="type">${esc(c.type)}</span>`:dash,
+  type:c=>c.type?typeHTML(c.type):dash,
   date:c=>c.date?`<span class="num">${esc(c.date)}</span>`:dash,
-  prog:c=>c.st=='unused'?CELL.send(c):c.st=='ing'?`<span class="num">${esc(c.date)}</span> <span class="sub">시작</span>`:`<span class="num">${esc(c.date)}</span>${c.type?` <span class="sub">· <span class="type">${esc(c.type)}</span></span>`:''}`
+  prog:c=>c.st=='unused'?CELL.send(c):c.st=='ing'?`<span class="num">${esc(c.date)}</span> <span class="sub">시작</span>`:`<span class="num">${esc(c.date)}</span>${c.type?` <span class="sub">·</span> ${typeHTML(c.type)}`:''}`
 };
 const COLS={
   all:[['상태','st'],['검사코드','code'],['그룹','org'],['사용자','who'],['진행','prog']],
