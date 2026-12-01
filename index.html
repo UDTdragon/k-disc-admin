@@ -308,6 +308,7 @@ table{width:100%;border-collapse:collapse}
 @media (prefers-reduced-motion:no-preference){.pop{animation:fade-in .12s var(--ease)}@keyframes fade-in{from{opacity:0}}}
 .sendc .multi{color:var(--warn-fg);font-weight:600} /* 받은 사람이 바뀐 적 있음: 모두 같은 코드로 검사 가능 */
 .list .sub{color:var(--faint);font-size:13px}
+.p-sep{margin:0 10px;color:var(--disabled)} /* 진행 열: 날짜와 유형 사이 */
 .type{font-family:var(--mono);font-size:15px;font-weight:800;letter-spacing:.04em;color:var(--fg)} /* 유형은 진한 검정 + 굵게 (파랑은 링크처럼 보여서 쓰지 않음) */
 
 .list td.empty{padding:56px 16px;text-align:center;color:var(--muted)}
@@ -821,7 +822,7 @@ const CELL={
   start:c=>c.date?`<span class="num">${esc(c.date)}</span>`:dash,
   type:c=>c.type?typeHTML(c.type):dash,
   date:c=>c.date?`<span class="num">${esc(c.date)}</span>`:dash,
-  prog:c=>c.st=='unused'?CELL.send(c):c.st=='ing'?`<span class="num">${esc(c.date)}</span> <span class="sub">시작</span>`:`<span class="num">${esc(c.date)}</span>${c.type?` <span class="sub">·</span> ${typeHTML(c.type)}`:''}`
+  prog:c=>c.st=='unused'?CELL.send(c):c.st=='ing'?`<span class="num">${esc(c.date)}</span> <span class="sub">시작</span>`:`<span class="num">${esc(c.date)}</span>${c.type?`<span class="p-sep" aria-hidden="true">·</span>${typeHTML(c.type)}`:''}`
 };
 const COLS={
   all:[['상태','st'],['검사코드','code'],['그룹','org'],['사용자','who'],['진행','prog']],
