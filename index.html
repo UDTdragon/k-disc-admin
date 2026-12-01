@@ -19,7 +19,6 @@
   --st-unused:#4E5968; --st-unused-bg:#F2F4F6; --st-unused-bar:#D1D6DB;
   --st-ing:#3182F6; --st-ing-bg:#E8F3FF;
   --st-done:#0B7A3E; --st-done-bg:#E3F5EA;
-  --disc-d:#D4452B; --disc-i:#9A7400; --disc-s:#1E8A4C; --disc-c:#1F6FE0;
   --warn:#F08C00; --warn-bg:#FFF3E3; --warn-fg:#B35F00; --danger:#F04452; --danger-bg:#FEECEE;
   --toast-bg:#191F28; --toast-fg:#FFFFFF;
   --overlay:rgba(0,0,0,.4);
@@ -39,7 +38,6 @@
   --st-unused:#C3C3C6; --st-unused-bg:#2C2C35; --st-unused-bar:#4D4D59;
   --st-ing:#7DB0FF; --st-ing-bg:#202C4D;
   --st-done:#5BCB8E; --st-done-bg:#163021;
-  --disc-d:#FF7A5C; --disc-i:#FFD24D; --disc-s:#4CD08A; --disc-c:#6AA8FF;
   --warn:#FFB347; --warn-bg:#3A2B14; --warn-fg:#FFB347; --danger:#FF6B76; --danger-bg:#3B1D22;
   --toast-bg:#3C3C47; --toast-fg:#FFFFFF;
   --overlay:rgba(0,0,0,.56);
@@ -52,7 +50,6 @@
   --st-unused:#C3C3C6; --st-unused-bg:#2C2C35; --st-unused-bar:#4D4D59;
   --st-ing:#7DB0FF; --st-ing-bg:#202C4D;
   --st-done:#5BCB8E; --st-done-bg:#163021;
-  --disc-d:#FF7A5C; --disc-i:#FFD24D; --disc-s:#4CD08A; --disc-c:#6AA8FF;
   --warn:#FFB347; --warn-bg:#3A2B14; --warn-fg:#FFB347; --danger:#FF6B76; --danger-bg:#3B1D22;
   --toast-bg:#3C3C47; --toast-fg:#FFFFFF;
   --overlay:rgba(0,0,0,.56);
@@ -311,8 +308,8 @@ table{width:100%;border-collapse:collapse}
 @media (prefers-reduced-motion:no-preference){.pop{animation:fade-in .12s var(--ease)}@keyframes fade-in{from{opacity:0}}}
 .sendc .multi{color:var(--warn-fg);font-weight:600} /* 받은 사람이 바뀐 적 있음: 모두 같은 코드로 검사 가능 */
 .list .sub{color:var(--faint);font-size:13px}
-.type{font-family:var(--mono);font-size:15px;font-weight:800;letter-spacing:.04em}
-.type .d{color:var(--disc-d)}.type .i{color:var(--disc-i)}.type .s{color:var(--disc-s)}.type .c{color:var(--disc-c)}
+.type{font-family:var(--mono);font-size:15px;font-weight:800;letter-spacing:.04em;color:var(--accent)} /* 유형은 강조색 하나로 통일 */
+
 .list td.empty{padding:56px 16px;text-align:center;color:var(--muted)}
 .list-f{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 24px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
 .list-f select{height:32px;border:0;border-radius:10px;background:var(--surface-2);padding:0 8px;font-size:13px}
