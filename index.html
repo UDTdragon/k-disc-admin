@@ -93,7 +93,7 @@ h1,h2,h3,h4{text-wrap:balance;margin:0;letter-spacing:-.02em}
 
 /* header */
 .hdr{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 0 20px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:16px;min-width:0}
+.brand{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;min-width:0}
 .logo{display:inline-flex;align-items:center;background:var(--logo-bg);border-radius:12px;padding:var(--logo-pad)}
 .logo img{display:block;height:32px;width:auto}
 .brand .div{width:1px;height:20px;background:var(--line-strong)}
@@ -116,28 +116,26 @@ h1,h2,h3,h4{text-wrap:balance;margin:0;letter-spacing:-.02em}
 .icon-btn{width:32px;height:32px;padding:0;border-radius:10px;border:0;background:transparent;cursor:pointer;color:var(--faint);font-size:18px;line-height:1;transition:background-color .2s var(--ease)}
 .icon-btn:hover{background:var(--surface-2);color:var(--fg)}
 
-/* summary card */
-.summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;background:var(--surface);border-radius:20px;padding:20px 24px}
-/* 보유 | 미사용 | 검사중 | 완료 숫자 칸. 상태 칸을 누르면 그 상태 목록으로 이동 */
-.stats{display:flex;flex-wrap:wrap;align-items:stretch;gap:4px}
-.stat{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:10px 16px;border-radius:14px;min-width:104px;text-align:left}
-.stat.total{padding:4px 28px 4px 0;margin-right:12px;border-right:1px solid var(--line);border-radius:0}
-.st-l{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--muted)}
-.st-l i{width:8px;height:8px;border-radius:50%;display:inline-block}
-.stat strong{font-size:28px;font-weight:700;line-height:1.2;color:var(--fg);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.stat strong small{font-size:15px;font-weight:600;color:var(--muted);margin-left:2px}
-button.stat{border:0;background:none;font:inherit;color:inherit;cursor:pointer;transition:background-color .2s var(--ease)}
-button.stat:hover{background:var(--surface-3)}
-button.stat:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-button.stat.zero strong{color:var(--disabled)}
-.mini{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
-.bar{display:flex;width:120px;height:6px;border-radius:3px;overflow:hidden;background:var(--surface-2);gap:2px}
-.bar span{display:block;height:100%}
-.sum-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.sum-actions .btn{height:48px;border-radius:14px;padding:0 20px;font-size:16px;font-weight:700}
+/* 헤더 오른쪽: 회사 단위 버튼 (검사코드 발송이 화면의 유일한 파란 채움) */
+.hdr-r .btn{height:40px}
+.hdr-r #acctBtn{margin-left:4px}
+
+/* 할 일 줄: 처음에는 시작하기 단계, 이후에는 손을 써야 하는 것만 버튼과 함께 */
+.tasks{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;background:var(--surface);border-radius:20px;padding:12px 16px 12px 20px;min-height:64px}
+.t-title{font-size:15px;font-weight:700;margin-right:4px;flex:none}
+.t-item{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface-3);border-radius:14px;padding:4px 4px 4px 14px;font-size:14px;color:var(--fg-2)}
+.t-item b{color:var(--fg);font-variant-numeric:tabular-nums}
+.t-item .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.t-item .btn{background:var(--surface)}
+.t-item .btn:hover{background:var(--line)}
+.t-ok{color:var(--muted);font-size:14px}
+.t-sp{flex:1}
+.t-sum{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
+.t-note{flex:1;min-width:180px;font-size:13px;color:var(--muted)}
+.tasks .g-steps{flex:none}
 
 /* layout */
-.cols{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.cols{display:grid;grid-template-columns:248px minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
 .panel{background:var(--surface);border-radius:20px;min-width:0;overflow:hidden}
 
 /* tree */
@@ -168,7 +166,7 @@ button.n-lead[aria-expanded=true]{transform:rotate(90deg)}
 .node.none.empty .n-lead i{background:var(--disabled)}
 .node.none.empty .n-name,.node.none.empty .n-count{color:var(--faint)}
 .node.none:not(.empty) .n-count{color:var(--fg)}
-.n-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:15px}
+.n-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:14.5px}
 .n-sub{grid-column:1/2;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--faint)}
 .n-prog{width:44px;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
 .n-prog i{display:block;height:100%;background:var(--accent)}
@@ -180,36 +178,13 @@ button.n-lead[aria-expanded=true]{transform:rotate(90deg)}
 .tree-sep{height:1px;background:var(--line);margin:8px 8px}
 
 /* main */
-.guide{margin:20px 20px 0;padding:10px 10px 10px 18px;border-radius:16px;background:var(--surface-2);display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
-.guide>b{font-size:14px;flex:none}
-.guide .btn{background:var(--surface);flex:none} /* 카드 배경과 같은 회색이라 흰 버튼으로 구분 */
-.g-steps{list-style:none;margin:0;padding:0;flex:1;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:14px;color:var(--faint)}
+.g-steps{list-style:none;margin:0;padding:0;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:14px;color:var(--faint)}
 .g-steps li{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .g-steps li+li::before{content:"›";color:var(--disabled);margin-right:2px}
 .g-steps li.now{color:var(--fg);font-weight:600}
 .g-n{flex:none;width:20px;height:20px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:var(--surface);color:var(--faint);border:1px solid var(--line);font-variant-numeric:tabular-nums}
 .g-steps li.now .g-n{background:var(--accent);border-color:var(--accent);color:#fff}
 .g-steps li.done .g-n{background:var(--st-done);border-color:var(--st-done);color:#fff}
-/* 처음 상태에서 목록 자리에 보이는 시작하기 안내 */
-.intro{padding:36px 28px 32px;display:flex;flex-direction:column;gap:24px}
-.intro-t{font-size:22px;font-weight:700;letter-spacing:-.01em}
-.intro p{margin:6px 0 0;font-size:14px;color:var(--muted)}
-/* 1 › 2 › 3 가로 흐름. 좁은 화면에서는 세로로 쌓고 화살표를 아래로 */
-.flow{list-style:none;margin:0;padding:0;display:flex;gap:32px;align-items:stretch}
-.flow li{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;gap:6px;padding:20px;border:1px solid var(--line);border-radius:16px}
-.flow li+li::before{content:"›";position:absolute;left:-23px;top:50%;transform:translateY(-50%);font-size:22px;line-height:1;color:var(--disabled)}
-.flow b{font-size:16px;font-weight:700;margin-top:8px}
-.flow li p{font-size:13px;margin:0;flex:1}
-.flow .btn{align-self:flex-start;margin-top:10px}
-.flow .g-n{width:28px;height:28px;border-radius:14px;font-size:13px}
-.flow li.now{border-color:var(--accent);box-shadow:0 0 0 .5px var(--accent)}
-.flow li.now .g-n{background:var(--accent);border-color:var(--accent);color:#fff}
-.flow li.done{background:var(--surface-3)}
-.flow li.done .g-n{background:var(--st-done);border-color:var(--st-done);color:#fff}
-.flow li.done b,.flow li.done p{color:var(--faint)}
-@media (max-width:720px){.guide>b{flex:1}.guide .g-steps{order:3;flex-basis:100%}
-  .flow{flex-direction:column;gap:28px}.flow li+li::before{left:50%;top:-25px;transform:translateX(-50%) rotate(90deg)}}
-.intro-f{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
 .hint{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:9px;background:var(--surface-2);color:var(--faint);font-size:12px;font-weight:700;vertical-align:2px;margin-left:2px;cursor:help}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hint:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -222,7 +197,23 @@ button.n-lead[aria-expanded=true]{transform:rotate(90deg)}
 .meta b{color:var(--fg);font-weight:600}
 .main-h-r{display:flex;gap:8px;flex-wrap:wrap}
 
-.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:0 24px 16px}
+/* 상태 칸 = 상태 탭 (고른 그룹 기준). 오른쪽에 완료율과 검색 */
+.tiles-row{display:grid;grid-template-columns:minmax(0,4fr) minmax(220px,1.4fr);gap:10px;padding:0 24px 18px;align-items:stretch}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px;cursor:pointer;font:inherit;color:inherit;transition:border-color .2s var(--ease),background-color .2s var(--ease)}
+.tile:hover{border-color:var(--line-strong)}
+.tile.on{border-color:var(--accent);background:var(--accent-weak);box-shadow:0 0 0 .5px var(--accent)}
+.tile .tl{font-size:13px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:6px}
+.tile.on .tl{color:var(--accent)}
+.tile .tl i{width:8px;height:8px;border-radius:50%}
+.tile strong{font-size:24px;font-weight:700;line-height:1.25;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tile strong small{font-size:13px;font-weight:600;color:var(--faint);margin-left:2px}
+.tile.zero strong{color:var(--disabled)}
+.side{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-width:0}
+.rate{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);white-space:nowrap}
+.rate b{color:var(--fg)}
+.rate .bar{flex:1;width:auto;height:8px;border-radius:4px}
+.side .search input{width:100%}
 .tabs,.seg{display:inline-flex;gap:2px;background:var(--surface-2);padding:4px;border-radius:12px;flex-wrap:wrap}
 .tab,.seg button{border:0;background:transparent;height:32px;padding:0 14px;border-radius:9px;cursor:pointer;color:var(--muted);font-weight:600;font-size:14px;display:inline-flex;gap:6px;align-items:center;transition:background-color .2s var(--ease),color .2s var(--ease)}
 .tab .c{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
@@ -237,9 +228,9 @@ button.n-lead[aria-expanded=true]{transform:rotate(90deg)}
 
 .table-wrap{overflow-x:auto;border-top:1px solid var(--line)}
 table{width:100%;border-collapse:collapse}
-.list{min-width:900px}
+.list{min-width:720px}
 .list th{position:sticky;top:0;background:var(--surface);text-align:left;font-size:13px;font-weight:600;color:var(--faint);padding:12px;white-space:nowrap;border-bottom:1px solid var(--line)}
-.list td{padding:14px 12px;border-top:1px solid var(--line);vertical-align:middle;font-size:14px}
+.list td{padding:10px 12px;height:54px;border-top:1px solid var(--line);vertical-align:middle;font-size:14px;white-space:nowrap}
 .list tbody tr:first-child td{border-top:0}
 .list tr:hover td{background:var(--surface-3)}
 .list tr.sel td{background:var(--accent-weak)}
@@ -254,8 +245,10 @@ table{width:100%;border-collapse:collapse}
 .p-unused{color:var(--st-unused);background:var(--st-unused-bg)}
 .p-ing{color:var(--st-ing);background:var(--st-ing-bg)}
 .p-done{color:var(--st-done);background:var(--st-done-bg)}
-.sent{font-size:12px;color:var(--muted);margin-top:4px}
-.sent.no{color:var(--faint)}
+.tel{font-size:12.5px;color:var(--faint);margin-left:8px}
+.sendc{font-size:13px;color:var(--muted)}
+.sendc.no{color:var(--warn);font-weight:600}
+.list .sub{color:var(--faint);font-size:13px}
 .type{font-family:var(--mono);font-weight:500}
 .empty{padding:56px 16px;text-align:center;color:var(--muted)}
 .list-f{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 24px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
@@ -362,17 +355,12 @@ fieldset.step-b:disabled{opacity:.4}
 .todo{margin:0;padding:20px 20px 20px 40px;background:var(--surface);border-radius:20px;color:var(--muted);display:flex;flex-direction:column;gap:10px;font-size:14px}
 .todo b{color:var(--fg)}
 
+@media (max-width:560px){.proto-s{display:none}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.hdr-r{width:100%;flex-wrap:wrap}.hdr-r .btn{flex:1}.hdr-r #acctBtn{order:-1;flex-basis:100%;justify-content:flex-end;margin:0}}
 @media (max-width:900px){
   .cols{grid-template-columns:1fr}
   .tree-panel .tree{max-height:260px;overflow:auto}
-  .summary{grid-template-columns:1fr}
-  .stat.total{flex-basis:100%;border-right:0;margin:0 0 4px;padding-right:0}
-  .stats .stats .stat{flex:1;min-width:0;padding:10px 12px}
-  .sum-actions{justify-content:stretch}
-  .sum-actions .btn{flex:1}
-  .search,.tools-r{width:100%}
-  .search input{width:100%}
-  .tools-r>.search{flex:1}
+  .tiles-row{grid-template-columns:1fr}
+  .t-sp{display:none}.t-sum{flex-basis:100%}
   .drawer{border-radius:0}
 }
 @media (prefers-reduced-motion:no-preference){
@@ -411,23 +399,16 @@ fieldset.step-b:disabled{opacity:.4}
       <span class="logo"><img src="assets/kdisc-logo.webp" alt="k-DISC" width="2000" height="580"></span>
       <span class="div"></span>
       <h1>네오아이즈 조직관리</h1>
+      <span class="chip" id="roleChip"></span>
     </div>
     <div class="hdr-r">
-      <span class="chip" id="roleChip"></span>
+      <button class="btn" id="reqBtn">검사코드 추가요청</button>
+      <button class="btn primary" id="sendBtn">검사코드 발송</button>
       <button class="btn ghost" id="acctBtn" aria-haspopup="menu"><span id="acctName">네오아이즈</span> 님 ▾</button>
     </div>
   </header>
 
-  <section class="summary" aria-label="검사코드 현황">
-    <div class="stats">
-      <div class="stat total"><span class="st-l">보유 검사코드</span><strong><span id="sTotal">0</span><small>개</small></strong><div class="mini"><div class="bar" id="sBar" aria-hidden="true"></div><span id="sRate"></span></div></div>
-      <div class="stats" id="sLegend"></div>
-    </div>
-    <div class="sum-actions">
-      <button class="btn" id="reqBtn">검사코드 추가요청</button>
-      <button class="btn primary" id="sendBtn">검사코드 발송</button>
-    </div>
-  </section>
+  <section class="tasks" id="tasks" aria-label="할 일"></section>
 
   <div class="cols">
     <aside class="panel tree-panel" aria-label="그룹">
@@ -439,7 +420,6 @@ fieldset.step-b:disabled{opacity:.4}
     </aside>
 
     <section class="panel" aria-label="검사코드 목록">
-      <div class="guide" id="guide" role="region" aria-label="시작하기" hidden></div>
       <div class="main-h">
         <div style="min-width:0">
           <div class="crumb" id="crumb"></div>
@@ -451,22 +431,19 @@ fieldset.step-b:disabled{opacity:.4}
           <button class="btn sm" id="exportBtn">내보내기 ▾</button>
         </div>
       </div>
-      <div class="toolbar">
-        <div class="tabs" role="tablist" id="tabs"></div>
-        <div class="tools-r">
+      <div class="tiles-row">
+        <div class="tiles" role="tablist" id="tiles" aria-label="상태"></div>
+        <div class="side">
+          <div class="rate" id="rate"></div>
           <div class="search">
             <input id="q" type="text" placeholder="검사코드 또는 이름 검색" aria-label="검색">
             <button class="icon-btn" id="qClear" aria-label="검색어 지우기" hidden>×</button>
           </div>
         </div>
       </div>
-      <div class="intro" id="intro" role="region" aria-label="시작하기" hidden></div>
       <div class="table-wrap">
         <table class="list">
-          <thead><tr>
-            <th class="c-chk"><input type="checkbox" id="chkAll" aria-label="현재 목록 전체 선택"></th>
-            <th>상태</th><th>검사코드</th><th>그룹</th><th>사용자</th><th>연락처</th><th>유형</th><th>검사일</th><th class="c-act"></th>
-          </tr></thead>
+          <thead id="thead"></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
@@ -486,14 +463,16 @@ fieldset.step-b:disabled{opacity:.4}
     <div>
       <h3>무엇이 바뀌나</h3>
       <div class="changes">
-        <div class="chg"><h4>지표 용어를 하나로 통일</h4><dl class="ba"><dt>기존</dt><dd>상단의 "코드할당·사용자등록"과 그룹 표의 같은 라벨이 서로 다른 값을 보여줌 (할당 12 &lt; 사용자등록 13)</dd><dt>개편</dt><dd class="after">보유 = 미사용 + 검사중 + 완료. 그룹 배정 여부는 "그룹 미지정"으로 따로 표시</dd></dl></div>
+        <div class="chg"><h4>지표 용어를 하나로 통일</h4><dl class="ba"><dt>기존</dt><dd>상단의 "코드할당·사용자등록"과 그룹 표의 같은 라벨이 서로 다른 값을 보여줌 (할당 12 &lt; 사용자등록 13)</dd><dt>개편</dt><dd class="after">보유 = 미사용 + 검사중 + 완료. 숫자는 목록 위 상태 칸 한 곳에만 두고 고른 그룹 기준으로 보여 줌. 그룹 배정 여부는 "그룹 미지정"으로 따로 표시</dd></dl></div>
         <div class="chg"><h4>그룹 트리 + 목록 2단 구조</h4><dl class="ba"><dt>기존</dt><dd>위쪽 그룹 표의 "보기"를 누르면 새로고침 후 아래 목록이 바뀜. 안내 문구가 필요했음</dd><dt>개편</dt><dd class="after">왼쪽 트리를 누르면 오른쪽 목록이 바로 바뀌고, 그룹 진행률이 트리에 같이 보임</dd></dl></div>
-        <div class="chg"><h4>상태 탭과 상태 배지</h4><dl class="ba"><dt>기존</dt><dd>상태 열이 없어 버튼 모양이나 "~ 진행중" 문구로 짐작해야 함</dd><dt>개편</dt><dd class="after">전체/미사용/검사중/완료 탭과 색 배지. 미사용 코드에는 최근 발송 정보가 붙음</dd></dl></div>
+        <div class="chg"><h4>숫자 대신 할 일</h4><dl class="ba"><dt>기존</dt><dd>상단 지표 5개가 숫자만 보여 줌. 무엇을 해야 하는지는 직접 찾아야 함</dd><dt>개편</dt><dd class="after">상단 할 일 줄에 발송 전 코드·검사중 인원·그룹 미지정 코드만 바로 가는 버튼(보내기·목록 보기·배정하기)과 함께 표시. 할 일이 없으면 한 줄로 줄어듦</dd></dl></div>
+        <div class="chg"><h4>상태 칸 = 상태 탭, 상태별 표</h4><dl class="ba"><dt>기존</dt><dd>상태 열이 없어 버튼 모양이나 "~ 진행중" 문구로 짐작해야 함. 미사용 코드는 사용자·연락처·유형·검사일 열이 모두 비어 있음</dd><dt>개편</dt><dd class="after">목록 위 전체/미사용/검사중/완료 칸이 현황이자 탭. 누른 상태에 맞춰 표의 열이 바뀜(미사용은 발송 상태, 검사중은 시작일, 완료는 유형·검사일). 사용자와 연락처는 한 칸에 모아 행 높이를 줄임</dd></dl></div>
         <div class="chg"><h4>선택은 하나로, 작업은 하단 바에서</h4><dl class="ba"><dt>기존</dt><dd>완료자만 체크 가능, 숨은 체크박스가 하나 더 있음. 리포트 버튼이 두 곳에 있음</dd><dt>개편</dt><dd class="after">모든 행을 선택할 수 있고, 선택한 상태에 맞는 작업(리포트·발송·소속 변경)만 하단 바에 켜짐</dd></dl></div>
         <div class="chg"><h4>행 버튼 정리, 위험 동작 분리</h4><dl class="ba"><dt>기존</dt><dd>수정·삭제·보기, 메일·알림톡·할당취소가 같은 모양으로 나란히 있음. 삭제 불가는 누른 뒤 alert로 안내</dd><dt>개편</dt><dd class="after">행마다 주 동작 1개 + ⋯ 메뉴. 삭제·할당 취소는 빨간색으로 분리하고, 못 하는 이유를 메뉴 안에 미리 표시</dd></dl></div>
         <div class="chg"><h4>모달 8개 → 우측 패널, alert → 필드 안내</h4><dl class="ba"><dt>기존</dt><dd>":: " 제목의 표 형식 모달, 검증 결과는 60여 개의 alert 창</dd><dt>개편</dt><dd class="after">목록을 보면서 쓸 수 있는 우측 패널. 오류는 해당 입력칸 아래에, 결과는 상단 알림으로 표시</dd></dl></div>
         <div class="chg"><h4>분류 추가 폼을 줄 단위로 나눔</h4><dl class="ba"><dt>기존</dt><dd>그룹 정보, 담당자 로그인 계정, 코드 지급이 한 표에 섞여 있음</dd><dt>개편</dt><dd class="after">한 줄에 분류 하나(이름·담당자·코드 수)를 두고 "+ 줄 추가"·붙여넣기로 여러 개를 한 번에 만듦. 담당자 계정은 줄마다 필요할 때만 펼침. 코드 수 합계를 남은 코드와 비교해 미리 보여줌</dd></dl></div>
-        <div class="chg"><h4>처음 쓰는 사람을 위한 시작하기 안내</h4><dl class="ba"><dt>기존</dt><dd>처음 들어와도 무엇부터 해야 하는지 안내가 없음</dd><dt>개편</dt><dd class="after">처음 들어오면 제목·탭·목록 대신 "검사코드 N개가 준비됐어요"와 할 일 순서(분류 만들기 › 코드 배정 › 발송)를 가로 흐름으로 보여 주고, 지금 할 단계에만 버튼을 둠. 왼쪽에서 전체나 분류를 고르거나 "목록 보기"를 누르면 목록이 펼쳐지고, 안내는 목록 위 한 줄 진행 표시로 줄어듦. 그룹 미지정 항목은 1차 분류가 생긴 뒤에만 왼쪽에 표시. 끝낸 단계는 체크되고, 모두 끝내거나 닫으면 사라짐. 담당자 화면은 코드 확인 → 발송 두 단계. 저장 방식(다시 보지 않기)은 개발할 때 정함</dd></dl></div>
+        <div class="chg"><h4>처음 쓰는 사람을 위한 시작하기 안내</h4><dl class="ba"><dt>기존</dt><dd>처음 들어와도 무엇부터 해야 하는지 안내가 없음</dd><dt>개편</dt><dd class="after">처음 들어오면 할 일 줄 자리에 할 일 순서(분류 만들기 › 코드 배정 › 발송)를 보여 주고, 지금 할 단계의 설명과 버튼 하나만 둠. 끝낸 단계는 체크되고, 모두 끝내거나 닫으면 할 일 목록으로 바뀜. 분류가 없을 때는 왼쪽 그룹 패널에 첫 분류 만들기 안내. 그룹 미지정 항목은 1차 분류가 생긴 뒤에만 왼쪽에 표시. 담당자 화면은 코드 확인 → 발송 두 단계. 저장 방식(다시 보지 않기)은 개발할 때 정함</dd></dl></div>
+        <div class="chg"><h4>회사 단위 버튼은 헤더로</h4><dl class="ba"><dt>기존</dt><dd>추가요청은 현황 띠, 코드 일괄 발송은 목록 위, 1차분류 추가는 그룹 표 머리에 흩어져 있음</dd><dt>개편</dt><dd class="after">어느 그룹을 보든 같은 동작인 검사코드 발송·추가요청은 헤더 오른쪽에 고정. 그룹 단위(그룹 관리·내보내기)는 목록 머리, 1차 분류 추가는 왼쪽 그룹 패널</dd></dl></div>
         <div class="chg"><h4>권한 범위를 화면에 표시</h4><dl class="ba"><dt>기존</dt><dd>레벨에 따라 버튼이 말없이 사라짐</dd><dt>개편</dt><dd class="after">우측 상단에 내 관리 범위를 표시 (권한 이름은 마우스를 올리면 표시, 위쪽 "권한별 화면 보기"로 확인 가능)</dd></dl></div>
       </div>
     </div>
@@ -504,13 +483,13 @@ fieldset.step-b:disabled{opacity:.4}
         <thead><tr><th>기존 기능</th><th>새 위치</th><th>권한</th></tr></thead>
         <tbody>
           <tr><td>관리정보수정 · 로그아웃</td><td>우측 상단 계정 메뉴</td><td>관리정보수정은 기업관리자</td></tr>
-          <tr><td>검사코드 현황 (5개 지표)</td><td>상단 현황 바: 보유 / 미사용 / 검사중 / 완료 + 그룹 미지정</td><td>전체 (내 범위 기준)</td></tr>
-          <tr><td>검사코드 추가요청</td><td>현황 바 오른쪽 보조 버튼</td><td>기업관리자</td></tr>
+          <tr><td>검사코드 현황 (5개 지표)</td><td>목록 위 상태 칸: 전체(보유) / 미사용 / 검사중 / 완료, 고른 그룹 기준. 상단 할 일 줄에 발송 전 · 검사중 · 그룹 미지정 <span class="tag new">보완</span></td><td>전체 (내 범위 기준)</td></tr>
+          <tr><td>검사코드 추가요청</td><td>헤더 오른쪽 보조 버튼</td><td>기업관리자</td></tr>
           <tr><td>1차분류 추가</td><td>그룹 트리 상단 "+ 1차 분류". 줄 추가·붙여넣기로 여러 개를 한 번에 추가 <span class="tag new">보완</span></td><td>기업관리자</td></tr>
           <tr><td>2차분류 추가 · 수정 · 삭제</td><td>트리 노드 ⋯ 메뉴, 목록 상단 "그룹 관리". 추가는 1차와 같은 여러 개 추가 방식 <span class="tag new">보완</span></td><td>기존 규칙 유지</td></tr>
           <tr><td>그룹별 "보기"</td><td>트리 노드 클릭</td><td>전체</td></tr>
           <tr><td>검색 · 초기화</td><td>목록 검색창, × 버튼으로 초기화</td><td>전체</td></tr>
-          <tr><td>코드 일괄 발송 (발송 / 이력 / 재발송)</td><td>현황 바 "검사코드 발송" 패널의 발송·이력 탭. ① 발송 그룹 → ② 받을 사람 순서로 안내하고, 발송 수단·발송자 이름은 한 줄 요약으로 접어 둠. 그룹이 하나면 미리 선택 <span class="tag new">보완</span></td><td>전체</td></tr>
+          <tr><td>코드 일괄 발송 (발송 / 이력 / 재발송)</td><td>헤더 "검사코드 발송"(할 일 줄의 "보내기"도 같음) 패널의 발송·이력 탭. ① 발송 그룹 → ② 받을 사람 순서로 안내하고, 발송 수단·발송자 이름은 한 줄 요약으로 접어 둠. 그룹이 하나면 미리 선택 <span class="tag new">보완</span></td><td>전체</td></tr>
           <tr><td>메일 · 알림톡 개별 발송, 최근발송 표시</td><td>미사용 행의 "발송" 버튼, 상태 배지 아래 발송 정보</td><td>전체</td></tr>
           <tr><td>할당 취소</td><td>미사용 행 ⋯ 메뉴. 돌아갈 곳은 취소한 사람 기준: 아래 그룹의 코드는 나에게, 내 그룹이 가진 코드는 바로 위로 (총관리자 → 항상 회사, 1차 → 2차 코드는 1차로·자기 코드는 회사로, 2차 → 1차로). 확인창에 돌아갈 곳과 발송 여부 경고를 표시. 코드의 발송 표시는 초기화하고, 발송 이력에는 "할당 취소됨"으로 남김 <span class="tag new">보완</span></td><td>전체</td></tr>
           <tr><td>결과보기 (기본 / 상세)</td><td>완료 행의 "결과" 버튼 (기존 리포트 링크 그대로)</td><td>전체</td></tr>
@@ -574,40 +553,45 @@ function roots(){if(S.level==9)return G;if(S.level==8)return G.filter(g=>g.id==R
 function toast(msg){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 
 /* ---------- render ---------- */
-function render(){renderHeader();renderSummary();renderTree();renderMain();renderBulk();renderGuide();syncDemoBtn();persist()}
-/* 시작하기 카드: 처음 쓰는 사람에게 할 일 순서를 보여 줌. 모두 끝내거나 닫으면 사라짐 */
+function render(){renderHeader();renderTasks();renderTree();renderMain();renderBulk();syncDemoBtn();persist()}
+/* 시작하기 단계: 처음 쓰는 사람에게 할 일 순서를 할 일 줄 자리에 보여 줌. 모두 끝내거나 닫으면 할 일 목록으로 바뀜 */
 function guideSteps(){
   const sent=scoped().some(c=>c.sent)||(S.level==9&&HIST.length>0); // 담당자는 내 범위의 코드를 보낸 적이 있을 때만 완료
-  const steps=S.level==9?[
+  return S.level==9?[
     ['분류 만들기','팀·부서별로 그룹을 만들어요.',G.length>0,'add1','1차 분류 추가'],
     ['코드 배정하기','분류를 만들 때 코드 수를 넣거나, 그룹 미지정 코드를 골라 소속을 바꿔요.',C.some(c=>c.g1),'none','미지정 코드 보기'],
     ['검사코드 보내기','받을 사람을 등록하면 미사용 코드가 자동으로 짝지어져요.',sent,'send','검사코드 발송']
   ]:[
-    ['내 코드 확인하기','왼쪽에서 분류를 고르거나 상태 탭을 누르면 코드를 나눠 볼 수 있어요.',!!S.viewed,'',''],
+    ['내 코드 확인하기','상태 칸을 누르거나 왼쪽에서 분류를 고르면 코드를 나눠 볼 수 있어요.',!!S.viewed,'',''],
     ['검사코드 보내기','받을 사람을 등록하면 미사용 코드가 자동으로 짝지어져요.',sent,'send','검사코드 발송']
   ];
-  return steps;
 }
 const guideActive=()=>!S.guideOff&&guideSteps().some(s=>!s[2]);
-// 처음 상태: 제목·탭·목록 대신 시작하기 안내만 보여 주고, 왼쪽 분류(전체 포함) 선택이나 목록 보기로 목록을 펼침
-const introOn=()=>guideActive()&&!S.listOpen;
-function renderGuide(){
-  const steps=guideSteps(),g=$('#guide'),intro=$('#intro');
-  const active=guideActive(),collapsed=introOn();
-  intro.hidden=!collapsed;['.main-h','.toolbar','.table-wrap','.list-f'].forEach(s=>$(s).hidden=collapsed);
-  g.hidden=!active||collapsed;if(!active)return;
-  const cur=steps.findIndex(s=>!s[2]),[,,,act,lab]=steps[cur];
-  if(collapsed){
-    intro.innerHTML=`<div><b class="intro-t">검사코드 ${cnt(scoped()).total}개가 준비됐어요</b><p>${steps.length}단계로 진행하면 코드를 그룹별로 나눠 보내고 결과를 모아 볼 수 있어요.</p></div>
-      <ol class="flow">${steps.map(([t,d,ok,a,l],i)=>`<li class="${ok?'done':i==cur?'now':''}"${i==cur?' aria-current="step"':''}><span class="g-n" aria-hidden="true">${ok?'✓':i+1}</span><b>${t}</b>${ok?'<span class="sr-only"> (완료)</span>':''}<p>${d}</p>${i==cur&&a?`<button class="btn sm" data-g="${a}">${l}</button>`:''}</li>`).join('')}</ol>
-      <div class="intro-f"><span>코드 목록은 그룹에서 <b>${S.level==9?esc(COMPANY)+' 전체':'분류'}</b>를 누르면 볼 수 있어요.</span><button class="btn sm" data-g="list">목록 보기</button></div>`;
+const pctOf=k=>k.total?Math.round(k.done/k.total*100):0;
+/* 할 일 줄: 숫자 대신 손을 써야 하는 것만 버튼과 함께 (내 관리 범위 기준) */
+function renderTasks(){
+  const el=$('#tasks'),k=cnt(scoped());
+  if(guideActive()){
+    const steps=guideSteps(),cur=steps.findIndex(s=>!s[2]),[,d,,act,lab]=steps[cur];
+    el.setAttribute('aria-label','시작하기');
+    el.innerHTML=`<b class="t-title">시작하기</b><ol class="g-steps">${steps.map(([t,dd,ok],i)=>`<li class="${ok?'done':i==cur?'now':''}" title="${dd}"${i==cur?' aria-current="step"':''}><span class="g-n" aria-hidden="true">${ok?'✓':i+1}</span>${t}${ok?'<span class="sr-only"> (완료)</span>':''}</li>`).join('')}</ol>
+      <span class="t-note">${d}</span>${act?`<button class="btn sm" data-g="${act}">${lab}</button>`:''}<button class="icon-btn" data-g="close" aria-label="시작하기 안내 닫기">×</button>`;
     return}
-  // 한 줄 진행 표시: 지금 할 단계(첫 미완료)만 강조하고 그 단계의 버튼 하나만 보여 줌. 설명은 툴팁
-  g.innerHTML=`<b>시작하기</b><ol class="g-steps">${steps.map(([t,d,ok],i)=>`<li class="${ok?'done':i==cur?'now':''}" title="${d}"${i==cur?' aria-current="step"':''}><span class="g-n" aria-hidden="true">${ok?'✓':i+1}</span>${t}${ok?'<span class="sr-only"> (완료)</span>':''}</li>`).join('')}</ol>
-    ${act?`<button class="btn sm" data-g="${act}">${lab}</button>`:''}<button class="icon-btn" data-g="close" aria-label="시작하기 안내 닫기">×</button>`;
+  const sc=scoped();
+  const notSent=sc.filter(c=>c.st=='unused'&&!c.sent&&(S.level!=9||c.g1)).length; // 기업관리자는 그룹에 넣은 코드만 (미지정은 따로)
+  const ing=sc.filter(c=>c.st=='ing').length;
+  const none=S.level==9&&G.length?C.filter(c=>!c.g1).length:0;
+  const item=(col,txt,n,unit,act,lab)=>`<span class="t-item"><i class="dot" style="background:${col}" aria-hidden="true"></i>${txt} <b>${n}${unit}</b><button class="btn sm" data-t="${act}">${lab}</button></span>`;
+  const items=(notSent?item('var(--warn)','발송 전 코드',notSent,'개','send','보내기'):'')+(ing?item('var(--st-ing)','검사중',ing,'명','ing','목록 보기'):'')+(none?item('var(--st-unused-bar)','그룹 미지정 코드',none,'개','none','배정하기'):'');
+  el.setAttribute('aria-label','할 일');
+  el.innerHTML=`<b class="t-title">할 일</b>${items||'<span class="t-ok">지금 처리할 일이 없어요</span>'}<span class="t-sp"></span><span class="t-sum">완료 ${k.done}/${k.total}명 · ${pctOf(k)}%</span>`;
 }
-['#guide','#intro'].forEach(s=>$(s).addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const a=b.dataset.g;
-  if(a=='close'){S.guideOff=true;render()}else if(a=='list'){S.listOpen=true;renderTree();renderGuide();$('#rows').closest('.table-wrap').scrollIntoView({behavior:'smooth',block:'nearest'})}else if(a=='add1')openGroup('add1');else if(a=='none')select('none');else if(a=='send')openSend()}));
+$('#tasks').addEventListener('click',e=>{const g=e.target.closest('[data-g]'),t=e.target.closest('[data-t]');
+  if(g){const a=g.dataset.g;if(a=='close'){S.guideOff=true;render()}else if(a=='add1')openGroup('add1');else if(a=='none')select('none');else if(a=='send')openSend();return}
+  if(!t)return;const a=t.dataset.t;
+  if(a=='send')openSend();
+  else if(a=='ing'){S.sel={9:'all',8:R1(),7:R2()}[S.level];S.tab='ing';S.chk.clear();S.viewed=true;render();$('#tiles').scrollIntoView({behavior:'smooth',block:'center'})}
+  else if(a=='none'){S.tab='all';select('none')}});
 function renderHeader(){
   const m=nodes(),n1=m[R1()],n2=m[R2()];
   const r={9:['기업관리자','네오아이즈 전체'],8:['1차 담당자',n1?n1.name:''],7:['2차 담당자',n1&&n2?n1.name+' / '+n2.name:'']}[S.level];
@@ -619,72 +603,78 @@ function renderHeader(){
   $('#reqBtn').hidden=S.level!=9;
   $('#add1Btn').hidden=S.level!=9;
 }
-function renderSummary(){
-  const k=cnt(scoped());
-  $('#sTotal').textContent=k.total;
-  const seg=[['unused','var(--st-unused-bar)'],['ing','var(--st-ing)'],['done','var(--st-done)']];
-  const tip={unused:'아직 아무도 검사를 시작하지 않은 코드',ing:'검사를 시작했지만 아직 끝나지 않은 코드',done:'검사를 마친 코드'};
-  $('#sLegend').innerHTML=seg.map(([s,col])=>`<button class="stat${k[s]?'':' zero'}" data-st="${s}" title="${tip[s]} · 누르면 목록으로 이동" aria-label="${ST[s]} ${k[s]}개, ${tip[s]}. 목록 보기"><span class="st-l"><i style="background:${col}"></i>${ST[s]}</span><strong>${k[s]}</strong></button>`).join('');
-  $('#sBar').innerHTML=seg.map(([s,col])=>k[s]?`<span style="width:${k[s]/k.total*100}%;background:${col}"></span>`:'').join('');
-  $('#sRate').textContent=`완료율 ${k.total?Math.round(k.done/k.total*100):0}%`;
-}
 /* 2차 관리자(7)는 상위 1차 분류를 수정·관리할 수 없음 (원본도 자기 2차 그룹만 표시) */
 const canManage=lv=>!(S.level==7&&lv==1);
-const isOn=id=>S.sel==id&&!introOn();
+const isOn=id=>S.sel==id;
 function nodeHTML(n,lv){
   const k=cnt(scoped().filter(c=>inSel(c,n.id)));const pct=k.total?Math.round(k.done/k.total*100):0;
   const kids=n.ch&&n.ch.length?n.ch:null;
   const open=kids&&(!S.fold.has(n.id)||kids.some(c=>c.id==S.sel)); // 선택한 2차가 접힌 곳에 숨지 않도록
-  const sub=k.total?`<span class="n-prog" aria-hidden="true"><i style="width:${pct}%"></i></span>완료 ${k.done}/${k.total}`:'코드 없음';
+  const sub=k.total?`<span class="n-prog" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="num">${k.done}/${k.total}</span><span class="sr-only">명 완료</span>`:'코드 없음';
   return `<li${lv==1?' class="grp"':''}><div class="node lv${lv}${isOn(n.id)?' on':''}" data-id="${n.id}" tabindex="0" role="button" aria-pressed="${isOn(n.id)}">
     ${kids?`<button class="n-lead" data-fold="${n.id}" aria-expanded="${!!open}" aria-label="${esc(n.name)} 하위 분류 ${open?'접기':'펼치기'}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}
     <span class="n-name">${esc(n.name)}</span>
-    <span class="n-sub">${sub}${n.mgr?' · '+esc(n.mgr):''}${kids&&!open?` · 하위 ${kids.length}개`:''}</span>
+    <span class="n-sub">${sub}${kids&&!open?` · 하위 ${kids.length}개`:''}</span>
     <span class="n-count num">${k.total}</span>
     ${canManage(lv)?`<button class="icon-btn" data-menu="${n.id}" aria-label="${esc(n.name)} 관리">⋯</button>`:''}
   </div>${open?'<ul>'+kids.map(c=>nodeHTML(c,2)).join('')+'</ul>':''}</li>`;
 }
 function renderTree(){
   let h='';
-  if(S.level==9){const k=cnt(scoped());h+=`<li><div class="node all${isOn('all')?' on':''}" data-id="all" tabindex="0" role="button" aria-pressed="${isOn('all')}"><span class="n-lead" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1.5" fill="currentColor"/><rect x="9" y="2" width="5" height="5" rx="1.5" fill="currentColor" opacity=".55"/><rect x="2" y="9" width="5" height="5" rx="1.5" fill="currentColor" opacity=".55"/><rect x="9" y="9" width="5" height="5" rx="1.5" fill="currentColor" opacity=".3"/></svg></span><span class="n-name">${COMPANY} 전체</span><span class="n-sub">완료 ${k.done}/${k.total}</span><span class="n-count num">${k.total}</span></div></li><li class="tree-sep" aria-hidden="true"></li>`}
+  if(S.level==9){const k=cnt(scoped());h+=`<li><div class="node all${isOn('all')?' on':''}" data-id="all" tabindex="0" role="button" aria-pressed="${isOn('all')}"><span class="n-lead" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1.5" fill="currentColor"/><rect x="9" y="2" width="5" height="5" rx="1.5" fill="currentColor" opacity=".55"/><rect x="2" y="9" width="5" height="5" rx="1.5" fill="currentColor" opacity=".55"/><rect x="9" y="9" width="5" height="5" rx="1.5" fill="currentColor" opacity=".3"/></svg></span><span class="n-name">${COMPANY} 전체</span><span class="n-sub"><span class="n-prog" aria-hidden="true"><i style="width:${pctOf(k)}%"></i></span><span class="num">${pctOf(k)}%</span><span class="sr-only"> 완료</span></span><span class="n-count num">${k.total}</span></div></li><li class="tree-sep" aria-hidden="true"></li>`}
   const R=roots();
   if(R.length)h+=`<li class="tree-label" aria-hidden="true">분류 ${R.length}개</li>`+R.map(g=>nodeHTML(g,1)).join('');
-  if(S.level==9&&!G.length&&S.guideOff)h+=`<li class="tree-empty">아직 분류가 없어요.<br>위의 <b>+ 1차 분류</b>로 첫 그룹을 만들면서 코드를 배정할 수 있어요.</li>`;
+  if(S.level==9&&!G.length)h+=`<li class="tree-empty"><b>아직 분류가 없어요</b><br>위의 <b>+ 1차 분류</b>로 팀·부서별 그룹을 만들면 코드를 나눠 배정할 수 있어요.</li>`;
   // 그룹 미지정은 1차 분류가 생긴 뒤에만 표시 (처음에는 모든 코드가 미지정이라 전체와 같음)
-  if(S.level==9&&G.length){const n=C.filter(c=>!c.g1).length;h+=`${h.endsWith('tree-sep" aria-hidden="true"></li>')?'':'<li class="tree-sep" aria-hidden="true"></li>'}<li><div class="node none${n?'':' empty'}${isOn('none')?' on':''}" data-id="none" tabindex="0" role="button" aria-pressed="${isOn('none')}"><span class="n-lead" aria-hidden="true"><i></i></span><span class="n-name">그룹 미지정</span><span class="n-sub">${n?'아직 그룹에 배정하지 않은 코드':'모든 코드가 배정됐어요'}</span><span class="n-count num">${n}</span></div></li>`}
+  if(S.level==9&&G.length){const n=C.filter(c=>!c.g1).length;h+=`${h.endsWith('tree-sep" aria-hidden="true"></li>')?'':'<li class="tree-sep" aria-hidden="true"></li>'}<li><div class="node none${n?'':' empty'}${isOn('none')?' on':''}" data-id="none" tabindex="0" role="button" aria-pressed="${isOn('none')}"><span class="n-lead" aria-hidden="true"><i></i></span><span class="n-name">그룹 미지정</span>${n?'':'<span class="n-sub">모두 배정됐어요</span>'}<span class="n-count num">${n}</span></div></li>`}
   $('#tree').innerHTML=h.replace(/<li class="tree-sep" aria-hidden="true"><\/li>$/,''); // 아래에 아무것도 없을 때 남는 구분선 제거
 }
 function pruneChk(){const v=new Set(visible().map(c=>c.uid));let n=0;S.chk.forEach(u=>{if(!v.has(u)){S.chk.delete(u);n++}});return n}
+/* 표의 열은 상태 칸(탭)에 따라 바뀜: 미사용은 발송 상태, 검사중은 시작일, 완료는 유형·검사일 */
+const dash='<span class="dim">-</span>';
+const CELL={
+  st:c=>`<span class="pill p-${c.st}">${ST[c.st]}</span>`,
+  code:c=>`<span class="mono">${esc(c.code)}</span>`,
+  org:c=>c.g1?`<span class="org">${esc(orgLabel(c))}</span>`:'<span class="org none">미지정</span>',
+  who:c=>c.name?`<span class="nm">${esc(c.name)}</span>${c.tel?`<small class="tel num">${esc(c.tel)}</small>`:''}`:dash,
+  send:c=>c.sent?`<span class="sendc">${c.sent.t=='kakao'?'알림톡':'메일'} ${c.sent.n}회 · ${esc(c.sent.to)} · ${esc(c.sent.d.slice(5,10))}</span>`:'<span class="sendc no">발송 전</span>',
+  start:c=>c.date?`<span class="num">${esc(c.date)}</span>`:dash,
+  type:c=>c.type?`<span class="type">${esc(c.type)}</span>`:dash,
+  date:c=>c.date?`<span class="num">${esc(c.date)}</span>`:dash,
+  prog:c=>c.st=='unused'?CELL.send(c):c.st=='ing'?`<span class="num">${esc(c.date)}</span> <span class="sub">시작</span>`:`<span class="num">${esc(c.date)}</span>${c.type?` <span class="sub">· <span class="type">${esc(c.type)}</span></span>`:''}`
+};
+const COLS={
+  all:[['상태','st'],['검사코드','code'],['그룹','org'],['사용자','who'],['진행','prog']],
+  unused:[['검사코드','code'],['그룹','org'],['발송 상태','send']],
+  ing:[['검사코드','code'],['그룹','org'],['사용자','who'],['시작일','start']],
+  done:[['검사코드','code'],['그룹','org'],['사용자','who'],['유형','type'],['검사일','date']]};
 function renderMain(){
   pruneChk();
   const m=nodes();const n=m[S.sel];
   // 회사명은 빼고, 2차 분류일 때만 상위 1차 분류를 링크로 표시
   $('#crumb').innerHTML=n&&n.parent?`<a data-go="${n.parent}">${esc(gName(n.parent))}</a> ›`:'';$('#crumb').hidden=!(n&&n.parent);
   $('#mTitle').textContent=S.sel=='all'?COMPANY+' 전체':S.sel=='none'?'그룹 미지정':n.name;
-  const k=cnt(selList());const pct=k.total?Math.round(k.done/k.total*100):0;
-  $('#mMeta').innerHTML=(n?`<span>담당자 <b>${esc(n.mgr||'미지정')}</b></span>`:'')+`<span>코드 <b class="num">${k.total}</b>개</span><span>완료율 <b class="num">${pct}%</b></span>`+(n&&n.lv==1?`<span>하위 분류 <b>${n.ch.length}</b>개</span>`:'');
+  // 숫자는 상태 칸에만. 제목 아래에는 숫자가 아닌 정보만
+  $('#mMeta').innerHTML=n?`<span>담당자 <b>${esc(n.mgr||'미지정')}</b></span>`+(n.lv==1?`<span>하위 분류 <b>${n.ch.length}</b>개</span>`:''):S.sel=='none'?'<span>아직 그룹에 배정하지 않은 코드예요</span>':'';
+  $('#mMeta').hidden=!$('#mMeta').innerHTML;
   $('#grpBtn').hidden=!n||!canManage(n.lv);
-  const tabs=[['all','전체',k.total],['unused','미사용',k.unused],['ing','검사중',k.ing],['done','완료',k.done]];
-  $('#tabs').innerHTML=tabs.map(([id,l,c])=>`<button class="tab${S.tab==id?' on':''}" role="tab" aria-selected="${S.tab==id}" data-tab="${id}">${l}<span class="c num">${c}</span></button>`).join('');
-  const v=visible();
-  $('#rows').innerHTML=v.length?v.map(rowHTML).join(''):`<tr><td colspan="9" class="empty">${S.q?'"'+esc(S.q)+'"에 맞는 코드가 없어요. 검색어를 지우거나 다른 그룹을 골라 주세요.':'이 그룹에 해당하는 코드가 없어요.'}</td></tr>`;
+  const k=cnt(selList());
+  const tl=[['all','전체',k.total,'','개'],['unused','미사용',k.unused,'var(--st-unused-bar)','개'],['ing','검사중',k.ing,'var(--st-ing)','명'],['done','완료',k.done,'var(--st-done)','명']];
+  $('#tiles').innerHTML=tl.map(([id,l,c,col,u])=>`<button class="tile${S.tab==id?' on':''}${c?'':' zero'}" role="tab" aria-selected="${S.tab==id}" data-tab="${id}"><span class="tl">${col?`<i style="background:${col}" aria-hidden="true"></i>`:''}${l}</span><strong>${c}<small>${u}</small></strong></button>`).join('');
+  const seg=[['unused','var(--st-unused-bar)'],['ing','var(--st-ing)'],['done','var(--st-done)']];
+  $('#rate').innerHTML=`<span>완료율 <b class="num">${pctOf(k)}%</b></span><span class="bar" aria-hidden="true">${seg.map(([s,col])=>k[s]?`<span style="width:${k[s]/k.total*100}%;background:${col}"></span>`:'').join('')}</span>`;
+  const cols=COLS[S.tab],v=visible();
+  $('#thead').innerHTML=`<tr><th class="c-chk"><input type="checkbox" id="chkAll" aria-label="현재 목록 전체 선택"></th>${cols.map(([l])=>`<th>${l}</th>`).join('')}<th class="c-act"><span class="sr-only">작업</span></th></tr>`;
+  $('#rows').innerHTML=v.length?v.map(rowHTML).join(''):`<tr><td colspan="${cols.length+2}" class="empty">${S.q?'"'+esc(S.q)+'"에 맞는 코드가 없어요. 검색어를 지우거나 다른 그룹을 골라 주세요.':'이 그룹에 해당하는 코드가 없어요.'}</td></tr>`;
   $('#fCount').textContent=`총 ${v.length}건 · 1 / 1 페이지`;
   const all=v.length&&v.every(c=>S.chk.has(c.uid));$('#chkAll').checked=!!all;$('#chkAll').indeterminate=!all&&v.some(c=>S.chk.has(c.uid));
   $('#qClear').hidden=!S.q;
 }
 function rowHTML(c){
-  const sent=c.st=='unused'?(c.sent?`<div class="sent">${c.sent.t=='kakao'?'알림톡':'메일'} ${c.sent.n}회 · ${esc(c.sent.to)} · ${c.sent.d.slice(5,10)}</div>`:`<div class="sent no">발송 전</div>`):'';
   const act=c.st=='done'?`<button class="btn sm" data-act="result" data-uid="${c.uid}">결과</button>`:c.st=='unused'?`<button class="btn sm" data-act="send" data-uid="${c.uid}">${c.sent?'재발송':'발송'}</button>`:`<span class="dim" style="font-size:12.5px;margin-right:6px">진행 중</span>`;
-  const date=c.st=='ing'?esc(c.date)+' ~':c.date?esc(c.date):'<span class="dim">-</span>';
   return `<tr class="${S.chk.has(c.uid)?'sel':''}">
     <td class="c-chk"><input type="checkbox" data-chk="${c.uid}" ${S.chk.has(c.uid)?'checked':''} aria-label="${esc(c.code)} 선택"></td>
-    <td><span class="pill p-${c.st}">${ST[c.st]}</span>${sent}</td>
-    <td class="mono">${esc(c.code)}</td>
-    <td class="org${c.g1?'':' none'}">${c.g1?esc(orgLabel(c)):'미지정'}</td>
-    <td class="nm">${c.name?esc(c.name):'<span class="dim">-</span>'}</td>
-    <td class="num">${c.tel?esc(c.tel):'<span class="dim">-</span>'}</td>
-    <td class="type">${c.type?esc(c.type):'<span class="dim">-</span>'}</td>
-    <td class="num">${date}</td>
+    ${COLS[S.tab].map(([,k])=>`<td>${CELL[k](c)}</td>`).join('')}
     <td class="c-act">${act} <button class="icon-btn" data-rmenu="${c.uid}" aria-label="${esc(c.code)} 더보기">⋯</button></td>
   </tr>`;
 }
@@ -933,7 +923,7 @@ function openGroup(mode,id){
     if(mode=='edit'){const t=G.find(g=>g.id==id)||G.flatMap(g=>g.ch).find(c=>c.id==id);t.name=name;t.mgr=mgr}
     else{nid=uuid();const o={id:nid,name,mgr,ch:[]};if(lv==1)G.push(o);else G.find(g=>g.id==id).ch.push({id:nid,name,mgr})}
     if(k){const src=C.filter(c=>c.st=='unused'&&(lv==1?!c.g1:c.g1==(parent?parent.id:'')&&!c.g2)).slice(0,k);src.forEach(c=>{if(lv==1)c.g1=nid;else{c.g1=parent.id;c.g2=nid}})}
-    closeDrawer();if(S.sel!=nid)S.listOpen=true;S.sel=nid;render();toast(mode=='edit'?'저장했어요':`'${name}' 분류를 만들었어요${k?` · 코드 ${k}개 배정`:''}`)};
+    closeDrawer();S.sel=nid;render();toast(mode=='edit'?'저장했어요':`'${name}' 분류를 만들었어요${k?` · 코드 ${k}개 배정`:''}`)};
 }
 /* 분류 여러 개 추가: 줄마다 이름·담당자·코드 수·로그인 계정, 붙여넣기 지원 */
 function openGroupAdd(lv,pid){
@@ -1003,7 +993,7 @@ function openGroupAdd(lv,pid){
       if(lv==1)G.push({id:nid,name,mgr,ch:[]});else P.ch.push({id:nid,name,mgr});
       src.splice(0,canCnt?+r.cnt||0:0).forEach(c=>{if(lv==1)c.g1=nid;else{c.g1=pid;c.g2=nid}});made=made||nid});
     const k=canCnt?total():0;
-    const to=rows.length==1?made:lv==2?pid:S.sel;closeDrawer();if(to!=S.sel)S.listOpen=true;S.sel=to;render();
+    closeDrawer();S.sel=rows.length==1?made:lv==2?pid:S.sel;render();
     toast((rows.length==1?`'${rows[0].name.trim()}' 분류를 만들었어요`:`분류 ${rows.length}개를 만들었어요`)+(k?` · 코드 ${k}개 배정`:''))};
   draw();$('#g0name').focus();
 }
@@ -1050,22 +1040,19 @@ function openForm(kind){
 }
 
 /* ---------- events ---------- */
-function select(id){S.sel=id;S.chk.clear();S.viewed=true;S.listOpen=true;render()}
+function select(id){S.sel=id;S.chk.clear();S.viewed=true;render()}
 $('#tree').addEventListener('click',e=>{const f=e.target.closest('[data-fold]');if(f){e.stopPropagation();const id=f.dataset.fold;S.fold.has(id)?S.fold.delete(id):S.fold.add(id);renderTree();const b=$(`#tree [data-fold="${id}"]`);if(b)b.focus();return}
   const m=e.target.closest('[data-menu]');if(m){e.stopPropagation();nodeMenu(m.dataset.menu,m);return}const n=e.target.closest('.node');if(n)select(n.dataset.id)});
 $('#tree').addEventListener('keydown',e=>{const n=e.target.closest('.node');if(n&&e.target==n&&(e.key=='Enter'||e.key==' ')){e.preventDefault();select(n.dataset.id)}});
 $('#crumb').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a&&a.dataset.go)select(a.dataset.go)});
-$('#tabs').addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){S.tab=t.dataset.tab;S.viewed=true;S.listOpen=true;renderTree();renderMain();renderBulk();renderGuide()}});
-// 현황 숫자 칸: 내 관리 범위 전체 기준이라 맨 위 분류로 돌아가서 그 상태 탭을 엶
-$('#sLegend').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;
-  S.sel={9:'all',8:R1(),7:R2()}[S.level];S.tab=b.dataset.st;S.chk.clear();S.viewed=true;S.listOpen=true;render();$('#tabs').scrollIntoView({behavior:'smooth',block:'center'})});
-$('#q').addEventListener('input',e=>{S.q=e.target.value;S.listOpen=true;renderTree();renderMain();renderBulk();renderGuide()});
+$('#tiles').addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){S.tab=t.dataset.tab;S.viewed=true;renderMain();renderBulk();renderTasks();$(`#tiles [data-tab="${S.tab}"]`).focus()}});
+$('#q').addEventListener('input',e=>{S.q=e.target.value;renderMain();renderBulk()});
 $('#qClear').onclick=()=>{S.q='';$('#q').value='';renderMain();$('#q').focus()};
 $('#rows').addEventListener('change',e=>{const c=e.target.closest('[data-chk]');if(!c)return;const u=+c.dataset.chk;c.checked?S.chk.add(u):S.chk.delete(u);renderMain();renderBulk()});
 $('#rows').addEventListener('click',e=>{const m=e.target.closest('[data-rmenu]');if(m){e.stopPropagation();rowMenu(+m.dataset.rmenu,m);return}
   const a=e.target.closest('[data-act]');if(!a)return;const c=C.find(x=>x.uid==+a.dataset.uid);
   if(a.dataset.act=='result')toast(c.code+' 결과 리포트를 새 탭에서 열어요');else openSend([c])});
-$('#chkAll').onchange=e=>{visible().forEach(c=>e.target.checked?S.chk.add(c.uid):S.chk.delete(c.uid));renderMain();renderBulk()};
+$('#thead').addEventListener('change',e=>{if(e.target.id!='chkAll')return;visible().forEach(c=>e.target.checked?S.chk.add(c.uid):S.chk.delete(c.uid));renderMain();renderBulk()});
 $('#sendBtn').onclick=()=>openSend();
 $('#reqBtn').onclick=()=>openForm('request');
 $('#add1Btn').onclick=()=>openGroup('add1');
@@ -1082,7 +1069,7 @@ $('#exportBtn').onclick=e=>{e.stopPropagation();const v=selList();const done=v.f
 $('#acctBtn').onclick=e=>{e.stopPropagation();openMenu(e.currentTarget,[
   ...(S.level==9?[{label:'관리 정보 수정',run:()=>openForm('account')}]:[]),
   {label:'로그아웃',run:()=>toast('프로토타입에서는 로그아웃하지 않아요')}])};
-$('#roleSel').onchange=e=>{S.level=+e.target.value;S.guideOff=false;S.viewed=false;S.listOpen=false; // 권한별 미리보기마다 시작하기 안내를 다시 보여 줌
+$('#roleSel').onchange=e=>{S.level=+e.target.value;S.guideOff=false;S.viewed=false; // 권한별 미리보기마다 시작하기 안내를 다시 보여 줌
 S.sel={9:'all',8:R1(),7:R2()}[S.level];S.chk.clear();S.tab='all';render()};
 /* 시연용 예시 데이터: 검사중·완료 코드, 발송 이력이 있는 상태로 바꾸거나 처음 상태로 되돌림 */
 function blankCodes(){return raw.map((code,i)=>({uid:i+1,code,g1:'',g2:'',st:'unused',name:'',tel:'',type:'',date:'',sent:null}))}
@@ -1118,7 +1105,7 @@ function applyDemo(on){
   on?seedDemo():resetDemo();
   if(!on&&S.level!=9){S.level=9;$('#roleSel').value='9'} // 분류가 없어지면 담당자 미리보기는 선택할 수 없음
   S.sel={9:'all',8:R1(),7:R2()}[S.level];S.chk.clear();S.tab='all';S.q='';$('#q').value='';S.fold.clear();
-  S.guideOff=false;S.viewed=on;S.listOpen=on;
+  S.guideOff=false;S.viewed=on;
   closeDrawer();closeDlg();render();
   toast(on?'예시 데이터로 바꿨어요 · 분류 4개, 완료 8명, 검사중 2명':'처음 상태로 되돌렸어요');
 }
