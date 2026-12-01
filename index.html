@@ -327,7 +327,36 @@ table{width:100%;border-collapse:collapse}
 .sec-t{font-size:13px;font-weight:700;color:var(--faint)}
 .fld{display:flex;flex-direction:column;gap:8px}
 .fld label{font-size:14px;font-weight:600;color:var(--fg-2)}
-.fld label .req{color:var(--accent);margin-left:2px}
+.fld label .req,.req{color:var(--danger);margin-left:2px}
+/* 그룹 추가: 라벨은 맨 위 한 번, 그룹마다 한 줄 (이름 | 담당자 | 코드 | 삭제) */
+.ga-head,.ga-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 120px 32px;grid-template-areas:"name mgr cnt del" "acc acc acc acc";gap:6px 8px;align-items:start}
+.ga.nocnt .ga-head,.ga.nocnt .ga-row{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 32px;grid-template-areas:"name mgr del" "acc acc acc"}
+.ga-head{font-size:13px;font-weight:600;color:var(--fg-2);padding:0 2px}
+.ga-head span:nth-child(1){grid-area:name}.ga-head span:nth-child(2){grid-area:mgr}.ga-head span:nth-child(3){grid-area:cnt}
+.ga-rows{display:flex;flex-direction:column;gap:10px}
+.ga-row>.g-name{grid-area:name}.ga-row>.g-mgr{grid-area:mgr}.ga-row>.g-cnt{grid-area:cnt}.ga-row>.g-del{grid-area:del;padding-top:8px}.ga-row>.g-acc{grid-area:acc}
+.ga-row .fld input[type=text]{height:44px}
+.g-mgr{gap:4px}
+.linkish{border:0;background:none;padding:2px 2px;color:var(--accent);font-size:12.5px;font-weight:600;cursor:pointer;align-self:flex-start;border-radius:6px}
+.linkish:disabled{color:var(--disabled);cursor:not-allowed}
+.g-acc{background:var(--surface-3);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;margin-bottom:4px}
+.g-acc .fld input{height:44px}
+.g-acc .row .btn{height:44px}
+.stepper{display:flex;align-items:center;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);padding:0 4px}
+.stepper:focus-within{background:var(--surface);border-color:var(--accent);box-shadow:0 0 0 .5px var(--accent)}
+.stepper .icon-btn{flex:none;width:30px;height:30px;font-size:17px;color:var(--fg-2)}
+.stepper .icon-btn:disabled{opacity:.3;cursor:not-allowed}
+.fld .stepper input[type=number]{height:40px;border:0;background:transparent;padding:0;text-align:center;width:100%;min-width:0;box-shadow:none;font-weight:600;-moz-appearance:textfield;appearance:textfield}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.ga-more{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ga-more .btn{color:var(--accent);padding:0 10px}
+.ga-paste{display:flex;flex-direction:column;gap:8px}
+#gSum.over{color:var(--danger);font-weight:600}
+@media (max-width:520px){
+  .ga-head{display:none}
+  .ga-row{grid-template-columns:minmax(0,1fr) 120px 32px;grid-template-areas:"name name del" "mgr cnt ." "acc acc acc";padding-bottom:10px;border-bottom:1px solid var(--line)}
+  .ga.nocnt .ga-row{grid-template-columns:minmax(0,1fr) 32px;grid-template-areas:"name del" "mgr ." "acc acc"}
+}
 .fld input[type=text],.fld input[type=password],.fld input[type=number],.fld select,.fld textarea{height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--surface-2);width:100%;font-size:15px;transition:background-color .2s var(--ease),border-color .2s var(--ease)}
 .fld input::placeholder,.fld textarea::placeholder{color:var(--faint)}
 .fld input:focus,.fld select:focus,.fld textarea:focus{outline:0;background:var(--surface);border-color:var(--accent);box-shadow:0 0 0 .5px var(--accent)}
@@ -346,9 +375,6 @@ table{width:100%;border-collapse:collapse}
 .callout{background:var(--surface-2);border-radius:14px;padding:14px 16px;font-size:14px;color:var(--muted)}
 .callout b{color:var(--fg)}
 .check{display:flex;gap:10px;align-items:center;cursor:pointer;font-weight:600;font-size:15px}
-.grp-row{border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
-.grp-row-h{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700;color:var(--fg-2);min-height:32px}
-.grp-row .check{font-size:14px}
 .opt-sum{display:flex;align-items:center;gap:12px;background:var(--surface-2);border-radius:14px;padding:10px 10px 10px 16px;font-size:14px;color:var(--muted)}
 .opt-sum b{color:var(--fg);font-weight:600}
 .step{display:flex;flex-direction:column;gap:12px}
@@ -546,7 +572,7 @@ body.live .proto,body.live #changes{display:none!important} /* 운영 모드: �
         <div class="chg"><h4>선택은 하나로, 작업은 하단 바에서</h4><dl class="ba"><dt>기존</dt><dd>완료자만 체크 가능, 숨은 체크박스가 하나 더 있음. 리포트 버튼이 두 곳에 있음</dd><dt>개편</dt><dd class="after">모든 행을 선택할 수 있고, 선택한 상태에 맞는 작업(리포트·발송·소속 변경)만 하단 바에 켜짐</dd></dl></div>
         <div class="chg"><h4>행 버튼 정리, 위험 동작 분리</h4><dl class="ba"><dt>기존</dt><dd>수정·삭제·보기, 메일·알림톡·할당취소가 같은 모양으로 나란히 있음. 삭제 불가는 누른 뒤 alert로 안내</dd><dt>개편</dt><dd class="after">행마다 주 동작 1개 + ⋯ 메뉴. 삭제·할당 취소는 빨간색으로 분리하고, 못 하는 이유를 메뉴 안에 미리 표시</dd></dl></div>
         <div class="chg"><h4>모달 8개 → 우측 패널, alert → 필드 안내</h4><dl class="ba"><dt>기존</dt><dd>":: " 제목의 표 형식 모달, 검증 결과는 60여 개의 alert 창</dd><dt>개편</dt><dd class="after">목록을 보면서 쓸 수 있는 우측 패널. 오류는 해당 입력칸 아래에, 결과는 상단 알림으로 표시</dd></dl></div>
-        <div class="chg"><h4>그룹 추가 폼을 줄 단위로 나눔</h4><dl class="ba"><dt>기존</dt><dd>그룹 정보, 담당자 로그인 계정, 코드 지급이 한 표에 섞여 있음</dd><dt>개편</dt><dd class="after">한 줄에 그룹 하나(이름·담당자·코드 수)를 두고 "+ 줄 추가"·붙여넣기로 여러 개를 한 번에 만듦. 담당자 계정은 줄마다 필요할 때만 펼침. 코드 수 합계를 남은 코드와 비교해 미리 보여줌</dd></dl></div>
+        <div class="chg"><h4>그룹 추가 폼을 줄 단위로 나눔</h4><dl class="ba"><dt>기존</dt><dd>그룹 정보, 담당자 로그인 계정, 코드 지급이 한 표에 섞여 있음</dd><dt>개편</dt><dd class="after">라벨은 맨 위에 한 번, 그룹마다 한 줄(이름 · 담당자 · 코드 [−][+])로 여러 그룹을 한 번에 만듦. "+ 그룹 하나 더"와 "엑셀에서 붙여넣기"로 추가. 로그인 계정은 담당자 이름을 넣은 줄 아래 "로그인 계정 만들기"로 필요할 때만 펼침. 남은 코드 대비 나눠 준 수를 아래에 보여 주고 넘치면 빨간색으로, 버튼은 "그룹 N개 만들기"</dd></dl></div>
         <div class="chg"><h4>처음 쓰는 사람을 위한 시작하기 안내</h4><dl class="ba"><dt>기존</dt><dd>처음 들어와도 무엇부터 해야 하는지 안내가 없음</dd><dt>개편</dt><dd class="after">기업관리자가 그룹 없이 처음 들어오면 헤더와 크게 펼친 시작하기 카드(그룹 만들기 › 코드 배정 › 발송)만 보여 주고, 그룹 패널과 목록은 첫 그룹을 만들거나 "코드 목록 먼저 보기"·"시작하기 닫기"를 누르면 나타남. 그 뒤로는 할 일 줄 자리에 얇은 진행 표시를 두고, 지금 할 단계의 설명과 버튼 하나만 둠. 끝낸 단계는 체크되고, 모두 끝내거나 닫으면 할 일 목록으로 바뀜. 그룹이 없을 때는 왼쪽 그룹 패널에 첫 그룹 만들기 안내를 두고, 그룹 만들기 단계 동안 왼쪽 "+ 1차 그룹" 버튼을 연한 파랑으로 강조(시작하기 버튼에 올리면 테두리로 한 번 더). 첫 그룹을 만들면 다음부터는 왼쪽 버튼을 쓰면 된다고 알림. 그룹 미지정 항목은 1차 그룹이 생긴 뒤에만 왼쪽에 표시. 담당자 화면은 코드 확인 → 발송 두 단계. 저장 방식(다시 보지 않기)은 개발할 때 정함</dd></dl></div>
         <div class="chg"><h4>그룹 트리 정돈과 바로 배정</h4><dl class="ba"><dt>기존</dt><dd>그룹 표에 코드할당 숫자만 있고, 코드를 넣으려면 수정 창을 열어야 함</dd><dt>개편</dt><dd class="after">줄마다 이름과 숫자 하나만 두는 한 줄 트리. 진행률은 검사가 시작된 뒤에만 "완료/전체"와 작은 원형 표시로 보여 주고, ⋯는 마우스를 올린 줄과 선택한 줄에만 표시. 빈 그룹은 숫자 자리의 "코드 배정"으로 바로 배정하고, 그룹 미지정은 숫자를 주황으로 표시</dd></dl></div>
         <div class="chg"><h4>회사 단위 버튼은 헤더로</h4><dl class="ba"><dt>기존</dt><dd>추가요청은 현황 띠, 코드 일괄 발송은 목록 위, 1차분류 추가는 그룹 표 머리에 흩어져 있음</dd><dt>개편</dt><dd class="after">어느 그룹을 보든 같은 동작인 검사코드 발송·추가요청은 헤더 오른쪽에 고정. 그룹 단위(그룹 관리·내보내기)는 목록 머리, 1차 그룹 추가는 왼쪽 그룹 패널</dd></dl></div>
@@ -1057,49 +1083,59 @@ function openGroupAdd(lv,pid){
   const P=pid?G.find(g=>g.id==pid):null;
   const canCnt=(lv==1&&S.level==9)||(lv==2&&S.level>=8);
   const pool=C.filter(c=>c.st=='unused'&&(lv==1?!c.g1:c.g1==pid&&!c.g2)).length;
+  const from=lv==1?'그룹 미지정':P.name;
   const exist=(lv==1?G:P.ch).map(g=>g.name);
-  const blank=()=>({name:'',mgr:'',cnt:'',acc:false,id:'',pw:'',idOk:false});
+  const blank=()=>({name:'',mgr:'',cnt:0,acc:false,id:'',pw:'',idOk:false});
   let rows=[blank()];
-  const d=drawer(lv==1?'1차 그룹 추가':'2차 그룹 추가',P?`상위 그룹: ${esc(P.name)}`:'여러 그룹을 한 번에 만들 수 있어요.',`
-    <div class="sec" id="gRows"></div>
-    <button class="btn" id="gAddRow" style="align-self:flex-start">+ 줄 추가</button>
-    <details><summary style="cursor:pointer;color:var(--accent);font-size:13px">여러 줄 붙여넣기</summary><div class="fld" style="margin-top:8px"><textarea id="gPaste" placeholder="영업팀, 김담당, 3&#10;마케팅팀, , 2" aria-label="그룹 붙여넣기"></textarea><div class="row"><span class="help grow">한 줄에 하나씩, 이름·담당자·코드 수 순서로 쉼표나 탭으로 구분해요. 담당자와 코드 수는 비워도 돼요. 엑셀에서 복사해 붙여넣어도 돼요.</span><button class="btn sm" id="gPasteAdd">목록에 추가</button></div></div></details>`,
-    `<span class="grow" id="gSum"></span><button class="btn" id="gCancel">취소</button><button class="btn primary" id="gSave">저장</button>`);
+  const sub=(P?`상위 그룹: ${esc(P.name)} · `:'')+(canCnt?(pool?`${esc(from)}의 미사용 코드 ${pool}개를 나눠 줄 수 있어요.`:`${esc(from)}에 나눠 줄 미사용 코드가 없어요. 코드는 나중에 [코드 배정]으로 넣을 수 있어요.`):'여러 그룹을 한 번에 만들 수 있어요.');
+  drawer(lv==1?'1차 그룹 추가':'2차 그룹 추가',sub,`
+    <div class="ga${canCnt?'':' nocnt'}">
+      <div class="ga-head" aria-hidden="true"><span>그룹 이름<span class="req">*</span></span><span>담당자 (선택)</span>${canCnt?'<span>코드</span>':''}</div>
+      <div class="ga-rows" id="gRows"></div>
+    </div>
+    <div class="ga-more"><button class="btn sm ghost" id="gAddRow">+ 그룹 하나 더</button><button class="linkish" id="gPasteT" aria-expanded="false" aria-controls="gPasteBox">엑셀에서 붙여넣기</button></div>
+    <div class="ga-paste fld" id="gPasteBox" hidden><textarea id="gPaste" placeholder="영업팀, 김담당, 3&#10;마케팅팀, , 2" aria-label="그룹 붙여넣기"></textarea><div class="row"><span class="help grow">한 줄에 그룹 하나, 이름·담당자·코드 수 순서로 쉼표나 탭으로 나눠요. 담당자와 코드 수는 비워도 돼요.</span><button class="btn sm" id="gPasteAdd">목록에 추가</button></div></div>`,
+    `<span class="grow" id="gSum"></span><button class="btn" id="gCancel">취소</button><button class="btn primary" id="gSave">그룹 1개 만들기</button>`);
   const total=()=>rows.reduce((a,r)=>a+(+r.cnt||0),0);
-  const sum=()=>{$('#gSum').textContent=`그룹 ${rows.length}개`+(canCnt?` · 코드 ${total()}/${pool}개 배정`:'')};
-  function draw(){
-    $('#gRows').innerHTML=rows.map((r,i)=>`<div class="grp-row" data-i="${i}">
-      <div class="grp-row-h"><span>그룹 ${i+1}</span>${rows.length>1?`<button class="icon-btn" data-rm="${i}" aria-label="그룹 ${i+1} 줄 삭제">×</button>`:''}</div>
-      <div class="row" style="flex-wrap:wrap">
-        <div class="fld grow" style="min-width:120px"><label for="g${i}name">이름<span class="req">*</span></label><input id="g${i}name" data-k="name" type="text" maxlength="20" value="${esc(r.name)}" placeholder="예: 영업팀"></div>
-        <div class="fld grow" style="min-width:120px"><label for="g${i}mgr">담당자 이름</label><input id="g${i}mgr" data-k="mgr" type="text" maxlength="20" value="${esc(r.mgr)}"></div>
-        ${canCnt?`<div class="fld" style="width:88px"><label for="g${i}cnt">코드 수</label><input id="g${i}cnt" data-k="cnt" type="number" min="0" value="${esc(String(r.cnt))}" placeholder="0"></div>`:''}
-      </div>
-      <label class="check"><input type="checkbox" data-k="acc" ${r.acc?'checked':''}> 담당자가 직접 로그인해서 이 그룹을 관리하게 하기</label>
-      <div class="sec" ${r.acc?'':'hidden'}>
-        <div class="fld"><label for="g${i}id">아이디 (이메일)</label><div class="row"><input id="g${i}id" data-k="id" type="text" class="grow" value="${esc(r.id)}" placeholder="name@company.com"><button class="btn" data-idchk="${i}">중복 확인</button></div></div>
+  // 아래 요약과 버튼: 남은 코드 대비 나눠 준 수, 만들 그룹 수
+  const sum=()=>{const t=total(),g=$('#gSum');g.classList.toggle('over',canCnt&&t>pool);
+    g.textContent=canCnt?(t>pool?`남은 코드 ${pool}개보다 ${t-pool}개 많아요`:`남은 코드 ${pool}개 중 ${t}개 나눠 줌`):`그룹 ${rows.length}개`;
+    $('#gSave').textContent=`그룹 ${rows.length}개 만들기`;
+    rows.forEach((r,i)=>{const inc=document.querySelector(`[data-inc="${i}"]`),dec=document.querySelector(`[data-dec="${i}"]`);if(inc)inc.disabled=t>=pool;if(dec)dec.disabled=!(+r.cnt>0)})};
+  function rowHTML(r,i){const n=i+1;return `<div class="ga-row" data-i="${i}">
+      <div class="fld g-name"><input id="g${i}name" data-k="name" type="text" maxlength="20" value="${esc(r.name)}" placeholder="${i?'예: 마케팅팀':'예: 영업팀'}" aria-label="그룹 ${n} 이름 (필수)"></div>
+      <div class="fld g-mgr"><input id="g${i}mgr" data-k="mgr" type="text" maxlength="20" value="${esc(r.mgr)}" placeholder="담당자 이름" aria-label="그룹 ${n} 담당자 이름"><button class="linkish" data-acct="${i}" aria-expanded="${r.acc}" ${r.mgr.trim()?'':'disabled'} title="${r.mgr.trim()?'':'담당자 이름을 넣으면 만들 수 있어요'}">${r.acc?'로그인 계정 닫기':'로그인 계정 만들기 ›'}</button></div>
+      ${canCnt?`<div class="fld g-cnt"><div class="stepper" role="group" aria-label="그룹 ${n}에 나눠 줄 코드 수"><button class="icon-btn" type="button" data-dec="${i}" aria-label="하나 줄이기">−</button><input id="g${i}cnt" data-k="cnt" type="number" inputmode="numeric" min="0" max="${pool}" value="${+r.cnt||0}" aria-label="그룹 ${n} 코드 수"><button class="icon-btn" type="button" data-inc="${i}" aria-label="하나 늘리기">+</button></div></div>`:''}
+      <div class="g-del">${rows.length>1?`<button class="icon-btn" data-rm="${i}" aria-label="그룹 ${n} 줄 삭제">×</button>`:''}</div>
+      ${r.acc?`<div class="g-acc">
+        <div class="fld"><label for="g${i}id">${esc(r.mgr.trim()||'담당자')} 로그인 아이디 (이메일)</label><div class="row"><input id="g${i}id" data-k="id" type="text" class="grow" value="${esc(r.id)}" placeholder="name@company.com"><button class="btn" data-idchk="${i}">중복 확인</button></div></div>
         <div class="fld"><label for="g${i}pw">비밀번호</label><input id="g${i}pw" data-k="pw" type="password" maxlength="16" autocomplete="new-password" value="${esc(r.pw)}"><div class="help">4자 이상</div></div>
-      </div></div>`).join('');
-    sum();
-  }
+      </div>`:''}
+    </div>`}
+  function draw(){$('#gRows').innerHTML=rows.map(rowHTML).join('');sum()}
   const box=$('#gRows');
-  box.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const r=rows[+e.target.closest('.grp-row').dataset.i];
-    if(k=='acc'){r.acc=e.target.checked;e.target.closest('.grp-row').querySelector('.sec').hidden=!r.acc;return}
-    r[k]=e.target.value;if(k=='id')r.idOk=false;if(k=='cnt')sum()});
-  box.addEventListener('click',e=>{const rm=e.target.closest('[data-rm]'),ck=e.target.closest('[data-idchk]');
-    if(rm){rows.splice(+rm.dataset.rm,1);draw()}
+  box.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const i=+e.target.closest('.ga-row').dataset.i,r=rows[i];
+    r[k]=k=='cnt'?Math.max(0,parseInt(e.target.value,10)||0):e.target.value;if(k=='id')r.idOk=false;
+    if(k=='mgr'){const t=document.querySelector(`[data-acct="${i}"]`);t.disabled=!r.mgr.trim();t.title=r.mgr.trim()?'':'담당자 이름을 넣으면 만들 수 있어요'}
+    if(k=='cnt'||k=='mgr')sum()});
+  box.addEventListener('click',e=>{const rm=e.target.closest('[data-rm]'),ck=e.target.closest('[data-idchk]'),at=e.target.closest('[data-acct]'),inc=e.target.closest('[data-inc]'),dec=e.target.closest('[data-dec]');
+    if(rm){rows.splice(+rm.dataset.rm,1);draw();return}
+    if(inc||dec){const i=+(inc||dec).dataset[inc?'inc':'dec'],r=rows[i];r.cnt=Math.max(0,(+r.cnt||0)+(inc?1:-1));if(inc&&total()>pool)r.cnt--;$(`#g${i}cnt`).value=r.cnt;fieldErr(`g${i}cnt`,'');sum();return}
+    if(at&&!at.disabled){const i=+at.dataset.acct;rows[i].acc=!rows[i].acc;draw();const f=rows[i].acc?$(`#g${i}id`):document.querySelector(`[data-acct="${i}"]`);if(f)f.focus();return}
     if(ck){const i=+ck.dataset.idchk,v=rows[i].id.trim();
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){fieldErr(`g${i}id`,'이메일 형식으로 입력해 주세요');return}
       if(rows.some((r,j)=>j!=i&&r.acc&&r.id.trim()==v)){fieldErr(`g${i}id`,'다른 줄에서 같은 아이디를 쓰고 있어요');return}
       rows[i].idOk=true;fieldErr(`g${i}id`,'');toast('사용할 수 있는 아이디예요')}});
   $('#gAddRow').onclick=()=>{rows.push(blank());draw();$(`#g${rows.length-1}name`).focus()};
+  const showPaste=on=>{$('#gPasteBox').hidden=!on;$('#gPasteT').setAttribute('aria-expanded',on);$('#gPasteT').textContent=on?'붙여넣기 닫기':'엑셀에서 붙여넣기';if(on)$('#gPaste').focus()};
+  $('#gPasteT').onclick=()=>showPaste($('#gPasteBox').hidden);
   // 형식이 틀린 줄은 붙여넣기 칸에 남겨서 고칠 수 있게 함
   const pasteG=()=>{let ok=0;const badL=[];
     const lines=$('#gPaste').value.split('\n').filter(l=>l.trim());
-    if(rows.length==1&&!rows[0].name.trim()&&!rows[0].mgr.trim()&&!rows[0].cnt&&!rows[0].acc)rows=[];
-    lines.forEach(l=>{const p=l.split(/\t|,/).map(s=>s.trim());if(!p[0]||(p[2]&&!/^\d+$/.test(p[2]))){badL.push(l);return}rows.push({...blank(),name:p[0].slice(0,20),mgr:(p[1]||'').slice(0,20),cnt:canCnt?(p[2]||''):''});ok++});
+    if(rows.length==1&&!rows[0].name.trim()&&!rows[0].mgr.trim()&&!+rows[0].cnt&&!rows[0].acc)rows=[];
+    lines.forEach(l=>{const p=l.split(/\t|,/).map(s=>s.trim());if(!p[0]||(p[2]&&!/^\d+$/.test(p[2]))){badL.push(l);return}rows.push({...blank(),name:p[0].slice(0,20),mgr:(p[1]||'').slice(0,20),cnt:canCnt?(+p[2]||0):0});ok++});
     if(!rows.length)rows=[blank()];
-    $('#gPaste').value=badL.join('\n');if(badL.length)$('#gPaste').closest('details').open=true;draw();
+    $('#gPaste').value=badL.join('\n');showPaste(!!badL.length);draw();
     return [ok,badL.length]};
   const badMsg=b=>b?` · ${b}줄은 형식이 맞지 않아 붙여넣기 칸에 남겨 뒀어요`:'';
   $('#gPasteAdd').onclick=()=>{const [ok,bad]=pasteG();toast(`${ok}개 추가${badMsg(bad)}`)};
@@ -1111,13 +1147,12 @@ function openGroupAdd(lv,pid){
     let ok=true;const seen=[];
     rows.forEach((r,i)=>{const nm=r.name.trim();
       ok=fieldErr(`g${i}name`,!nm?'그룹 이름을 입력해 주세요':exist.includes(nm)?'이미 있는 그룹 이름이에요':seen.includes(nm)?'위 줄과 이름이 같아요':'')&&ok;seen.push(nm);
-      if(canCnt){const k=r.cnt===''?0:+r.cnt;ok=fieldErr(`g${i}cnt`,Number.isInteger(k)&&k>=0?'':'0 이상의 숫자를 입력해 주세요')&&ok}
       if(r.acc){ok=fieldErr(`g${i}id`,r.idOk?'':'아이디 중복 확인을 해 주세요')&&ok;ok=fieldErr(`g${i}pw`,r.pw.length>=4?'':'비밀번호를 4자 이상 입력해 주세요')&&ok}});
-    if(ok&&canCnt&&total()>pool){toast(`배정할 코드 합계(${total()}개)가 남은 미사용 코드(${pool}개)보다 많아요`);ok=false}
-    if(!ok)return;
+    if(ok&&canCnt&&total()>pool){toast(`나눠 줄 코드 합계(${total()}개)가 남은 미사용 코드(${pool}개)보다 많아요`);ok=false}
+    if(!ok){const f=document.querySelector('.drawer .fld.bad input');if(f)f.focus();return}
     const first=lv==1&&!G.length&&S.level==9;
     const src=C.filter(c=>c.st=='unused'&&(lv==1?!c.g1:c.g1==pid&&!c.g2));let made=null;
-    rows.forEach((r,i)=>{const nid=uuid(),name=r.name.trim(),mgr=r.mgr.trim();
+    rows.forEach(r=>{const nid=uuid(),name=r.name.trim(),mgr=r.mgr.trim();
       if(lv==1)G.push({id:nid,name,mgr,ch:[]});else P.ch.push({id:nid,name,mgr});
       src.splice(0,canCnt?+r.cnt||0:0).forEach(c=>{if(lv==1)c.g1=nid;else{c.g1=pid;c.g2=nid}});made=made||nid});
     const k=canCnt?total():0;
