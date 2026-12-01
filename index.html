@@ -371,6 +371,30 @@ fieldset.step-b:disabled{opacity:.4}
 /* toast */
 .toast{position:fixed;top:calc(20px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:80;background:var(--toast-bg);color:var(--toast-fg);padding:14px 20px;border-radius:14px;box-shadow:var(--shadow-toast);font-weight:600;font-size:15px;max-width:calc(100% - 32px);display:flex;gap:10px;align-items:center}
 
+/* 로그인: 회색 바탕 가운데 흰 카드. 이 화면의 파란 채움 버튼은 [로그인] 하나 */
+body:not(.authed) .wrap{display:none}
+body.authed .login{display:none}
+body.live .proto,body.live #changes{display:none!important} /* 운영 모드: 프로토타입 띠와 개편 포인트 문서 없음 */
+.login{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding-block:48px}
+.login-logo{display:inline-flex;background:var(--logo-bg);border-radius:14px;padding:var(--logo-pad)}
+.login-logo img{display:block;height:56px;width:auto}
+.login-card{width:min(420px,100%);background:var(--surface);border-radius:24px;padding:32px 28px 28px;display:flex;flex-direction:column;gap:18px}
+.login-card h1{font-size:20px;font-weight:700}
+.login-card .sub{margin:-12px 0 4px;font-size:14px;color:var(--muted)}
+.login-card .btn.primary{height:52px;border-radius:14px;font-size:16px;font-weight:700;width:100%;margin-top:6px}
+.pw{position:relative}
+.pw input{padding-right:48px!important}
+.pw .icon-btn{position:absolute;right:8px;top:8px}
+.caps{font-size:13px;color:var(--warn-fg)}
+.login-err{font-size:14px;color:var(--danger);background:var(--danger-bg);border-radius:12px;padding:10px 14px}
+.demo-acc{width:min(420px,100%);background:var(--accent-weak);border-radius:20px;padding:16px 18px;font-size:13px;color:var(--fg-2);display:flex;flex-direction:column;gap:8px}
+.demo-acc b{color:var(--accent)}
+.demo-acc ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.demo-acc button{border:0;background:var(--surface);border-radius:10px;padding:8px 12px;width:100%;display:flex;justify-content:space-between;gap:8px;cursor:pointer;font-size:13px;text-align:left}
+.demo-acc button:hover{background:var(--surface-3)}
+.demo-acc button:disabled{opacity:.5;cursor:not-allowed}
+.demo-acc .mono{font-size:12.5px;color:var(--muted)}
+
 /* doc section */
 .doc{margin-top:64px;display:flex;flex-direction:column;gap:32px}
 .doc h2{font-size:24px;font-weight:700}
@@ -413,6 +437,20 @@ fieldset.step-b:disabled{opacity:.4}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 </head>
 <body>
+<main class="login" id="login" aria-labelledby="loginT">
+  <span class="login-logo"><img src="assets/kdisc-logo.webp" alt="k-DISC" width="2000" height="580"></span>
+  <form class="login-card" id="loginForm" novalidate>
+    <h1 id="loginT">조직관리자 로그인</h1>
+    <p class="sub">기업·그룹 담당자 계정으로 들어가요.</p>
+    <div class="fld"><label for="lgId">아이디 (이메일)<span class="req">*</span></label><input id="lgId" type="text" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
+    <div class="fld"><label for="lgPw">비밀번호<span class="req">*</span></label>
+      <div class="pw"><input id="lgPw" type="password" autocomplete="current-password"><button type="button" class="icon-btn" id="lgEye" aria-label="비밀번호 보기" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M1.5 9s2.7-5 7.5-5 7.5 5 7.5 5-2.7 5-7.5 5S1.5 9 1.5 9z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="9" r="2.3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
+      <div class="caps" id="lgCaps" hidden>Caps Lock이 켜져 있어요</div></div>
+    <div class="login-err" id="lgErr" role="alert" hidden></div>
+    <button class="btn primary" type="submit">로그인</button>
+  </form>
+  <div class="demo-acc" id="demoAcc"></div>
+</main>
 <div class="wrap">
   <details class="proto">
     <summary><b>개편안 프로토타입</b><span class="proto-s">권한별 화면 보기 · 처음 상태 · 개편 포인트</span><span class="save-st" id="saveSt" data-st="loading" role="status">불러오는 중…</span></summary>
@@ -521,7 +559,8 @@ fieldset.step-b:disabled{opacity:.4}
       <div class="map"><table>
         <thead><tr><th>기존 기능</th><th>새 위치</th><th>권한</th></tr></thead>
         <tbody>
-          <tr><td>관리정보수정 · 로그아웃</td><td>우측 상단 계정 메뉴</td><td>관리정보수정은 기업관리자</td></tr>
+          <tr><td>로그인 (이메일 · 비밀번호)</td><td>새 로그인 화면: 아이디(이메일)·비밀번호, 오류는 입력칸 아래 안내, 비밀번호 보기·Caps Lock 안내. 로그인 처리는 기존 것을 그대로 씀 <span class="tag new">보완</span></td><td>전체</td></tr>
+          <tr><td>관리정보수정 · 로그아웃</td><td>우측 상단 계정 메뉴 (로그아웃하면 로그인 화면으로)</td><td>관리정보수정은 기업관리자</td></tr>
           <tr><td>검사코드 현황 (5개 지표)</td><td>목록 위 상태 칸: 전체(보유) / 미사용 / 검사중 / 완료, 고른 그룹 기준. 상단 할 일 줄에 발송 전 · 검사중 · 그룹 미지정 <span class="tag new">보완</span></td><td>전체 (내 범위 기준)</td></tr>
           <tr><td>검사코드 추가요청</td><td>헤더 오른쪽 보조 버튼</td><td>기업관리자</td></tr>
           <tr><td>1차분류 추가</td><td>그룹 트리 상단 "+ 1차 그룹". 줄 추가·붙여넣기로 여러 개를 한 번에 추가 <span class="tag new">보완</span></td><td>기업관리자</td></tr>
@@ -1158,7 +1197,7 @@ $('#exportBtn').onclick=e=>{e.stopPropagation();const v=selList();const done=v.f
   ])};
 $('#acctBtn').onclick=e=>{e.stopPropagation();openMenu(e.currentTarget,[
   ...(S.level==9?[{label:'관리 정보 수정',run:()=>openForm('account')}]:[]),
-  {label:'로그아웃',run:()=>toast('프로토타입에서는 로그아웃하지 않아요')}])};
+  {label:'로그아웃',run:logout}])};
 $('#roleSel').onchange=e=>{S.level=+e.target.value;S.guideOff=false;S.viewed=false;S.listOpen=false; // 권한별 미리보기마다 시작하기 안내를 다시 보여 줌
 S.sel={9:'all',8:R1(),7:R2()}[S.level];S.chk.clear();S.tab='all';render()};
 /* 네오아이즈 실제 구성: 그룹 4개·하위 6개, 코드 13개 모두 미사용.
@@ -1217,10 +1256,10 @@ async function dbInit(){
       const by=new Map(c.data.map(r=>[r.code,r]));C=blankCodes();
       C.forEach(k=>{const r=by.get(k.code);if(r)Object.assign(k,{g1:r.g1||'',g2:r.g2||'',st:r.st,name:r.name,tel:r.tel,type:r.type,date:r.test_date,sent:r.sent})});
       HIST.length=0;h.data.forEach(r=>HIST.push({id:r.id,d:r.sent_at,t:r.method,total:r.total,ok:r.ok,ns:r.ns,codes:r.codes,voided:r.voided}));
-      S.sel='all';S.chk.clear();
+      S.sel={9:'all',8:R1(),7:R2()}[S.level]||'all';S.chk.clear();
     }
     DB.last=c.data.length&&!stale?snap():''; // 처음 방문이거나 예전 데이터면 지금 상태(네오아이즈 구성)로 통째로 저장
-    DB.on=true;setSave('saved');render();
+    DB.on=true;setSave('saved');render();renderLogin(); // 불러온 그룹에 맞춰 예시 계정 안내도 갱신
   }catch(e){DB.on=false;console.warn('[저장]',e);
     setSave('local',`${e.message||'연결할 수 없어요'} · 이 창에서만 동작하고, 새로고침하면 처음으로 돌아가요`)}
 }
@@ -1244,7 +1283,45 @@ async function dbWrite([g,c,h]){
 }
 $('#psize').onchange=()=>toast('페이지당 '+$('#psize').value+'건씩 보여드려요');
 
-seedNeo();render();dbInit();
+/* ---------- 로그인 · 모드 ----------
+   프로토타입 모드(Vercel·로컬): 예시 계정으로 들어가고, 상단 프로토타입 띠와 개편 포인트 문서가 보임. 비밀번호는 확인하지 않음
+   운영 모드(운영 서버): 띠·문서 없음. 로그인은 기존 사이트 로그인 처리에 연결 예정 (window.KDISC_MODE='live'로도 지정 가능) */
+const LIVE=window.KDISC_MODE?window.KDISC_MODE=='live':!(location.protocol=='file:'||/(^|\.)vercel\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname));
+document.body.classList.toggle('live',LIVE);
+const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
+// 예시 계정: 기업관리자, 첫 번째 1차 그룹 담당자, 그 첫 번째 2차 그룹 담당자 (권한별 화면 보기와 같은 기준)
+function demoAccounts(){const m=nodes(),n1=m[R1()],n2=m[R2()];return [
+  {id:'admin',lv:9,label:`기업관리자 · ${COMPANY}`},
+  {id:'dx@neoeyes.co.kr',lv:8,label:n1?`1차 담당자 · ${n1.name}${n1.mgr?' '+n1.mgr:''}`:'1차 담당자 (1차 그룹이 없어 지금은 못 들어가요)',off:!n1},
+  {id:'dx1@neoeyes.co.kr',lv:7,label:n2?`2차 담당자 · ${n1.name} / ${n2.name}${n2.mgr?' '+n2.mgr:''}`:'2차 담당자 (2차 그룹이 없어 지금은 못 들어가요)',off:!n2}]}
+function renderLogin(){
+  $('#demoAcc').hidden=LIVE;if(LIVE)return;
+  $('#demoAcc').innerHTML=`<span><b>프로토타입 예시 계정</b> · 누르면 아이디가 채워져요. 비밀번호는 아무거나 넣어도 돼요.</span><ul>${demoAccounts().map(a=>`<li><button type="button" data-acc="${a.id}" ${a.off?'disabled':''}><span>${esc(a.label)}</span><span class="mono">${esc(a.id)}</span></button></li>`).join('')}</ul>`;
+}
+function enterApp(lv){
+  S.level=lv;$('#roleSel').value=String(lv);S.sel={9:'all',8:R1(),7:R2()}[lv];S.tab='all';S.chk.clear();S.guideOff=false;S.viewed=false;S.listOpen=false;S.q='';$('#q').value='';
+  document.body.classList.add('authed');ss.set('kdisc-login',String(lv));render();window.scrollTo(0,0);
+}
+function logout(){closeDrawer();closeDlg();closeMenu();S.chk.clear();renderBulk();document.body.classList.remove('authed');ss.set('kdisc-login',null);
+  $('#lgPw').value='';$('#lgErr').hidden=true;renderLogin();toast('로그아웃했어요');$('#lgId').focus()}
+$('#demoAcc').addEventListener('click',e=>{const b=e.target.closest('[data-acc]');if(!b||b.disabled)return;$('#lgId').value=b.dataset.acc;$('#lgErr').hidden=true;$('#lgPw').focus()});
+$('#lgEye').onclick=()=>{const on=$('#lgPw').type=='password';$('#lgPw').type=on?'text':'password';$('#lgEye').setAttribute('aria-pressed',on);$('#lgEye').setAttribute('aria-label',on?'비밀번호 숨기기':'비밀번호 보기');$('#lgPw').focus()};
+['keydown','keyup'].forEach(ev=>$('#lgPw').addEventListener(ev,e=>{if(e.getModifierState)$('#lgCaps').hidden=!e.getModifierState('CapsLock')}));
+$('#lgPw').addEventListener('blur',()=>{$('#lgCaps').hidden=true});
+$('#loginForm').addEventListener('submit',e=>{e.preventDefault();
+  const id=$('#lgId').value.trim(),pw=$('#lgPw').value,err=m=>{$('#lgErr').textContent=m;$('#lgErr').hidden=!m};
+  if(!id||!pw){err(!id?'아이디를 입력해 주세요':'비밀번호를 입력해 주세요');(!id?$('#lgId'):$('#lgPw')).focus();return}
+  if(LIVE){err('운영 로그인은 아직 연결 전이에요. 기존 로그인 처리와 연결한 뒤 쓸 수 있어요.');return}
+  const a=demoAccounts().find(x=>x.id.toLowerCase()==id.toLowerCase());
+  if(!a){err('아이디 또는 비밀번호를 확인해 주세요');$('#lgPw').select();return}
+  if(a.off){err('이 계정이 맡은 그룹이 없어 들어갈 수 없어요. 기업관리자로 들어가 그룹을 먼저 만들어 주세요.');return}
+  err('');enterApp(a.lv)});
+['#lgId','#lgPw'].forEach(x=>$(x).addEventListener('input',()=>{$('#lgErr').hidden=true}));
+
+seedNeo();render();renderLogin();
+// 새로고침해도 이 탭에서는 로그인 유지 (프로토타입 편의)
+{const lv=+ss.get('kdisc-login');if(!LIVE&&[9,8,7].includes(lv)&&(lv==9||(lv==8?R1():R2())))enterApp(lv);else $('#lgId').focus()}
+dbInit();
 })();
 </script>
 </body>
