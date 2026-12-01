@@ -1,11 +1,11 @@
 # k-DISC 조직관리자 페이지 개편안 (프로토타입)
 
 k-DISC 조직관리자 페이지(`group/index.html`)를 **기존 기능은 모두 유지한 채** UI/UX만 개편하는 클릭형 프로토타입.
-실서비스 코드가 아니며, 예시 데이터만 쓴다. 새로고침하면 처음 상태로 돌아간다(저장 없음).
+실서비스 코드가 아니며, 예시 데이터만 쓴다. 바꾼 내용은 Supabase에 방문자별로 저장된다(연결 실패 시 저장 없이 동작).
 
 ## 위치
 - 작업 폴더: `C:\Users\진용진\Desktop\kdisc-redesign`
-- 파일: `index.html` 한 파일(HTML+CSS+JS), 로고 `assets/kdisc-logo.webp`
+- 파일: `index.html` 한 파일(HTML+CSS+JS), 로고 `assets/kdisc-logo.webp`, DB 스키마 `supabase/migrations/`
 - GitHub(Private): https://github.com/UDTdragon/k-disc-admin (`main`)
 - 화면 확인: https://k-disc-admin.vercel.app (push하면 약 1분 뒤 자동 반영)
 - 원본 사이트 백업(읽기 전용 참고): `C:\Users\진용진\Desktop\시스템 자료\#백업자료\k-DISC\26년\10월\29일\kdisc_20261029\www`
@@ -44,7 +44,12 @@ k-DISC 조직관리자 페이지(`group/index.html`)를 **기존 기능은 모�
 - **선택 규칙**: 상태 탭·검색으로 안 보이게 된 행은 선택 해제(숨은 코드가 일괄 작업에 섞이지 않게). 시작하기 안내만 보이는 동안에는 트리에 선택 표시를 하지 않음
 - 하단 일괄 작업 바의 주 버튼은 흰색 채움(파란 채움은 "검사코드 발송" 하나)
 - 권한 미리보기는 첫 번째 1차 분류와 그 첫 번째 2차 분류 기준(분류가 없으면 선택 불가)
-- 프로토타입 단계에서는 DB(Supabase 등)를 쓰지 않는다. 쓰게 되면 예시 데이터만, RLS 필수, service_role 키는 절대 노출 금지
+- **저장(Supabase)**: 프로젝트 `fjffqwfcyzmdxifryvil`(도쿄). 예시 데이터만, RLS 필수, service_role/secret 키는 절대 노출·커밋 금지(브라우저에는 publishable 키만)
+  - 방문자마다 익명 로그인 → `owner = auth.uid()` RLS로 자기 행만. 대시보드에서 Anonymous sign-ins가 켜져 있어야 함
+  - 테이블: `groups`(1차/2차, parent_id) · `codes`(owner+code 기본키) · `send_log`(묶음당 한 줄, 할당 취소는 `voided` 배열)
+  - 화면을 다시 그릴 때 상태가 바뀌었으면 통째로 맞춰 저장(upsert + 없어진 분류·이력 삭제). 상단 요약에 저장 상태 표시
+  - 연결 실패(라이브러리·익명 로그인·테이블 없음) 시 이 창에서만 동작, "저장 안 됨"과 이유를 툴팁으로 표시
+  - 스키마를 바꿀 때는 새 마이그레이션 파일을 추가(기존 파일 수정 금지)
 
 ## 디자인 기준 (토스 디자인 시스템 시각 언어)
 - 회색 바탕(#F2F4F6) 위 흰 카드, 강조색은 블루(#3182F6) 하나. 파란 채움 버튼은 화면당 하나

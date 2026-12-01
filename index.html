@@ -79,6 +79,11 @@ h1,h2,h3,h4{text-wrap:balance;margin:0;letter-spacing:-.02em}
 .proto[open]>summary::after{transform:rotate(180deg)}
 .proto>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .proto-s{color:var(--muted)}
+.save-st{display:inline-flex;align-items:center;gap:6px;color:var(--faint);font-size:12px}
+.save-st::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--disabled)}
+.save-st[data-st="saved"]::before{background:var(--st-done)}
+.save-st[data-st="saving"]::before,.save-st[data-st="loading"]::before{background:var(--accent)}
+.save-st[data-st="error"]{color:var(--danger)}.save-st[data-st="error"]::before{background:var(--danger)}
 .proto[open] .proto-s{display:none}
 .proto-b{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:0 16px 10px}
 .proto b{color:var(--accent);font-weight:700}
@@ -379,13 +384,14 @@ fieldset.step-b:disabled{opacity:.4}
   @keyframes fade{from{opacity:0;transform:translate(-50%,-6px)}}
 }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 </head>
 <body>
 <div class="wrap">
   <details class="proto">
-    <summary><b>개편안 프로토타입</b><span class="proto-s">권한별 화면 보기 · 개편 포인트</span></summary>
+    <summary><b>개편안 프로토타입</b><span class="proto-s">권한별 화면 보기 · 예시 데이터 · 개편 포인트</span><span class="save-st" id="saveSt" data-st="loading" role="status">불러오는 중…</span></summary>
     <div class="proto-b">
-    <span>실제로 눌러볼 수 있어요. 분류가 없고 검사코드 18개가 모두 미사용인 예시 상태에서 시작하며, 새로고침하면 처음으로 돌아가요.</span>
+    <span>실제로 눌러볼 수 있어요. 분류가 없고 검사코드 18개가 모두 미사용인 예시 상태에서 시작해요. 바꾼 내용은 이 브라우저에 저장돼 새로고침해도 남고, 다른 사람과는 섞이지 않아요.</span>
     <span style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
       <label for="roleSel">권한별 화면 보기
         <select id="roleSel">
@@ -552,6 +558,7 @@ const S={level:9,sel:'all',tab:'all',q:'',chk:new Set(),fold:new Set()};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ST={unused:'미사용',ing:'검사중',done:'완료'};
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 
 function nodes(){const m={};G.forEach(a=>{m[a.id]={...a,lv:1,parent:null};a.ch.forEach(b=>{m[b.id]={...b,lv:2,parent:a.id}})});return m}
 function gName(id){const n=nodes()[id];return n?n.name:''}
@@ -567,7 +574,7 @@ function roots(){if(S.level==9)return G;if(S.level==8)return G.filter(g=>g.id==R
 function toast(msg){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 
 /* ---------- render ---------- */
-function render(){renderHeader();renderSummary();renderTree();renderMain();renderBulk();renderGuide()}
+function render(){renderHeader();renderSummary();renderTree();renderMain();renderBulk();renderGuide();syncDemoBtn();persist()}
 /* 시작하기 카드: 처음 쓰는 사람에게 할 일 순서를 보여 줌. 모두 끝내거나 닫으면 사라짐 */
 function guideSteps(){
   const sent=scoped().some(c=>c.sent)||(S.level==9&&HIST.length>0); // 담당자는 내 범위의 코드를 보낸 적이 있을 때만 완료
@@ -924,7 +931,7 @@ function openGroup(mode,id){
     if(!ok)return;
     const name=$('#gName').value.trim(),mgr=$('#gMgr').value.trim();let nid=id;
     if(mode=='edit'){const t=G.find(g=>g.id==id)||G.flatMap(g=>g.ch).find(c=>c.id==id);t.name=name;t.mgr=mgr}
-    else{nid='g'+Date.now();const o={id:nid,name,mgr,ch:[]};if(lv==1)G.push(o);else G.find(g=>g.id==id).ch.push({id:nid,name,mgr})}
+    else{nid=uuid();const o={id:nid,name,mgr,ch:[]};if(lv==1)G.push(o);else G.find(g=>g.id==id).ch.push({id:nid,name,mgr})}
     if(k){const src=C.filter(c=>c.st=='unused'&&(lv==1?!c.g1:c.g1==(parent?parent.id:'')&&!c.g2)).slice(0,k);src.forEach(c=>{if(lv==1)c.g1=nid;else{c.g1=parent.id;c.g2=nid}})}
     closeDrawer();if(S.sel!=nid)S.listOpen=true;S.sel=nid;render();toast(mode=='edit'?'저장했어요':`'${name}' 분류를 만들었어요${k?` · 코드 ${k}개 배정`:''}`)};
 }
@@ -992,7 +999,7 @@ function openGroupAdd(lv,pid){
     if(ok&&canCnt&&total()>pool){toast(`배정할 코드 합계(${total()}개)가 남은 미사용 코드(${pool}개)보다 많아요`);ok=false}
     if(!ok)return;
     const src=C.filter(c=>c.st=='unused'&&(lv==1?!c.g1:c.g1==pid&&!c.g2));let made=null;
-    rows.forEach((r,i)=>{const nid='g'+Date.now()+'_'+i,name=r.name.trim(),mgr=r.mgr.trim();
+    rows.forEach((r,i)=>{const nid=uuid(),name=r.name.trim(),mgr=r.mgr.trim();
       if(lv==1)G.push({id:nid,name,mgr,ch:[]});else P.ch.push({id:nid,name,mgr});
       src.splice(0,canCnt?+r.cnt||0:0).forEach(c=>{if(lv==1)c.g1=nid;else{c.g1=pid;c.g2=nid}});made=made||nid});
     const k=canCnt?total():0;
@@ -1078,14 +1085,14 @@ $('#acctBtn').onclick=e=>{e.stopPropagation();openMenu(e.currentTarget,[
 $('#roleSel').onchange=e=>{S.level=+e.target.value;S.guideOff=false;S.viewed=false;S.listOpen=false; // 권한별 미리보기마다 시작하기 안내를 다시 보여 줌
 S.sel={9:'all',8:R1(),7:R2()}[S.level];S.chk.clear();S.tab='all';render()};
 /* 시연용 예시 데이터: 검사중·완료 코드, 발송 이력이 있는 상태로 바꾸거나 처음 상태로 되돌림 */
-let demo=false;
 function blankCodes(){return raw.map((code,i)=>({uid:i+1,code,g1:'',g2:'',st:'unused',name:'',tel:'',type:'',date:'',sent:null}))}
 function seedDemo(){
   G.length=0;HIST.length=0;C=blankCodes();
-  G.push({id:'d1',name:'DX팀',mgr:'김하늘',ch:[{id:'d11',name:'1팀',mgr:'이도윤'},{id:'d12',name:'2팀',mgr:''}]},
-    {id:'d2',name:'강사팀',mgr:'',ch:[]},
-    {id:'d3',name:'운영팀',mgr:'박서연',ch:[]},
-    {id:'d4',name:'경영기획팀',mgr:'',ch:[{id:'d41',name:'회계',mgr:''},{id:'d42',name:'인사',mgr:'정민재'}]});
+  const I={};['d1','d11','d12','d2','d3','d4','d41','d42'].forEach(k=>I[k]=uuid());
+  G.push({id:I.d1,name:'DX팀',mgr:'김하늘',ch:[{id:I.d11,name:'1팀',mgr:'이도윤'},{id:I.d12,name:'2팀',mgr:''}]},
+    {id:I.d2,name:'강사팀',mgr:'',ch:[]},
+    {id:I.d3,name:'운영팀',mgr:'박서연',ch:[]},
+    {id:I.d4,name:'경영기획팀',mgr:'',ch:[{id:I.d41,name:'회계',mgr:''},{id:I.d42,name:'인사',mgr:'정민재'}]});
   // [1차, 2차, 상태, 이름, 연락처 끝자리, 유형, 검사일, 발송(k=알림톡·m=메일, 0=미발송)]
   const plan=[
     ['d1','','done','한지우','2222','IC','2026.11.03','k'],['d1','','unused','','','','','k'],
@@ -1097,26 +1104,77 @@ function seedDemo(){
     ['d4','d42','done','배준서','4141','D','2026.11.07','m'],['d4','d42','unused','','','','',0],
     ['','','done','문시우','9090','SD','2026.10.28',0],['','','unused','','','','',0],['','','unused','','','','',0]];
   const who=['김도현','이수아','박지호','최예린'];let w=0;
-  plan.forEach((p,i)=>{const c=C[i];[c.g1,c.g2,c.st,c.name]=p;c.tel=p[4]?'010-****-'+p[4]:'';c.type=p[5];c.date=p[6];
+  plan.forEach((p,i)=>{const c=C[i];[c.g1,c.g2,c.st,c.name]=p;c.g1=I[c.g1]||'';c.g2=I[c.g2]||'';c.tel=p[4]?'010-****-'+p[4]:'';c.type=p[5];c.date=p[6];
     if(p[7])c.sent={t:p[7]=='k'?'kakao':'mail',n:1,d:p[7]=='k'?'2026.11.02 10:30':'2026.11.04 15:10',to:c.name||who[w++%who.length]}});
   // 발송 이력: 수단별로 한 번씩 보낸 것으로 묶음. 미진행 = 아직 미사용인 코드 수
   [['kakao','2026.11.02 10:30'],['mail','2026.11.04 15:10']].forEach(([t,d])=>{const l=C.filter(c=>c.sent&&c.sent.t==t);
     HIST.unshift({d,t,total:l.length,ok:l.length,ns:l.filter(c=>c.st=='unused').length,codes:l.map(c=>c.code),voided:[]})});
 }
 function resetDemo(){G.length=0;HIST.length=0;C=blankCodes()}
-$('#demoBtn').onclick=()=>{
-  demo=!demo;demo?seedDemo():resetDemo();
-  if(!demo&&S.level!=9){S.level=9;$('#roleSel').value='9'} // 분류가 없어지면 담당자 미리보기는 선택할 수 없음
+const isInitial=()=>!G.length&&!HIST.length&&C.every(c=>c.st=='unused'&&!c.g1&&!c.sent);
+function syncDemoBtn(){const init=isInitial(),b=$('#demoBtn');b.textContent=init?'예시 데이터 채우기':'처음 상태로 되돌리기';
+  b.title=init?'검사중·완료 코드와 발송 이력이 있는 상태로 바꿔요':'분류 없음, 코드 18개 모두 미사용인 상태로 돌아가요'}
+function applyDemo(on){
+  on?seedDemo():resetDemo();
+  if(!on&&S.level!=9){S.level=9;$('#roleSel').value='9'} // 분류가 없어지면 담당자 미리보기는 선택할 수 없음
   S.sel={9:'all',8:R1(),7:R2()}[S.level];S.chk.clear();S.tab='all';S.q='';$('#q').value='';S.fold.clear();
-  S.guideOff=false;S.viewed=demo;S.listOpen=demo;
-  closeDrawer();closeDlg();
-  $('#demoBtn').textContent=demo?'처음 상태로 되돌리기':'예시 데이터 채우기';
-  $('#demoBtn').title=demo?'분류 없음, 코드 18개 모두 미사용인 상태로 돌아가요':'검사중·완료 코드와 발송 이력이 있는 상태로 바꿔요';
-  render();toast(demo?'예시 데이터로 바꿨어요 · 분류 4개, 완료 8명, 검사중 2명':'처음 상태로 되돌렸어요');
-};
+  S.guideOff=false;S.viewed=on;S.listOpen=on;
+  closeDrawer();closeDlg();render();
+  toast(on?'예시 데이터로 바꿨어요 · 분류 4개, 완료 8명, 검사중 2명':'처음 상태로 되돌렸어요');
+}
+// 되돌리기는 만든 분류·발송 이력과 저장된 내용을 지우므로 확인을 받음
+$('#demoBtn').onclick=()=>isInitial()?applyDemo(true):confirmDlg('처음 상태로 되돌릴까요?','만든 분류와 발송 이력을 모두 지우고, 검사코드 18개를 미사용으로 되돌려요.'+(DB.on?' 저장된 내용도 함께 지워져요.':''),'되돌리기',()=>applyDemo(false),'',true);
+
+/* ---------- 저장 (Supabase) ----------
+   방문자마다 익명 로그인하고, RLS로 자기 행만 읽고 씀. 브라우저에는 publishable 키만 둠 (service_role 키 사용 금지).
+   연결에 실패하면 이 창에서만 동작 (새로고침하면 처음으로). */
+const SB_URL='https://fjffqwfcyzmdxifryvil.supabase.co',SB_KEY='sb_publishable_VTCpsMwCpqrIsJdfq2C-vA_g9hTBrjP';
+const DB={on:false,sb:null,uid:null,last:'',busy:Promise.resolve()};
+const snap=()=>JSON.stringify([G,C,HIST]);
+function setSave(st,why){const e=$('#saveSt');e.dataset.st=st;e.title=why||'';
+  e.textContent={local:'저장 안 됨',loading:'불러오는 중…',saving:'저장 중…',saved:'저장됨',error:'저장 실패'}[st]}
+async function dbInit(){
+  try{
+    if(!window.supabase)throw new Error('저장 라이브러리를 불러오지 못했어요');
+    const sb=window.supabase.createClient(SB_URL,SB_KEY);DB.sb=sb;
+    let {data:{session}}=await sb.auth.getSession();
+    if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw new Error(/anonymous/i.test(r.error.message)?'익명 로그인이 꺼져 있어요':r.error.message);session=r.data.session}
+    DB.uid=session.user.id;
+    const [g,c,h]=await Promise.all(['groups','codes','send_log'].map(t=>sb.from(t).select('*').order('ord')));
+    for(const r of [g,c,h])if(r.error)throw new Error(r.error.code=='PGRST205'?'저장용 테이블이 아직 없어요':r.error.message);
+    if(c.data.length){ // 저장된 상태로 바꿈
+      G.length=0;g.data.filter(x=>!x.parent_id).forEach(x=>G.push({id:x.id,name:x.name,mgr:x.mgr,ch:[]}));
+      g.data.filter(x=>x.parent_id).forEach(x=>{const p=G.find(y=>y.id==x.parent_id);if(p)p.ch.push({id:x.id,name:x.name,mgr:x.mgr})});
+      const by=new Map(c.data.map(r=>[r.code,r]));C=blankCodes();
+      C.forEach(k=>{const r=by.get(k.code);if(r)Object.assign(k,{g1:r.g1||'',g2:r.g2||'',st:r.st,name:r.name,tel:r.tel,type:r.type,date:r.test_date,sent:r.sent})});
+      HIST.length=0;h.data.forEach(r=>HIST.push({id:r.id,d:r.sent_at,t:r.method,total:r.total,ok:r.ok,ns:r.ns,codes:r.codes,voided:r.voided}));
+      S.sel='all';S.chk.clear();
+    }
+    DB.last=c.data.length?snap():''; // 처음 방문이면 지금 상태를 바로 저장
+    DB.on=true;setSave('saved');render();
+  }catch(e){DB.on=false;console.warn('[저장]',e);
+    setSave('local',`${e.message||'연결할 수 없어요'} · 이 창에서만 동작하고, 새로고침하면 처음으로 돌아가요`)}
+}
+function persist(){
+  if(!DB.on)return;HIST.forEach(h=>{if(!h.id)h.id=uuid()});
+  const s=snap();if(s==DB.last)return;DB.last=s;setSave('saving');
+  DB.busy=DB.busy.then(()=>dbWrite(JSON.parse(s))).then(()=>{if(DB.last==s)setSave('saved')})
+    .catch(e=>{console.warn('[저장]',e);DB.last='';setSave('error',`저장하지 못했어요 (${e.message||e}) · 다음에 바꿀 때 다시 시도해요`)});
+}
+// 지금 상태를 통째로 맞춤: 있는 행은 upsert, 없어진 분류·이력은 삭제 (데이터가 작아서 단순하게)
+async function dbWrite([g,c,h]){
+  const sb=DB.sb,o=DB.uid,ok=r=>{if(r.error)throw r.error};
+  const gr=[];g.forEach((a,i)=>{gr.push({id:a.id,owner:o,parent_id:null,name:a.name,mgr:a.mgr||'',ord:i});a.ch.forEach((b,j)=>gr.push({id:b.id,owner:o,parent_id:a.id,name:b.name,mgr:b.mgr||'',ord:j}))});
+  const hr=h.map((x,i)=>({id:x.id,owner:o,ord:i,sent_at:x.d,method:x.t,total:x.total,ok:x.ok,ns:x.ns,codes:x.codes,voided:x.voided}));
+  if(gr.length)ok(await sb.from('groups').upsert(gr));
+  ok(await sb.from('codes').upsert(c.map((k,i)=>({owner:o,code:k.code,ord:i,g1:k.g1||null,g2:k.g2||null,st:k.st,name:k.name,tel:k.tel,type:k.type,test_date:k.date,sent:k.sent})),{onConflict:'owner,code'}));
+  if(hr.length)ok(await sb.from('send_log').upsert(hr));
+  const prune=async(t,ids)=>{let q=sb.from(t).delete().eq('owner',o);if(ids.length)q=q.not('id','in',`(${ids.join(',')})`);ok(await q)};
+  await prune('groups',gr.map(r=>r.id));await prune('send_log',hr.map(r=>r.id));
+}
 $('#psize').onchange=()=>toast('페이지당 '+$('#psize').value+'건씩 보여드려요');
 
-render();
+render();dbInit();
 })();
 </script>
 </body>
