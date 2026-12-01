@@ -284,6 +284,8 @@ table{width:100%;border-collapse:collapse}
 .tel{font-size:12.5px;color:var(--faint);margin-left:8px}
 .sendc{font-size:13px;color:var(--muted)}
 .sendc.no{color:var(--warn-fg);font-weight:600}
+.sendc[title]{cursor:help}
+.sendc .multi{color:var(--warn-fg);font-weight:600} /* 받은 사람이 바뀐 적 있음: 모두 같은 코드로 검사 가능 */
 .list .sub{color:var(--faint);font-size:13px}
 .type{font-family:var(--mono);font-weight:500}
 .empty{padding:56px 16px;text-align:center;color:var(--muted)}
@@ -528,7 +530,7 @@ fieldset.step-b:disabled{opacity:.4}
           <tr><td>그룹별 "보기"</td><td>트리 노드 클릭</td><td>전체</td></tr>
           <tr><td>검색 · 초기화</td><td>목록 검색창, × 버튼으로 초기화</td><td>전체</td></tr>
           <tr><td>코드 일괄 발송 (발송 / 이력 / 재발송)</td><td>헤더 "검사코드 발송"(할 일 줄의 "보내기"도 같음) 패널의 발송·이력 탭. ① 발송 그룹 → ② 받을 사람 순서로 안내하고, 발송 수단·발송자 이름은 한 줄 요약으로 접어 둠. 그룹이 하나면 미리 선택 <span class="tag new">보완</span></td><td>전체</td></tr>
-          <tr><td>메일 · 알림톡 개별 발송, 최근발송 표시</td><td>미사용 행의 "발송" 버튼, 상태 배지 아래 발송 정보</td><td>전체</td></tr>
+          <tr><td>메일 · 알림톡 개별 발송, 최근발송 표시</td><td>미사용 행의 "발송" 버튼. 발송 정보는 "최근 발송 (알림톡) · 받은 사람 · 총 N회"(총 횟수는 2회부터, 받은 사람이 바뀐 적 있으면 주황), 마우스를 올리면 날짜·수단·받은 사람 내역 <span class="tag new">보완</span></td><td>전체</td></tr>
           <tr><td>할당 취소</td><td>미사용 행 ⋯ 메뉴. 돌아갈 곳은 취소한 사람 기준: 아래 그룹의 코드는 나에게, 내 그룹이 가진 코드는 바로 위로 (총관리자 → 항상 회사, 1차 → 2차 코드는 1차로·자기 코드는 회사로, 2차 → 1차로). 확인창에 돌아갈 곳과 발송 여부 경고를 표시. 코드의 발송 표시는 초기화하고, 발송 이력에는 "할당 취소됨"으로 남김 <span class="tag new">보완</span></td><td>전체</td></tr>
           <tr><td>결과보기 (기본 / 상세)</td><td>완료 행의 "결과" 버튼 (기존 리포트 링크 그대로)</td><td>전체</td></tr>
           <tr><td>검사내역 엑셀다운</td><td>"내보내기" 메뉴</td><td>전체</td></tr>
@@ -706,12 +708,19 @@ function renderTree(){
 function pruneChk(){const v=new Set(visible().map(c=>c.uid));let n=0;S.chk.forEach(u=>{if(!v.has(u)){S.chk.delete(u);n++}});return n}
 /* 표의 열은 상태 칸(탭)에 따라 바뀜: 미사용은 발송 상태, 검사중은 시작일, 완료는 유형·검사일 */
 const dash='<span class="dim">-</span>';
+const KIND={kakao:'알림톡',mail:'메일'};
+// 코드별 발송 내역 (예전 데이터처럼 log가 없으면 마지막 발송 하나로 봄)
+const sendLog=c=>c.sent?(c.sent.log||[{t:c.sent.t,d:c.sent.d,to:c.sent.to}]):[];
+function markSent(c,t,d,to){const log=sendLog(c).concat({t,d,to});c.sent={t,n:(c.sent?c.sent.n||1:0)+1,d,to,log}}
 const CELL={
   st:c=>`<span class="pill p-${c.st}">${ST[c.st]}</span>`,
   code:c=>`<span class="mono">${esc(c.code)}</span>`,
   org:c=>c.g1?`<span class="org">${esc(orgLabel(c))}</span>`:'<span class="org none">미지정</span>',
   who:c=>c.name?`<span class="nm">${esc(c.name)}</span>${c.tel?`<small class="tel num">${esc(c.tel)}</small>`:''}`:dash,
-  send:c=>c.sent?`<span class="sendc">${c.sent.t=='kakao'?'알림톡':'메일'} ${c.sent.n}회 · ${esc(c.sent.to)} · ${esc(c.sent.d.slice(5,10))}</span>`:'<span class="sendc no">발송 전</span>',
+  send:c=>{if(!c.sent)return '<span class="sendc no">발송 전</span>';
+    const log=sendLog(c),n=Math.max(c.sent.n||1,log.length),people=new Set(log.map(x=>x.to)).size;
+    const tip=log.map(x=>`${x.d.slice(5)} ${KIND[x.t]} → ${x.to}`).join('\n')+(n>log.length?`\n(이전 발송 ${n-log.length}회는 내역 없음)`:'')+(people>1?`\n받은 사람이 ${people}명이에요. 모두 이 코드로 검사할 수 있어요.`:'');
+    return `<span class="sendc" title="${esc(tip)}">최근 발송 (${KIND[c.sent.t]}) · ${esc(c.sent.to)}${n>1?` · <span class="${people>1?'multi':''}">총 ${n}회</span>${people>1?`<span class="sr-only"> (받은 사람 ${people}명)</span>`:''}`:''}</span>`},
   start:c=>c.date?`<span class="num">${esc(c.date)}</span>`:dash,
   type:c=>c.type?`<span class="type">${esc(c.type)}</span>`:dash,
   date:c=>c.date?`<span class="num">${esc(c.date)}</span>`:dash,
@@ -931,7 +940,7 @@ function openSend(fixed,type){
   $('#sGo').onclick=()=>{
     const label=type=='kakao'?'알림톡':'메일';const now='2026.11.13 '+new Date().toTimeString().slice(0,5);
     if(isFixed){let ok=true;fixed.forEach((c,i)=>{const v=$('#fx'+i).value.trim();if(!valid(v)){ok=false;fieldErr('fx'+i,type=='kakao'?'휴대폰 번호를 확인해 주세요':'이메일을 확인해 주세요')}else fieldErr('fx'+i,'')});if(!ok)return;
-      fixed.forEach((c,i)=>{c.sent={t:type,n:(c.sent?c.sent.n:0)+1,d:now,to:$('#fx'+i+'n').value.trim()||'-'}});
+      fixed.forEach((c,i)=>markSent(c,type,now,$('#fx'+i+'n').value.trim()||'-'));
       HIST.unshift({d:now,t:type,total:fixed.length,ok:fixed.length,ns:fixed.length,codes:fixed.map(c=>c.code),voided:[]});closeDrawer();render();toast(`${fixed.length}명에게 ${label}을 보냈어요`);return}
     // 붙여넣기 칸에 남은 내용이 있으면 먼저 목록에 넣고, 확인할 수 있게 발송은 멈춤
     if($('#rPaste').value.trim()){const [ok,bad]=pasteR();if(ok){toast(`붙여넣은 ${ok}명을 목록에 넣었어요. 확인하고 발송해 주세요${badMsg(bad)}`);return}
@@ -954,7 +963,7 @@ function openSend(fixed,type){
     const pairs=recips.map(r=>[r,r.code?typed.shift():rest.shift()]);
     const reused=pairs.filter(([,c])=>ever(c)).length;
     confirmDlg(`${recips.length}명에게 발송할까요?`,'코드를 직접 입력한 수신자는 그 코드로, 나머지는 미사용 코드가 순서대로 배정돼요.','발송',()=>{
-      const sentCodes=[];pairs.forEach(([r,c])=>{c.sent={t:type,n:(c.sent?c.sent.n:0)+1,d:now,to:r.n};sentCodes.push(c.code)});
+      const sentCodes=[];pairs.forEach(([r,c])=>{markSent(c,type,now,r.n);sentCodes.push(c.code)});
       HIST.unshift({d:now,t:type,total:recips.length,ok:recips.length,ns:recips.length,codes:sentCodes,voided:[]});
       closeDrawer();render();toast(`${recips.length}명에게 ${label}을 보냈어요`)},
       reused?`이 중 ${reused}개는 이미 다른 사람에게 보낸 적 있는 코드예요. 이전에 받은 사람도 이 코드로 검사를 진행할 수 있어요.`:'');
@@ -1169,7 +1178,9 @@ function seedDemo(){
     ['','','done','문시우','9090','SD','2026.10.28',0],['','','unused','','','','',0],['','','unused','','','','',0]];
   const who=['김도현','이수아','박지호','최예린'];let w=0;
   plan.forEach((p,i)=>{const c=C[i];[c.g1,c.g2,c.st,c.name]=p;c.g1=I[c.g1]||'';c.g2=I[c.g2]||'';c.tel=p[4]?'010-****-'+p[4]:'';c.type=p[5];c.date=p[6];
-    if(p[7])c.sent={t:p[7]=='k'?'kakao':'mail',n:1,d:p[7]=='k'?'2026.11.02 10:30':'2026.11.04 15:10',to:c.name||who[w++%who.length]}});
+    if(p[7]){const t=p[7]=='k'?'kakao':'mail',d=p[7]=='k'?'2026.11.02 10:30':'2026.11.04 15:10',to=c.name||who[w++%who.length];c.sent={t,n:1,d,to,log:[{t,d,to}]}}});
+  markSent(C[1],'kakao','2026.11.09 09:40',C[1].sent.to);   // 같은 사람에게 다시 보냄 → 총 2회
+  markSent(C[4],'mail','2026.11.10 16:20','손하늘');         // 다른 사람에게 다시 보냄 → 총 2회(주황)
   // 발송 이력: 수단별로 한 번씩 보낸 것으로 묶음. 미진행 = 아직 미사용인 코드 수
   [['kakao','2026.11.02 10:30'],['mail','2026.11.04 15:10']].forEach(([t,d])=>{const l=C.filter(c=>c.sent&&c.sent.t==t);
     HIST.unshift({d,t,total:l.length,ok:l.length,ns:l.filter(c=>c.st=='unused').length,codes:l.map(c=>c.code),voided:[]})});
