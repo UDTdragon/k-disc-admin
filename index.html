@@ -19,7 +19,7 @@
   --st-unused:#4E5968; --st-unused-bg:#F2F4F6; --st-unused-bar:#D1D6DB;
   --st-ing:#3182F6; --st-ing-bg:#E8F3FF;
   --st-done:#0B7A3E; --st-done-bg:#E3F5EA;
-  --warn:#F08C00; --warn-bg:#FFF3E3; --danger:#F04452; --danger-bg:#FEECEE;
+  --warn:#F08C00; --warn-bg:#FFF3E3; --warn-fg:#B35F00; --danger:#F04452; --danger-bg:#FEECEE;
   --toast-bg:#191F28; --toast-fg:#FFFFFF;
   --overlay:rgba(0,0,0,.4);
   --shadow-1:0 1px 2px rgba(0,19,43,.04),0 1px 1px rgba(0,19,43,.04);
@@ -38,7 +38,7 @@
   --st-unused:#C3C3C6; --st-unused-bg:#2C2C35; --st-unused-bar:#4D4D59;
   --st-ing:#7DB0FF; --st-ing-bg:#202C4D;
   --st-done:#5BCB8E; --st-done-bg:#163021;
-  --warn:#FFB347; --warn-bg:#3A2B14; --danger:#FF6B76; --danger-bg:#3B1D22;
+  --warn:#FFB347; --warn-bg:#3A2B14; --warn-fg:#FFB347; --danger:#FF6B76; --danger-bg:#3B1D22;
   --toast-bg:#3C3C47; --toast-fg:#FFFFFF;
   --overlay:rgba(0,0,0,.56);
   --shadow-1:0 1px 2px rgba(0,0,0,.3); --shadow-2:0 4px 12px rgba(0,0,0,.35); --shadow-3:0 12px 32px rgba(0,0,0,.45); --shadow-toast:0 8px 24px rgba(0,0,0,.5);
@@ -50,7 +50,7 @@
   --st-unused:#C3C3C6; --st-unused-bg:#2C2C35; --st-unused-bar:#4D4D59;
   --st-ing:#7DB0FF; --st-ing-bg:#202C4D;
   --st-done:#5BCB8E; --st-done-bg:#163021;
-  --warn:#FFB347; --warn-bg:#3A2B14; --danger:#FF6B76; --danger-bg:#3B1D22;
+  --warn:#FFB347; --warn-bg:#3A2B14; --warn-fg:#FFB347; --danger:#FF6B76; --danger-bg:#3B1D22;
   --toast-bg:#3C3C47; --toast-fg:#FFFFFF;
   --overlay:rgba(0,0,0,.56);
   --shadow-1:0 1px 2px rgba(0,0,0,.3); --shadow-2:0 4px 12px rgba(0,0,0,.35); --shadow-3:0 12px 32px rgba(0,0,0,.45); --shadow-toast:0 8px 24px rgba(0,0,0,.5);
@@ -168,7 +168,7 @@ h1,h2,h3,h4{text-wrap:balance;margin:0;letter-spacing:-.02em}
 #add1Btn.cue.hi{box-shadow:0 0 0 2px var(--accent)}
 .tree{list-style:none;margin:0;padding:0 8px 12px}
 .tree ul{list-style:none;margin:0;padding:0}
-.node{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:2px 8px;padding:10px 6px 10px 38px;border-radius:12px;cursor:pointer;position:relative;transition:background-color .2s var(--ease)}
+.node{display:grid;grid-template-columns:minmax(0,1fr) auto 32px;align-items:center;gap:2px 8px;padding:10px 6px 10px 38px;border-radius:12px;cursor:pointer;position:relative;transition:background-color .2s var(--ease)}
 .node:hover{background:var(--surface-3)}
 .node.on{background:var(--accent-weak)}
 .node.on .n-name{color:var(--accent);font-weight:700}
@@ -184,8 +184,7 @@ button.n-lead[aria-expanded=true]{transform:rotate(90deg)}
 .node.lv2 .n-name{font-size:14px;font-weight:500;color:var(--fg-2)}
 .tree-label{padding:12px 12px 6px;font-size:12px;font-weight:700;color:var(--faint)}
 .node.all .n-lead{color:var(--accent)}
-.node.none{background:var(--surface-2);margin-top:4px}
-.node.none:hover{background:var(--line)}
+.node.none{margin-top:2px}
 .node.none.on{background:var(--accent-weak)}
 .node.none .n-lead i{width:8px;height:8px;border-radius:4px;background:var(--warn)}
 .node.none.empty .n-lead i{background:var(--disabled)}
@@ -196,8 +195,15 @@ button.n-lead[aria-expanded=true]{transform:rotate(90deg)}
 .n-prog{width:44px;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
 .n-prog i{display:block;height:100%;background:var(--accent)}
 .n-count{font-size:13px;color:var(--muted);font-weight:600;grid-row:1/3;grid-column:2;font-variant-numeric:tabular-nums}
-.node .icon-btn{grid-row:1/3;grid-column:3;opacity:0}
+.node .icon-btn{grid-row:1/3;grid-column:3;opacity:.45}
 .node:hover .icon-btn,.node.on .icon-btn,.node .icon-btn:focus-visible{opacity:1}
+.n-lead.ico{color:var(--disabled)}
+.node.on .n-lead.ico{color:var(--accent)}
+/* 빈 그룹: 배정 전 · [코드 배정] */
+.n-assign{border:0;height:22px;padding:0 8px;border-radius:6px;background:var(--accent-weak);color:var(--accent);font-size:12px;font-weight:600;cursor:pointer;transition:filter .12s var(--ease)}
+.n-assign:hover{filter:brightness(.95)}
+.n-sub.warn{color:var(--warn-fg);font-weight:600}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
 .tree-empty{margin:4px 4px 8px;padding:16px;border-radius:14px;background:var(--surface-3);color:var(--muted);font-size:13px;line-height:1.6}
 .tree-empty b{color:var(--fg)}
 .tree-sep{height:1px;background:var(--line);margin:8px 8px}
@@ -272,7 +278,7 @@ table{width:100%;border-collapse:collapse}
 .p-done{color:var(--st-done);background:var(--st-done-bg)}
 .tel{font-size:12.5px;color:var(--faint);margin-left:8px}
 .sendc{font-size:13px;color:var(--muted)}
-.sendc.no{color:var(--warn);font-weight:600}
+.sendc.no{color:var(--warn-fg);font-weight:600}
 .list .sub{color:var(--faint);font-size:13px}
 .type{font-family:var(--mono);font-weight:500}
 .empty{padding:56px 16px;text-align:center;color:var(--muted)}
@@ -497,6 +503,7 @@ fieldset.step-b:disabled{opacity:.4}
         <div class="chg"><h4>모달 8개 → 우측 패널, alert → 필드 안내</h4><dl class="ba"><dt>기존</dt><dd>":: " 제목의 표 형식 모달, 검증 결과는 60여 개의 alert 창</dd><dt>개편</dt><dd class="after">목록을 보면서 쓸 수 있는 우측 패널. 오류는 해당 입력칸 아래에, 결과는 상단 알림으로 표시</dd></dl></div>
         <div class="chg"><h4>그룹 추가 폼을 줄 단위로 나눔</h4><dl class="ba"><dt>기존</dt><dd>그룹 정보, 담당자 로그인 계정, 코드 지급이 한 표에 섞여 있음</dd><dt>개편</dt><dd class="after">한 줄에 그룹 하나(이름·담당자·코드 수)를 두고 "+ 줄 추가"·붙여넣기로 여러 개를 한 번에 만듦. 담당자 계정은 줄마다 필요할 때만 펼침. 코드 수 합계를 남은 코드와 비교해 미리 보여줌</dd></dl></div>
         <div class="chg"><h4>처음 쓰는 사람을 위한 시작하기 안내</h4><dl class="ba"><dt>기존</dt><dd>처음 들어와도 무엇부터 해야 하는지 안내가 없음</dd><dt>개편</dt><dd class="after">기업관리자가 그룹 없이 처음 들어오면 헤더와 크게 펼친 시작하기 카드(그룹 만들기 › 코드 배정 › 발송)만 보여 주고, 그룹 패널과 목록은 첫 그룹을 만들거나 "코드 목록 먼저 보기"·"시작하기 닫기"를 누르면 나타남. 그 뒤로는 할 일 줄 자리에 얇은 진행 표시를 두고, 지금 할 단계의 설명과 버튼 하나만 둠. 끝낸 단계는 체크되고, 모두 끝내거나 닫으면 할 일 목록으로 바뀜. 그룹이 없을 때는 왼쪽 그룹 패널에 첫 그룹 만들기 안내를 두고, 그룹 만들기 단계 동안 왼쪽 "+ 1차 그룹" 버튼을 연한 파랑으로 강조(시작하기 버튼에 올리면 테두리로 한 번 더). 첫 그룹을 만들면 다음부터는 왼쪽 버튼을 쓰면 된다고 알림. 그룹 미지정 항목은 1차 그룹이 생긴 뒤에만 왼쪽에 표시. 담당자 화면은 코드 확인 → 발송 두 단계. 저장 방식(다시 보지 않기)은 개발할 때 정함</dd></dl></div>
+        <div class="chg"><h4>그룹 트리 정돈과 바로 배정</h4><dl class="ba"><dt>기존</dt><dd>그룹 표에 코드할당 숫자만 있고, 코드를 넣으려면 수정 창을 열어야 함</dd><dt>개편</dt><dd class="after">숫자 열을 한 줄로 맞추고 ⋯를 연하게 항상 표시. 1차 그룹은 아이콘(하위가 있으면 펼치기)으로 위치를 고정. 빈 그룹은 "배정 전 · 코드 배정"으로 바로 배정하고, 그룹 미지정은 "배정이 필요해요"로 상태를 표시</dd></dl></div>
         <div class="chg"><h4>회사 단위 버튼은 헤더로</h4><dl class="ba"><dt>기존</dt><dd>추가요청은 현황 띠, 코드 일괄 발송은 목록 위, 1차분류 추가는 그룹 표 머리에 흩어져 있음</dd><dt>개편</dt><dd class="after">어느 그룹을 보든 같은 동작인 검사코드 발송·추가요청은 헤더 오른쪽에 고정. 그룹 단위(그룹 관리·내보내기)는 목록 머리, 1차 그룹 추가는 왼쪽 그룹 패널</dd></dl></div>
         <div class="chg"><h4>권한 범위를 화면에 표시</h4><dl class="ba"><dt>기존</dt><dd>레벨에 따라 버튼이 말없이 사라짐</dd><dt>개편</dt><dd class="after">우측 상단에 내 관리 범위를 표시 (권한 이름은 마우스를 올리면 표시, 위쪽 "권한별 화면 보기"로 확인 가능)</dd></dl></div>
       </div>
@@ -512,6 +519,7 @@ fieldset.step-b:disabled{opacity:.4}
           <tr><td>검사코드 추가요청</td><td>헤더 오른쪽 보조 버튼</td><td>기업관리자</td></tr>
           <tr><td>1차분류 추가</td><td>그룹 트리 상단 "+ 1차 그룹". 줄 추가·붙여넣기로 여러 개를 한 번에 추가 <span class="tag new">보완</span></td><td>기업관리자</td></tr>
           <tr><td>2차분류 추가 · 수정 · 삭제</td><td>트리 노드 ⋯ 메뉴, 목록 상단 "그룹 관리". 추가는 1차와 같은 여러 개 추가 방식 <span class="tag new">보완</span></td><td>기존 규칙 유지</td></tr>
+          <tr><td>그룹 수정의 코드 추가 지급</td><td>빈 그룹 줄의 "코드 배정" 버튼, 그룹 ⋯ 메뉴 "코드 배정". 개수만 넣으면 그룹 미지정(2차는 상위 1차)의 미사용 코드에서 앞부터 배정 <span class="tag new">보완</span></td><td>1차: 기업관리자 · 2차: 1차 담당자 이상</td></tr>
           <tr><td>그룹별 "보기"</td><td>트리 노드 클릭</td><td>전체</td></tr>
           <tr><td>검색 · 초기화</td><td>목록 검색창, × 버튼으로 초기화</td><td>전체</td></tr>
           <tr><td>코드 일괄 발송 (발송 / 이력 / 재발송)</td><td>헤더 "검사코드 발송"(할 일 줄의 "보내기"도 같음) 패널의 발송·이력 탭. ① 발송 그룹 → ② 받을 사람 순서로 안내하고, 발송 수단·발송자 이름은 한 줄 요약으로 접어 둠. 그룹이 하나면 미리 선택 <span class="tag new">보완</span></td><td>전체</td></tr>
@@ -584,7 +592,7 @@ function guideSteps(){
   const sent=scoped().some(c=>c.sent)||(S.level==9&&HIST.length>0); // 담당자는 내 범위의 코드를 보낸 적이 있을 때만 완료
   return S.level==9?[
     ['그룹 만들기','팀·부서별로 그룹을 만들어요.',G.length>0,'add1','1차 그룹 추가'],
-    ['코드 배정하기','그룹을 만들 때 코드 수를 넣거나, 그룹 미지정 코드를 골라 소속을 바꿔요.',C.some(c=>c.g1),'none','미지정 코드 보기'],
+    ['코드 배정하기','왼쪽 그룹의 [코드 배정]으로 그룹 미지정 코드를 나눠 넣어요.',C.some(c=>c.g1),'none','미지정 코드 보기'],
     ['검사코드 보내기','받을 사람을 등록하면 미사용 코드가 자동으로 짝지어져요.',sent,'send','검사코드 발송']
   ]:[
     ['내 코드 확인하기','상태 칸을 누르거나 왼쪽에서 그룹을 고르면 코드를 나눠 볼 수 있어요.',!!S.viewed,'',''],
@@ -646,12 +654,33 @@ function renderHeader(){
 /* 2차 관리자(7)는 상위 1차 그룹을 수정·관리할 수 없음 (원본도 자기 2차 그룹만 표시) */
 const canManage=lv=>!(S.level==7&&lv==1);
 const isOn=id=>S.sel==id;
+const canAssign=n=>(n.lv==1&&S.level==9)||(n.lv==2&&S.level>=8);
+function assignPool(n){return C.filter(c=>c.st=='unused'&&(n.lv==1?!c.g1:c.g1==n.parent&&!c.g2))}
+function openAssign(id){
+  const n=nodes()[id],pool=assignPool(n),from=n.lv==1?'그룹 미지정':gName(n.parent);
+  drawer(`${n.name}에 코드 배정`,n.lv==2?`상위 그룹: ${esc(gName(n.parent))}`:'',`
+    <div class="callout">'${esc(from)}'의 미사용 코드 <b>${pool.length}개</b> 중에서 배정해요. 지금 '${esc(n.name)}'에는 코드가 <b>${C.filter(c=>inSel(c,id)).length}개</b> 있어요.</div>
+    <div class="fld"><label for="asN">배정할 코드 수<span class="req">*</span></label><input id="asN" type="number" min="1" max="${pool.length}" placeholder="1~${pool.length}" style="width:160px">
+      <div class="quick">${[1,5,10].filter(x=>x<pool.length).map(x=>`<button class="btn sm" data-q="${x}">${x}개</button>`).join('')}<button class="btn sm" data-q="${pool.length}">남은 코드 전부 (${pool.length}개)</button></div>
+      <div class="help">목록 순서대로 앞에서부터 배정돼요. 특정 코드를 고르려면 '${esc(from)}' 목록에서 코드를 선택한 뒤 소속 변경을 써 주세요.</div></div>`,
+    `<span class="grow" id="asSum"></span><button class="btn" id="asC">취소</button><button class="btn primary" id="asGo">배정</button>`);
+  const sum=()=>{const v=+$('#asN').value||0;$('#asSum').textContent=v?`배정 후 '${n.name}' ${C.filter(c=>inSel(c,id)).length+Math.min(v,pool.length)}개 · '${from}' 남은 미사용 ${Math.max(0,pool.length-v)}개`:''};
+  $('#asN').oninput=sum;
+  document.querySelector('.drawer .quick').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;$('#asN').value=b.dataset.q;fieldErr('asN','');sum()};
+  $('#asC').onclick=closeDrawer;
+  $('#asGo').onclick=()=>{const v=+$('#asN').value;
+    if(!fieldErr('asN',!Number.isInteger(v)||v<1?'1 이상의 숫자를 입력해 주세요':v>pool.length?`배정할 수 있는 코드는 ${pool.length}개예요`:''))return;
+    pool.slice(0,v).forEach(c=>{if(n.lv==1)c.g1=id;else{c.g1=n.parent;c.g2=id}});
+    closeDrawer();S.sel=id;S.tab='all';S.chk.clear();render();toast(`'${n.name}'에 코드 ${v}개를 배정했어요`)};
+}
 function nodeHTML(n,lv){
   const k=cnt(scoped().filter(c=>inSel(c,n.id)));const pct=k.total?Math.round(k.done/k.total*100):0;
   const kids=n.ch&&n.ch.length?n.ch:null;
   const open=kids&&(!S.fold.has(n.id)||kids.some(c=>c.id==S.sel)); // 선택한 2차가 접힌 곳에 숨지 않도록
-  const sub=k.total?`<span class="n-prog" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="num">${k.done}/${k.total}</span><span class="sr-only">명 완료</span>`:'코드 없음';
+  const nd=nodes()[n.id],pool=canAssign(nd)?assignPool(nd).length:0; // 트리에 넘어오는 n에는 lv·parent가 없어 nodes()에서 다시 찾음
+  const sub=k.total?`<span class="n-prog" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="num">${k.done}/${k.total}</span><span class="sr-only">명 완료</span>`:`배정 전${pool?` · <button class="n-assign" data-assign="${n.id}" aria-label="${esc(n.name)}에 코드 배정">코드 배정</button>`:''}`;
   return `<li${lv==1?' class="grp"':''}><div class="node lv${lv}${isOn(n.id)?' on':''}" data-id="${n.id}" tabindex="0" role="button" aria-pressed="${isOn(n.id)}">
+    ${!kids&&lv==1?`<span class="n-lead ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M1.75 4.25c0-.83.67-1.5 1.5-1.5h2.3l1.2 1.3h4c.83 0 1.5.67 1.5 1.5v4.7c0 .83-.67 1.5-1.5 1.5h-7.5c-.83 0-1.5-.67-1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></span>`:''}
     ${kids?`<button class="n-lead" data-fold="${n.id}" aria-expanded="${!!open}" aria-label="${esc(n.name)} 하위 그룹 ${open?'접기':'펼치기'}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}
     <span class="n-name">${esc(n.name)}</span>
     <span class="n-sub">${sub}${kids&&!open?` · 하위 ${kids.length}개`:''}</span>
@@ -663,10 +692,10 @@ function renderTree(){
   let h='';
   if(S.level==9){const k=cnt(scoped());h+=`<li><div class="node all${isOn('all')?' on':''}" data-id="all" tabindex="0" role="button" aria-pressed="${isOn('all')}"><span class="n-lead" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1.5" fill="currentColor"/><rect x="9" y="2" width="5" height="5" rx="1.5" fill="currentColor" opacity=".55"/><rect x="2" y="9" width="5" height="5" rx="1.5" fill="currentColor" opacity=".55"/><rect x="9" y="9" width="5" height="5" rx="1.5" fill="currentColor" opacity=".3"/></svg></span><span class="n-name">${COMPANY} 전체</span><span class="n-sub"><span class="n-prog" aria-hidden="true"><i style="width:${pctOf(k)}%"></i></span><span class="num">${pctOf(k)}%</span><span class="sr-only"> 완료</span></span><span class="n-count num">${k.total}</span></div></li><li class="tree-sep" aria-hidden="true"></li>`}
   const R=roots();
-  if(R.length)h+=`<li class="tree-label" aria-hidden="true">그룹 ${R.length}개</li>`+R.map(g=>nodeHTML(g,1)).join('');
+  if(R.length)h+=`<li class="tree-label" aria-hidden="true">1차 그룹 ${R.length}개</li>`+R.map(g=>nodeHTML(g,1)).join('');
   if(S.level==9&&!G.length)h+=`<li class="tree-empty"><b>아직 그룹이 없어요</b><br>위의 <b>+ 1차 그룹</b>으로 팀·부서별 그룹을 만들면 코드를 나눠 배정할 수 있어요.</li>`;
   // 그룹 미지정은 1차 그룹이 생긴 뒤에만 표시 (처음에는 모든 코드가 미지정이라 전체와 같음)
-  if(S.level==9&&G.length){const n=C.filter(c=>!c.g1).length;h+=`${h.endsWith('tree-sep" aria-hidden="true"></li>')?'':'<li class="tree-sep" aria-hidden="true"></li>'}<li><div class="node none${n?'':' empty'}${isOn('none')?' on':''}" data-id="none" tabindex="0" role="button" aria-pressed="${isOn('none')}"><span class="n-lead" aria-hidden="true"><i></i></span><span class="n-name">그룹 미지정</span>${n?'':'<span class="n-sub">모두 배정됐어요</span>'}<span class="n-count num">${n}</span></div></li>`}
+  if(S.level==9&&G.length){const n=C.filter(c=>!c.g1).length;h+=`${h.endsWith('tree-sep" aria-hidden="true"></li>')?'':'<li class="tree-sep" aria-hidden="true"></li>'}<li><div class="node none${n?'':' empty'}${isOn('none')?' on':''}" data-id="none" tabindex="0" role="button" aria-pressed="${isOn('none')}"><span class="n-lead" aria-hidden="true"><i></i></span><span class="n-name">그룹 미지정</span>${n?'<span class="n-sub warn">배정이 필요해요</span>':'<span class="n-sub">모두 배정됐어요</span>'}<span class="n-count num">${n}</span></div></li>`}
   $('#tree').innerHTML=h.replace(/<li class="tree-sep" aria-hidden="true"><\/li>$/,''); // 아래에 아무것도 없을 때 남는 구분선 제거
 }
 function pruneChk(){const v=new Set(visible().map(c=>c.uid));let n=0;S.chk.forEach(u=>{if(!v.has(u)){S.chk.delete(u);n++}});return n}
@@ -755,6 +784,7 @@ function nodeMenu(id,anchor){
   const n=nodes()[id];const used=scoped().filter(c=>inSel(c,id)&&c.st!='unused').length;
   const items=[];
   if(n.lv==1&&S.level>=8)items.push({label:'2차 그룹 추가',run:()=>openGroup('add2',id)});
+  if(canAssign(n)){const pl=assignPool(n).length;items.push({label:'코드 배정',disabled:!pl,note:pl?`${n.lv==1?'그룹 미지정':gName(n.parent)} 미사용 ${pl}개 중에서`:'배정할 수 있는 미사용 코드가 없어요',run:()=>openAssign(id)})}
   items.push({label:'그룹 정보 수정',run:()=>openGroup('edit',id)});
   const canDel=(n.lv==1&&S.level==9)||(n.lv==2&&S.level>=8);
   if(canDel){items.push('-');items.push({label:'그룹 삭제',danger:true,disabled:used>0,note:used>0?`검사를 시작한 코드 ${used}개가 있어 삭제할 수 없어요`:'',run:()=>confirmDlg(`'${n.name}' 그룹을 삭제할까요?`,'이 그룹에 배정된 미사용 코드는 상위 그룹으로 돌아가요.','삭제',()=>delGroup(id),'',true)})}
@@ -1083,6 +1113,7 @@ function openForm(kind){
 /* ---------- events ---------- */
 function select(id){S.sel=id;S.chk.clear();S.viewed=true;render()}
 $('#tree').addEventListener('click',e=>{const f=e.target.closest('[data-fold]');if(f){e.stopPropagation();const id=f.dataset.fold;S.fold.has(id)?S.fold.delete(id):S.fold.add(id);renderTree();const b=$(`#tree [data-fold="${id}"]`);if(b)b.focus();return}
+  const as=e.target.closest('[data-assign]');if(as){e.stopPropagation();openAssign(as.dataset.assign);return}
   const m=e.target.closest('[data-menu]');if(m){e.stopPropagation();nodeMenu(m.dataset.menu,m);return}const n=e.target.closest('.node');if(n)select(n.dataset.id)});
 $('#tree').addEventListener('keydown',e=>{const n=e.target.closest('.node');if(n&&e.target==n&&(e.key=='Enter'||e.key==' ')){e.preventDefault();select(n.dataset.id)}});
 $('#crumb').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a&&a.dataset.go)select(a.dataset.go)});
