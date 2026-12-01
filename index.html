@@ -1299,6 +1299,15 @@ function seedNeo(){
     '1WHJ-V8ZC-5OIR':['ops',''],'1WHL-HE2Q-NOSR':['ops',''],'1WHL-YGBR-3DAK':['dx','dx1'],'1WHN-BVZZ-RBUA':['dx',''],
     '27S6-DUPJ-RZ3R':['ops',''],'27SQ-YPUP-0VD7':['plan','hr'],'27SR-CKAT-5UTS':['ins','ins2'],'27SR-IJFD-TSU2':['plan','acc'],'27SW-KM17-4D2H':['plan','hr']};
   C.forEach(c=>{const [a,b]=at[c.code]||['',''];c.g1=I[a]||'';c.g2=I[b]||''});
+  applyDone();
+}
+/* 실제로 검사를 마친 코드 (기존 사이트 목록 기준: 사용자·가린 연락처·유형·검사일) */
+const DONE={
+  '1WHJ-V8ZC-5OIR':['카리나','010-****-2222','IC','2026.10.28'],
+  '1WHL-HE2Q-NOSR':['차두리','010-****-3247','ID','2026.09.10'],
+  '1WHL-YGBR-3DAK':['강호동','010-****-5678','IS','2026.09.10'],
+  '1WHN-BVZZ-RBUA':['유재석','010-****-7777','SD','2026.09.10']};
+function applyDone(){C.forEach(c=>{const d=DONE[c.code];if(d&&c.st=='unused')[c.st,c.name,c.tel,c.type,c.date]=['done',...d]})
 }
 function resetDemo(){G.length=0;HIST.length=0;C=blankCodes()}
 // 그룹 없는 상태(시작하기 흐름을 볼 때)인지
@@ -1333,16 +1342,18 @@ async function dbInit(){
     DB.uid=session.user.id;
     const [g,c,h]=await Promise.all(['groups','codes','send_log'].map(t=>sb.from(t).select('*').order('ord')));
     for(const r of [g,c,h])if(r.error)throw new Error(r.error.code=='PGRST205'?'저장용 테이블이 아직 없어요':r.error.message);
+    let patched=false; // 저장된 데이터에 완료 코드 4개를 반영했으면 바로 다시 저장
     const stale=c.data.length&&(c.data.length!=raw.length||c.data.some(r=>!raw.includes(r.code))); // 예전 코드 목록으로 저장된 데이터
     if(c.data.length&&!stale){ // 저장된 상태로 바꿈
       G.length=0;g.data.filter(x=>!x.parent_id).forEach(x=>G.push({id:x.id,name:x.name,mgr:x.mgr,ch:[]}));
       g.data.filter(x=>x.parent_id).forEach(x=>{const p=G.find(y=>y.id==x.parent_id);if(p)p.ch.push({id:x.id,name:x.name,mgr:x.mgr})});
       const by=new Map(c.data.map(r=>[r.code,r]));C=blankCodes();
       C.forEach(k=>{const r=by.get(k.code);if(r)Object.assign(k,{g1:r.g1||'',g2:r.g2||'',st:r.st,name:r.name,tel:r.tel,type:r.type,date:r.test_date,sent:r.sent})});
+      try{if(!localStorage.getItem('kdisc-done4')){const b=snap();applyDone();patched=snap()!=b;localStorage.setItem('kdisc-done4','1')}}catch(e){}
       HIST.length=0;h.data.forEach(r=>HIST.push({id:r.id,d:r.sent_at,t:r.method,total:r.total,ok:r.ok,ns:r.ns,codes:r.codes,voided:r.voided}));
       S.sel={9:'all',8:R1(),7:R2()}[S.level]||'all';S.chk.clear();
     }
-    DB.last=c.data.length&&!stale?snap():''; // 처음 방문이거나 예전 데이터면 지금 상태(네오아이즈 구성)로 통째로 저장
+    DB.last=c.data.length&&!stale&&!patched?snap():''; // 처음 방문이거나 예전 데이터면 지금 상태(네오아이즈 구성)로 통째로 저장
     DB.on=true;setSave('saved');render();renderLogin(); // 불러온 그룹에 맞춰 예시 계정 안내도 갱신
   }catch(e){DB.on=false;console.warn('[저장]',e);
     setSave('local',`${e.message||'연결할 수 없어요'} · 이 창에서만 동작하고, 새로고침하면 처음으로 돌아가요`)}
