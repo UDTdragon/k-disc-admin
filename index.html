@@ -1235,11 +1235,11 @@ $('#qClear').onclick=()=>{S.q='';$('#q').value='';renderMain();$('#q').focus()};
 function popHTML(c){
   const log=sendLog(c),n=Math.max(c.sent.n||1,log.length),people=new Set(log.map(x=>x.to)).size,rec=log.slice().reverse();
   return `<div class="pop-h"><b>발송 내역</b><span>총 ${n}회</span></div>
-    <p class="pop-st">아직 아무도 이 코드로 검사를 시작하지 않았어요</p>
+    <p class="pop-st">아직 사용 전이에요</p>
     <ul class="pop-list">${rec.map((x,i)=>`<li><span class="num">${esc(x.d.slice(5))}</span><span class="kind">${KIND[x.t]}</span><span class="to">${esc(x.to)}</span>${i==0?'<span class="latest">최근</span>':'<span></span>'}</li>`).join('')}</ul>
     ${n>log.length?`<p class="pop-more">이전 발송 ${n-log.length}회는 내역이 없어요</p>`:''}
-    <p class="pop-note">안내로 보낸 기록이에요. 받은 사람에게 정해진 코드가 아니에요. 코드는 <b>처음 들어와 검사를 시작한 사람</b>에게 연결되고, 그 전까지는 누구든 쓸 수 있어요.</p>
-    ${people>1?`<p class="pop-warn"><b>${people}명에게 보냈어요.</b> 먼저 검사를 시작한 1명만 이 코드를 쓸 수 있어요. 모두 검사해야 한다면 다른 분께는 새 코드를 보내 주세요.</p>`:''}`;
+    <p class="pop-note">보낸 기록일 뿐이에요. 코드는 <b>먼저 들어와 검사를 시작한 사람</b>에게 연결돼요.</p>
+    ${people>1?`<p class="pop-warn"><b>${people}명에게 보냈어요.</b> 모두 검사하려면 다른 분께 새 코드를 보내 주세요.</p>`:''}`;
 }
 let popFor=null,popT=0,popAt=0;
 function showPop(el){const c=C.find(x=>x.uid==+el.dataset.pop);if(!c||!c.sent)return;
