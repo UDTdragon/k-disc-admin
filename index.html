@@ -379,7 +379,7 @@ fieldset.step-b:disabled{opacity:.4}
   <details class="proto">
     <summary><b>개편안 프로토타입</b><span class="proto-s">권한별 화면 보기 · 예시 데이터 · 개편 포인트</span><span class="save-st" id="saveSt" data-st="loading" role="status">불러오는 중…</span></summary>
     <div class="proto-b">
-    <span>실제로 눌러볼 수 있어요. 분류가 없고 검사코드 18개가 모두 미사용인 예시 상태에서 시작해요. 바꾼 내용은 이 브라우저에 저장돼 새로고침해도 남고, 다른 사람과는 섞이지 않아요.</span>
+    <span>실제로 눌러볼 수 있어요. 그룹이 없고 검사코드 18개가 모두 미사용인 예시 상태에서 시작해요. 바꾼 내용은 이 브라우저에 저장돼 새로고침해도 남고, 다른 사람과는 섞이지 않아요.</span>
     <span style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
       <label for="roleSel">권한별 화면 보기
         <select id="roleSel">
@@ -413,8 +413,8 @@ fieldset.step-b:disabled{opacity:.4}
   <div class="cols">
     <aside class="panel tree-panel" aria-label="그룹">
       <div class="tree-h">
-        <h2>그룹 <span class="hint" tabindex="0" role="img" aria-label="분류를 고르면 오른쪽에 그 분류의 코드만 보여요" title="분류를 고르면 오른쪽에 그 분류의 코드만 보여요">?</span></h2>
-        <button class="btn sm" id="add1Btn">+ 1차 분류</button>
+        <h2>그룹 <span class="hint" tabindex="0" role="img" aria-label="그룹을 고르면 오른쪽에 그 그룹의 코드만 보여요" title="그룹을 고르면 오른쪽에 그 그룹의 코드만 보여요">?</span></h2>
+        <button class="btn sm" id="add1Btn">+ 1차 그룹</button>
       </div>
       <ul class="tree" id="tree"></ul>
     </aside>
@@ -470,9 +470,9 @@ fieldset.step-b:disabled{opacity:.4}
         <div class="chg"><h4>선택은 하나로, 작업은 하단 바에서</h4><dl class="ba"><dt>기존</dt><dd>완료자만 체크 가능, 숨은 체크박스가 하나 더 있음. 리포트 버튼이 두 곳에 있음</dd><dt>개편</dt><dd class="after">모든 행을 선택할 수 있고, 선택한 상태에 맞는 작업(리포트·발송·소속 변경)만 하단 바에 켜짐</dd></dl></div>
         <div class="chg"><h4>행 버튼 정리, 위험 동작 분리</h4><dl class="ba"><dt>기존</dt><dd>수정·삭제·보기, 메일·알림톡·할당취소가 같은 모양으로 나란히 있음. 삭제 불가는 누른 뒤 alert로 안내</dd><dt>개편</dt><dd class="after">행마다 주 동작 1개 + ⋯ 메뉴. 삭제·할당 취소는 빨간색으로 분리하고, 못 하는 이유를 메뉴 안에 미리 표시</dd></dl></div>
         <div class="chg"><h4>모달 8개 → 우측 패널, alert → 필드 안내</h4><dl class="ba"><dt>기존</dt><dd>":: " 제목의 표 형식 모달, 검증 결과는 60여 개의 alert 창</dd><dt>개편</dt><dd class="after">목록을 보면서 쓸 수 있는 우측 패널. 오류는 해당 입력칸 아래에, 결과는 상단 알림으로 표시</dd></dl></div>
-        <div class="chg"><h4>분류 추가 폼을 줄 단위로 나눔</h4><dl class="ba"><dt>기존</dt><dd>그룹 정보, 담당자 로그인 계정, 코드 지급이 한 표에 섞여 있음</dd><dt>개편</dt><dd class="after">한 줄에 분류 하나(이름·담당자·코드 수)를 두고 "+ 줄 추가"·붙여넣기로 여러 개를 한 번에 만듦. 담당자 계정은 줄마다 필요할 때만 펼침. 코드 수 합계를 남은 코드와 비교해 미리 보여줌</dd></dl></div>
-        <div class="chg"><h4>처음 쓰는 사람을 위한 시작하기 안내</h4><dl class="ba"><dt>기존</dt><dd>처음 들어와도 무엇부터 해야 하는지 안내가 없음</dd><dt>개편</dt><dd class="after">처음 들어오면 할 일 줄 자리에 할 일 순서(분류 만들기 › 코드 배정 › 발송)를 보여 주고, 지금 할 단계의 설명과 버튼 하나만 둠. 끝낸 단계는 체크되고, 모두 끝내거나 닫으면 할 일 목록으로 바뀜. 분류가 없을 때는 왼쪽 그룹 패널에 첫 분류 만들기 안내. 그룹 미지정 항목은 1차 분류가 생긴 뒤에만 왼쪽에 표시. 담당자 화면은 코드 확인 → 발송 두 단계. 저장 방식(다시 보지 않기)은 개발할 때 정함</dd></dl></div>
-        <div class="chg"><h4>회사 단위 버튼은 헤더로</h4><dl class="ba"><dt>기존</dt><dd>추가요청은 현황 띠, 코드 일괄 발송은 목록 위, 1차분류 추가는 그룹 표 머리에 흩어져 있음</dd><dt>개편</dt><dd class="after">어느 그룹을 보든 같은 동작인 검사코드 발송·추가요청은 헤더 오른쪽에 고정. 그룹 단위(그룹 관리·내보내기)는 목록 머리, 1차 분류 추가는 왼쪽 그룹 패널</dd></dl></div>
+        <div class="chg"><h4>그룹 추가 폼을 줄 단위로 나눔</h4><dl class="ba"><dt>기존</dt><dd>그룹 정보, 담당자 로그인 계정, 코드 지급이 한 표에 섞여 있음</dd><dt>개편</dt><dd class="after">한 줄에 그룹 하나(이름·담당자·코드 수)를 두고 "+ 줄 추가"·붙여넣기로 여러 개를 한 번에 만듦. 담당자 계정은 줄마다 필요할 때만 펼침. 코드 수 합계를 남은 코드와 비교해 미리 보여줌</dd></dl></div>
+        <div class="chg"><h4>처음 쓰는 사람을 위한 시작하기 안내</h4><dl class="ba"><dt>기존</dt><dd>처음 들어와도 무엇부터 해야 하는지 안내가 없음</dd><dt>개편</dt><dd class="after">처음 들어오면 할 일 줄 자리에 할 일 순서(그룹 만들기 › 코드 배정 › 발송)를 보여 주고, 지금 할 단계의 설명과 버튼 하나만 둠. 끝낸 단계는 체크되고, 모두 끝내거나 닫으면 할 일 목록으로 바뀜. 그룹이 없을 때는 왼쪽 그룹 패널에 첫 그룹 만들기 안내. 그룹 미지정 항목은 1차 그룹이 생긴 뒤에만 왼쪽에 표시. 담당자 화면은 코드 확인 → 발송 두 단계. 저장 방식(다시 보지 않기)은 개발할 때 정함</dd></dl></div>
+        <div class="chg"><h4>회사 단위 버튼은 헤더로</h4><dl class="ba"><dt>기존</dt><dd>추가요청은 현황 띠, 코드 일괄 발송은 목록 위, 1차분류 추가는 그룹 표 머리에 흩어져 있음</dd><dt>개편</dt><dd class="after">어느 그룹을 보든 같은 동작인 검사코드 발송·추가요청은 헤더 오른쪽에 고정. 그룹 단위(그룹 관리·내보내기)는 목록 머리, 1차 그룹 추가는 왼쪽 그룹 패널</dd></dl></div>
         <div class="chg"><h4>권한 범위를 화면에 표시</h4><dl class="ba"><dt>기존</dt><dd>레벨에 따라 버튼이 말없이 사라짐</dd><dt>개편</dt><dd class="after">우측 상단에 내 관리 범위를 표시 (권한 이름은 마우스를 올리면 표시, 위쪽 "권한별 화면 보기"로 확인 가능)</dd></dl></div>
       </div>
     </div>
@@ -485,7 +485,7 @@ fieldset.step-b:disabled{opacity:.4}
           <tr><td>관리정보수정 · 로그아웃</td><td>우측 상단 계정 메뉴</td><td>관리정보수정은 기업관리자</td></tr>
           <tr><td>검사코드 현황 (5개 지표)</td><td>목록 위 상태 칸: 전체(보유) / 미사용 / 검사중 / 완료, 고른 그룹 기준. 상단 할 일 줄에 발송 전 · 검사중 · 그룹 미지정 <span class="tag new">보완</span></td><td>전체 (내 범위 기준)</td></tr>
           <tr><td>검사코드 추가요청</td><td>헤더 오른쪽 보조 버튼</td><td>기업관리자</td></tr>
-          <tr><td>1차분류 추가</td><td>그룹 트리 상단 "+ 1차 분류". 줄 추가·붙여넣기로 여러 개를 한 번에 추가 <span class="tag new">보완</span></td><td>기업관리자</td></tr>
+          <tr><td>1차분류 추가</td><td>그룹 트리 상단 "+ 1차 그룹". 줄 추가·붙여넣기로 여러 개를 한 번에 추가 <span class="tag new">보완</span></td><td>기업관리자</td></tr>
           <tr><td>2차분류 추가 · 수정 · 삭제</td><td>트리 노드 ⋯ 메뉴, 목록 상단 "그룹 관리". 추가는 1차와 같은 여러 개 추가 방식 <span class="tag new">보완</span></td><td>기존 규칙 유지</td></tr>
           <tr><td>그룹별 "보기"</td><td>트리 노드 클릭</td><td>전체</td></tr>
           <tr><td>검색 · 초기화</td><td>목록 검색창, × 버튼으로 초기화</td><td>전체</td></tr>
@@ -509,7 +509,7 @@ fieldset.step-b:disabled{opacity:.4}
         <li><b>이름 부분 검색</b>: 이름이 암호화되어 저장돼 지금은 완전일치만 됩니다. 범위 안의 목록을 복호화해 비교할지, 검색용 컬럼을 둘지 정해야 합니다.</li>
         <li><b>할당 취소 시 돌아갈 곳</b>: 지금 <span class="mono">CodeCancel</span>은 누가 취소하든 한 단계 위로만 올립니다. 세션 레벨로 나눠야 합니다. 레벨 9는 <span class="mono">company_add_uid</span>·<span class="mono">company_order_uid</span>를 모두 0으로, 레벨 8은 2차 코드면 <span class="mono">company_order_uid</span>만 0·자기 1차 코드면 둘 다 0으로, 레벨 7은 <span class="mono">company_order_uid</span>만 0으로 합니다. 각 레벨이 자기 범위 밖의 코드를 취소하지 못하도록 서버에서도 확인해야 합니다.</li>
         <li><b>할당 취소 시 발송 표시 초기화</b>: 지금은 최근발송 조회가 코드 번호만으로 <span class="mono">tb_code_send_log</span>를 찾아, 할당을 취소해도 예전 수신자가 계속 표시됩니다. 이력에 무효 표시 컬럼(예: <span class="mono">is_void</span>)을 두고 <span class="mono">CodeCancel</span>에서 기록한 뒤, 최근발송·재발송 집계에서 제외해야 합니다. 이력 원본은 지우지 않습니다.</li>
-        <li><b>분류 여러 개 추가</b>: 조직관리 페이지는 지금 분류를 하나씩 만듭니다. 총관리자 화면(<span class="mono">sadmin/.../company_add_write.php</span>)에는 1차 분류를 한 번에 최대 100개, 트랜잭션 하나로 넣는 <span class="mono">CompanyAddBulkJoin</span>이 이미 있습니다. 다만 여러 개일 때는 담당자·로그인 계정을 받지 않고, 코드 배정과 2차 분류도 다루지 않습니다. 이 처리를 넓혀 줄마다 담당자·계정·코드 수를 받고, 2차 분류에도 쓰고, 한 줄이라도 실패하면(이름·아이디 중복, 코드 부족) 코드 배정까지 전부 되돌려야 합니다. 아이디 중복은 줄끼리도, 저장할 때 서버에서도 다시 확인합니다.</li>
+        <li><b>그룹 여러 개 추가</b>: 조직관리 페이지는 지금 그룹을 하나씩 만듭니다. 총관리자 화면(<span class="mono">sadmin/.../company_add_write.php</span>)에는 1차 그룹을 한 번에 최대 100개, 트랜잭션 하나로 넣는 <span class="mono">CompanyAddBulkJoin</span>이 이미 있습니다. 다만 여러 개일 때는 담당자·로그인 계정을 받지 않고, 코드 배정과 2차 그룹도 다루지 않습니다. 이 처리를 넓혀 줄마다 담당자·계정·코드 수를 받고, 2차 그룹에도 쓰고, 한 줄이라도 실패하면(이름·아이디 중복, 코드 부족) 코드 배정까지 전부 되돌려야 합니다. 아이디 중복은 줄끼리도, 저장할 때 서버에서도 다시 확인합니다.</li>
         <li><b>상태 탭</b>: 이미 있는 <span class="mono">code_state</span> 파라미터를 그대로 쓰면 됩니다.</li>
         <li><b>기존 URL 유지</b>: <span class="mono">cate_1</span>, <span class="mono">cate_2</span>, <span class="mono">find_word</span> 파라미터를 그대로 받으면 기존 링크와 리포트 연결이 깨지지 않습니다.</li>
         <li><b>트리 클릭 시 새로고침 없이 갱신</b>: 목록만 Ajax로 다시 그리거나, 처음에는 지금처럼 새로고침 방식으로 두고 화면 구조만 먼저 바꿔도 됩니다.</li>
@@ -523,13 +523,13 @@ fieldset.step-b:disabled{opacity:.4}
 <script>
 (function(){
 const COMPANY='네오아이즈';
-/* 예시 시작 상태: 분류 없음, 검사코드 18개 모두 미사용 */
+/* 예시 시작 상태: 그룹 없음, 검사코드 18개 모두 미사용 */
 const G=[];
 const raw=['1WGS-79RO-R5A2','1WGW-BEW6-K2OP','1WH7-8ORW-V7IZ','1WH9-X5M2-1KWU','1WHJ-V8ZC-5OIR','1WHL-HE2Q-NOSR',
  '1WHL-YGBR-3DAK','1WHN-BVZZ-RBUA','27S6-DUPJ-RZ3R','27SQ-YPUP-0VD7','27SR-CKAT-5UTS','27ST-QM3K-8ALE',
  '27SV-H2RN-4KBD','2AC2-ZE4M-8QWY','2AB1-K9QE-7HTM','2AB4-PL0Q-3XRC','2AB6-TT8C-1MVN','2AC0-W7NA-5GZD'];
 let C=raw.map((code,i)=>({uid:i+1,code,g1:'',g2:'',st:'unused',name:'',tel:'',type:'',date:'',sent:null})); // 예시 데이터 버튼은 blankCodes()로 같은 상태를 다시 만듦
-/* 권한 미리보기: 첫 번째 1차 분류와 그 첫 번째 2차 분류의 담당자로 봄 */
+/* 권한 미리보기: 첫 번째 1차 그룹과 그 첫 번째 2차 그룹의 담당자로 봄 */
 const R1=()=>G[0]?G[0].id:'';
 const R2=()=>G[0]&&G[0].ch[0]?G[0].ch[0].id:'';
 
@@ -558,11 +558,11 @@ function render(){renderHeader();renderTasks();renderTree();renderMain();renderB
 function guideSteps(){
   const sent=scoped().some(c=>c.sent)||(S.level==9&&HIST.length>0); // 담당자는 내 범위의 코드를 보낸 적이 있을 때만 완료
   return S.level==9?[
-    ['분류 만들기','팀·부서별로 그룹을 만들어요.',G.length>0,'add1','1차 분류 추가'],
-    ['코드 배정하기','분류를 만들 때 코드 수를 넣거나, 그룹 미지정 코드를 골라 소속을 바꿔요.',C.some(c=>c.g1),'none','미지정 코드 보기'],
+    ['그룹 만들기','팀·부서별로 그룹을 만들어요.',G.length>0,'add1','1차 그룹 추가'],
+    ['코드 배정하기','그룹을 만들 때 코드 수를 넣거나, 그룹 미지정 코드를 골라 소속을 바꿔요.',C.some(c=>c.g1),'none','미지정 코드 보기'],
     ['검사코드 보내기','받을 사람을 등록하면 미사용 코드가 자동으로 짝지어져요.',sent,'send','검사코드 발송']
   ]:[
-    ['내 코드 확인하기','상태 칸을 누르거나 왼쪽에서 분류를 고르면 코드를 나눠 볼 수 있어요.',!!S.viewed,'',''],
+    ['내 코드 확인하기','상태 칸을 누르거나 왼쪽에서 그룹을 고르면 코드를 나눠 볼 수 있어요.',!!S.viewed,'',''],
     ['검사코드 보내기','받을 사람을 등록하면 미사용 코드가 자동으로 짝지어져요.',sent,'send','검사코드 발송']
   ];
 }
@@ -598,12 +598,12 @@ function renderHeader(){
   $('#roleChip').textContent='관리 범위: '+r[1];$('#roleChip').title=r[0];
   $('#acctName').textContent=S.level==9?COMPANY:((S.level==8?n1:n2)||{}).mgr||'담당자';
   const o8=$('#roleSel option[value="8"]'),o7=$('#roleSel option[value="7"]');
-  o8.disabled=!n1;o8.textContent=n1?`1차 담당자 (${n1.name})`:'1차 담당자 (1차 분류를 만들면 선택 가능)';
-  o7.disabled=!n2;o7.textContent=n2?`2차 담당자 (${n1.name} / ${n2.name})`:'2차 담당자 (2차 분류를 만들면 선택 가능)';
+  o8.disabled=!n1;o8.textContent=n1?`1차 담당자 (${n1.name})`:'1차 담당자 (1차 그룹을 만들면 선택 가능)';
+  o7.disabled=!n2;o7.textContent=n2?`2차 담당자 (${n1.name} / ${n2.name})`:'2차 담당자 (2차 그룹을 만들면 선택 가능)';
   $('#reqBtn').hidden=S.level!=9;
   $('#add1Btn').hidden=S.level!=9;
 }
-/* 2차 관리자(7)는 상위 1차 분류를 수정·관리할 수 없음 (원본도 자기 2차 그룹만 표시) */
+/* 2차 관리자(7)는 상위 1차 그룹을 수정·관리할 수 없음 (원본도 자기 2차 그룹만 표시) */
 const canManage=lv=>!(S.level==7&&lv==1);
 const isOn=id=>S.sel==id;
 function nodeHTML(n,lv){
@@ -612,7 +612,7 @@ function nodeHTML(n,lv){
   const open=kids&&(!S.fold.has(n.id)||kids.some(c=>c.id==S.sel)); // 선택한 2차가 접힌 곳에 숨지 않도록
   const sub=k.total?`<span class="n-prog" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="num">${k.done}/${k.total}</span><span class="sr-only">명 완료</span>`:'코드 없음';
   return `<li${lv==1?' class="grp"':''}><div class="node lv${lv}${isOn(n.id)?' on':''}" data-id="${n.id}" tabindex="0" role="button" aria-pressed="${isOn(n.id)}">
-    ${kids?`<button class="n-lead" data-fold="${n.id}" aria-expanded="${!!open}" aria-label="${esc(n.name)} 하위 분류 ${open?'접기':'펼치기'}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}
+    ${kids?`<button class="n-lead" data-fold="${n.id}" aria-expanded="${!!open}" aria-label="${esc(n.name)} 하위 그룹 ${open?'접기':'펼치기'}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}
     <span class="n-name">${esc(n.name)}</span>
     <span class="n-sub">${sub}${kids&&!open?` · 하위 ${kids.length}개`:''}</span>
     <span class="n-count num">${k.total}</span>
@@ -623,9 +623,9 @@ function renderTree(){
   let h='';
   if(S.level==9){const k=cnt(scoped());h+=`<li><div class="node all${isOn('all')?' on':''}" data-id="all" tabindex="0" role="button" aria-pressed="${isOn('all')}"><span class="n-lead" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1.5" fill="currentColor"/><rect x="9" y="2" width="5" height="5" rx="1.5" fill="currentColor" opacity=".55"/><rect x="2" y="9" width="5" height="5" rx="1.5" fill="currentColor" opacity=".55"/><rect x="9" y="9" width="5" height="5" rx="1.5" fill="currentColor" opacity=".3"/></svg></span><span class="n-name">${COMPANY} 전체</span><span class="n-sub"><span class="n-prog" aria-hidden="true"><i style="width:${pctOf(k)}%"></i></span><span class="num">${pctOf(k)}%</span><span class="sr-only"> 완료</span></span><span class="n-count num">${k.total}</span></div></li><li class="tree-sep" aria-hidden="true"></li>`}
   const R=roots();
-  if(R.length)h+=`<li class="tree-label" aria-hidden="true">분류 ${R.length}개</li>`+R.map(g=>nodeHTML(g,1)).join('');
-  if(S.level==9&&!G.length)h+=`<li class="tree-empty"><b>아직 분류가 없어요</b><br>위의 <b>+ 1차 분류</b>로 팀·부서별 그룹을 만들면 코드를 나눠 배정할 수 있어요.</li>`;
-  // 그룹 미지정은 1차 분류가 생긴 뒤에만 표시 (처음에는 모든 코드가 미지정이라 전체와 같음)
+  if(R.length)h+=`<li class="tree-label" aria-hidden="true">그룹 ${R.length}개</li>`+R.map(g=>nodeHTML(g,1)).join('');
+  if(S.level==9&&!G.length)h+=`<li class="tree-empty"><b>아직 그룹이 없어요</b><br>위의 <b>+ 1차 그룹</b>으로 팀·부서별 그룹을 만들면 코드를 나눠 배정할 수 있어요.</li>`;
+  // 그룹 미지정은 1차 그룹이 생긴 뒤에만 표시 (처음에는 모든 코드가 미지정이라 전체와 같음)
   if(S.level==9&&G.length){const n=C.filter(c=>!c.g1).length;h+=`${h.endsWith('tree-sep" aria-hidden="true"></li>')?'':'<li class="tree-sep" aria-hidden="true"></li>'}<li><div class="node none${n?'':' empty'}${isOn('none')?' on':''}" data-id="none" tabindex="0" role="button" aria-pressed="${isOn('none')}"><span class="n-lead" aria-hidden="true"><i></i></span><span class="n-name">그룹 미지정</span>${n?'':'<span class="n-sub">모두 배정됐어요</span>'}<span class="n-count num">${n}</span></div></li>`}
   $('#tree').innerHTML=h.replace(/<li class="tree-sep" aria-hidden="true"><\/li>$/,''); // 아래에 아무것도 없을 때 남는 구분선 제거
 }
@@ -651,11 +651,11 @@ const COLS={
 function renderMain(){
   pruneChk();
   const m=nodes();const n=m[S.sel];
-  // 회사명은 빼고, 2차 분류일 때만 상위 1차 분류를 링크로 표시
+  // 회사명은 빼고, 2차 그룹일 때만 상위 1차 그룹을 링크로 표시
   $('#crumb').innerHTML=n&&n.parent?`<a data-go="${n.parent}">${esc(gName(n.parent))}</a> ›`:'';$('#crumb').hidden=!(n&&n.parent);
   $('#mTitle').textContent=S.sel=='all'?COMPANY+' 전체':S.sel=='none'?'그룹 미지정':n.name;
   // 숫자는 상태 칸에만. 제목 아래에는 숫자가 아닌 정보만
-  $('#mMeta').innerHTML=n?`<span>담당자 <b>${esc(n.mgr||'미지정')}</b></span>`+(n.lv==1?`<span>하위 분류 <b>${n.ch.length}</b>개</span>`:''):S.sel=='none'?'<span>아직 그룹에 배정하지 않은 코드예요</span>':'';
+  $('#mMeta').innerHTML=n?`<span>담당자 <b>${esc(n.mgr||'미지정')}</b></span>`+(n.lv==1?`<span>하위 그룹 <b>${n.ch.length}</b>개</span>`:''):S.sel=='none'?'<span>아직 그룹에 배정하지 않은 코드예요</span>':'';
   $('#mMeta').hidden=!$('#mMeta').innerHTML;
   $('#grpBtn').hidden=!n||!canManage(n.lv);
   const k=cnt(selList());
@@ -714,10 +714,10 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'){if(menuEl)closeMenu(
 function nodeMenu(id,anchor){
   const n=nodes()[id];const used=scoped().filter(c=>inSel(c,id)&&c.st!='unused').length;
   const items=[];
-  if(n.lv==1&&S.level>=8)items.push({label:'2차 분류 추가',run:()=>openGroup('add2',id)});
-  items.push({label:'분류 정보 수정',run:()=>openGroup('edit',id)});
+  if(n.lv==1&&S.level>=8)items.push({label:'2차 그룹 추가',run:()=>openGroup('add2',id)});
+  items.push({label:'그룹 정보 수정',run:()=>openGroup('edit',id)});
   const canDel=(n.lv==1&&S.level==9)||(n.lv==2&&S.level>=8);
-  if(canDel){items.push('-');items.push({label:'분류 삭제',danger:true,disabled:used>0,note:used>0?`검사를 시작한 코드 ${used}개가 있어 삭제할 수 없어요`:'',run:()=>confirmDlg(`'${n.name}' 분류를 삭제할까요?`,'이 분류에 배정된 미사용 코드는 상위 분류로 돌아가요.','삭제',()=>delGroup(id),'',true)})}
+  if(canDel){items.push('-');items.push({label:'그룹 삭제',danger:true,disabled:used>0,note:used>0?`검사를 시작한 코드 ${used}개가 있어 삭제할 수 없어요`:'',run:()=>confirmDlg(`'${n.name}' 그룹을 삭제할까요?`,'이 그룹에 배정된 미사용 코드는 상위 그룹으로 돌아가요.','삭제',()=>delGroup(id),'',true)})}
   openMenu(anchor,items);
 }
 function rowMenu(uid,anchor){
@@ -893,14 +893,14 @@ function openGroup(mode,id){
   const m=nodes();const n=mode=='edit'?m[id]:null;const parent=mode=='add2'?m[id]:(n&&n.parent?m[n.parent]:null);
   const lv=mode=='add1'?1:mode=='add2'?2:n.lv;
   const pool=lv==1?C.filter(c=>c.st=='unused'&&!c.g1).length:C.filter(c=>c.st=='unused'&&c.g1==(parent?parent.id:'')&&!c.g2).length;
-  const title=mode=='edit'?`${n.name} 수정`:lv==1?'1차 분류 추가':'2차 분류 추가';
-  const d=drawer(title,parent?`상위 분류: ${esc(parent.name)}`:'',`
-    <div class="sec"><div class="sec-t">분류 정보</div>
-      <div class="fld"><label for="gName">${lv}차 분류 이름<span class="req">*</span></label><input id="gName" type="text" maxlength="20" value="${n?esc(n.name):''}" placeholder="예: 영업팀"></div>
+  const title=mode=='edit'?`${n.name} 수정`:lv==1?'1차 그룹 추가':'2차 그룹 추가';
+  const d=drawer(title,parent?`상위 그룹: ${esc(parent.name)}`:'',`
+    <div class="sec"><div class="sec-t">그룹 정보</div>
+      <div class="fld"><label for="gName">${lv}차 그룹 이름<span class="req">*</span></label><input id="gName" type="text" maxlength="20" value="${n?esc(n.name):''}" placeholder="예: 영업팀"></div>
       <div class="fld"><label for="gMgr">담당자 이름</label><input id="gMgr" type="text" maxlength="20" value="${n?esc(n.mgr):''}"></div>
     </div>
     <div class="sec"><div class="sec-t">담당자 로그인 계정</div>
-      <label class="check"><input type="checkbox" id="gAcc" ${n&&n.mgr?'checked':''}> 담당자가 직접 로그인해서 이 분류를 관리하게 하기</label>
+      <label class="check"><input type="checkbox" id="gAcc" ${n&&n.mgr?'checked':''}> 담당자가 직접 로그인해서 이 그룹을 관리하게 하기</label>
       <div id="gAccF" class="sec" ${n&&n.mgr?'':'hidden'}>
         <div class="fld"><label for="gId">아이디 (이메일)</label><div class="row"><input id="gId" type="text" class="grow" placeholder="name@company.com" ${n&&n.mgr?'value="manager@neoeyes.co.kr" disabled':''}><button class="btn" id="gIdChk" ${n&&n.mgr?'disabled':''}>중복 확인</button></div>${n&&n.mgr?'<div class="help">아이디는 바꿀 수 없어요.</div>':''}</div>
         <div class="fld"><label for="gPw">${n&&n.mgr?'새 비밀번호':'비밀번호'}</label><input id="gPw" type="password" maxlength="16" autocomplete="new-password"><div class="help">4자 이상${n&&n.mgr?' · 비워두면 그대로 유지':''}</div></div>
@@ -915,7 +915,7 @@ function openGroup(mode,id){
   $('#gId').oninput=()=>{idOk=false};
   $('#gCancel').onclick=closeDrawer;
   $('#gSave').onclick=()=>{
-    let ok=fieldErr('gName',$('#gName').value.trim()?'':'분류 이름을 입력해 주세요');
+    let ok=fieldErr('gName',$('#gName').value.trim()?'':'그룹 이름을 입력해 주세요');
     if($('#gAcc').checked&&!(n&&n.mgr)){ok=fieldErr('gId',idOk?'':'아이디 중복 확인을 해 주세요')&&ok;ok=fieldErr('gPw',$('#gPw').value.length>=4?'':'비밀번호를 4자 이상 입력해 주세요')&&ok}
     const ce=$('#gCnt');const k=ce?+ce.value||0:0;if(ce)ok=fieldErr('gCnt',k>pool?`배정 가능한 코드는 ${pool}개예요`:k<0?'0 이상 입력해 주세요':'')&&ok;
     if(!ok)return;
@@ -923,9 +923,9 @@ function openGroup(mode,id){
     if(mode=='edit'){const t=G.find(g=>g.id==id)||G.flatMap(g=>g.ch).find(c=>c.id==id);t.name=name;t.mgr=mgr}
     else{nid=uuid();const o={id:nid,name,mgr,ch:[]};if(lv==1)G.push(o);else G.find(g=>g.id==id).ch.push({id:nid,name,mgr})}
     if(k){const src=C.filter(c=>c.st=='unused'&&(lv==1?!c.g1:c.g1==(parent?parent.id:'')&&!c.g2)).slice(0,k);src.forEach(c=>{if(lv==1)c.g1=nid;else{c.g1=parent.id;c.g2=nid}})}
-    closeDrawer();S.sel=nid;render();toast(mode=='edit'?'저장했어요':`'${name}' 분류를 만들었어요${k?` · 코드 ${k}개 배정`:''}`)};
+    closeDrawer();S.sel=nid;render();toast(mode=='edit'?'저장했어요':`'${name}' 그룹을 만들었어요${k?` · 코드 ${k}개 배정`:''}`)};
 }
-/* 분류 여러 개 추가: 줄마다 이름·담당자·코드 수·로그인 계정, 붙여넣기 지원 */
+/* 그룹 여러 개 추가: 줄마다 이름·담당자·코드 수·로그인 계정, 붙여넣기 지원 */
 function openGroupAdd(lv,pid){
   const P=pid?G.find(g=>g.id==pid):null;
   const canCnt=(lv==1&&S.level==9)||(lv==2&&S.level>=8);
@@ -933,22 +933,22 @@ function openGroupAdd(lv,pid){
   const exist=(lv==1?G:P.ch).map(g=>g.name);
   const blank=()=>({name:'',mgr:'',cnt:'',acc:false,id:'',pw:'',idOk:false});
   let rows=[blank()];
-  const d=drawer(lv==1?'1차 분류 추가':'2차 분류 추가',P?`상위 분류: ${esc(P.name)}`:'여러 분류를 한 번에 만들 수 있어요.',`
+  const d=drawer(lv==1?'1차 그룹 추가':'2차 그룹 추가',P?`상위 그룹: ${esc(P.name)}`:'여러 그룹을 한 번에 만들 수 있어요.',`
     <div class="sec" id="gRows"></div>
     <button class="btn" id="gAddRow" style="align-self:flex-start">+ 줄 추가</button>
-    <details><summary style="cursor:pointer;color:var(--accent);font-size:13px">여러 줄 붙여넣기</summary><div class="fld" style="margin-top:8px"><textarea id="gPaste" placeholder="영업팀, 김담당, 3&#10;마케팅팀, , 2" aria-label="분류 붙여넣기"></textarea><div class="row"><span class="help grow">한 줄에 하나씩, 이름·담당자·코드 수 순서로 쉼표나 탭으로 구분해요. 담당자와 코드 수는 비워도 돼요. 엑셀에서 복사해 붙여넣어도 돼요.</span><button class="btn sm" id="gPasteAdd">목록에 추가</button></div></div></details>`,
+    <details><summary style="cursor:pointer;color:var(--accent);font-size:13px">여러 줄 붙여넣기</summary><div class="fld" style="margin-top:8px"><textarea id="gPaste" placeholder="영업팀, 김담당, 3&#10;마케팅팀, , 2" aria-label="그룹 붙여넣기"></textarea><div class="row"><span class="help grow">한 줄에 하나씩, 이름·담당자·코드 수 순서로 쉼표나 탭으로 구분해요. 담당자와 코드 수는 비워도 돼요. 엑셀에서 복사해 붙여넣어도 돼요.</span><button class="btn sm" id="gPasteAdd">목록에 추가</button></div></div></details>`,
     `<span class="grow" id="gSum"></span><button class="btn" id="gCancel">취소</button><button class="btn primary" id="gSave">저장</button>`);
   const total=()=>rows.reduce((a,r)=>a+(+r.cnt||0),0);
-  const sum=()=>{$('#gSum').textContent=`분류 ${rows.length}개`+(canCnt?` · 코드 ${total()}/${pool}개 배정`:'')};
+  const sum=()=>{$('#gSum').textContent=`그룹 ${rows.length}개`+(canCnt?` · 코드 ${total()}/${pool}개 배정`:'')};
   function draw(){
     $('#gRows').innerHTML=rows.map((r,i)=>`<div class="grp-row" data-i="${i}">
-      <div class="grp-row-h"><span>분류 ${i+1}</span>${rows.length>1?`<button class="icon-btn" data-rm="${i}" aria-label="분류 ${i+1} 줄 삭제">×</button>`:''}</div>
+      <div class="grp-row-h"><span>그룹 ${i+1}</span>${rows.length>1?`<button class="icon-btn" data-rm="${i}" aria-label="그룹 ${i+1} 줄 삭제">×</button>`:''}</div>
       <div class="row" style="flex-wrap:wrap">
         <div class="fld grow" style="min-width:120px"><label for="g${i}name">이름<span class="req">*</span></label><input id="g${i}name" data-k="name" type="text" maxlength="20" value="${esc(r.name)}" placeholder="예: 영업팀"></div>
         <div class="fld grow" style="min-width:120px"><label for="g${i}mgr">담당자 이름</label><input id="g${i}mgr" data-k="mgr" type="text" maxlength="20" value="${esc(r.mgr)}"></div>
         ${canCnt?`<div class="fld" style="width:88px"><label for="g${i}cnt">코드 수</label><input id="g${i}cnt" data-k="cnt" type="number" min="0" value="${esc(String(r.cnt))}" placeholder="0"></div>`:''}
       </div>
-      <label class="check"><input type="checkbox" data-k="acc" ${r.acc?'checked':''}> 담당자가 직접 로그인해서 이 분류를 관리하게 하기</label>
+      <label class="check"><input type="checkbox" data-k="acc" ${r.acc?'checked':''}> 담당자가 직접 로그인해서 이 그룹을 관리하게 하기</label>
       <div class="sec" ${r.acc?'':'hidden'}>
         <div class="fld"><label for="g${i}id">아이디 (이메일)</label><div class="row"><input id="g${i}id" data-k="id" type="text" class="grow" value="${esc(r.id)}" placeholder="name@company.com"><button class="btn" data-idchk="${i}">중복 확인</button></div></div>
         <div class="fld"><label for="g${i}pw">비밀번호</label><input id="g${i}pw" data-k="pw" type="password" maxlength="16" autocomplete="new-password" value="${esc(r.pw)}"><div class="help">4자 이상</div></div>
@@ -983,7 +983,7 @@ function openGroupAdd(lv,pid){
       if(bad){toast(`붙여넣기 칸의 ${bad}줄이 형식에 맞지 않아요. 고치거나 지운 뒤 저장해 주세요`);return}}
     let ok=true;const seen=[];
     rows.forEach((r,i)=>{const nm=r.name.trim();
-      ok=fieldErr(`g${i}name`,!nm?'분류 이름을 입력해 주세요':exist.includes(nm)?'이미 있는 분류 이름이에요':seen.includes(nm)?'위 줄과 이름이 같아요':'')&&ok;seen.push(nm);
+      ok=fieldErr(`g${i}name`,!nm?'그룹 이름을 입력해 주세요':exist.includes(nm)?'이미 있는 그룹 이름이에요':seen.includes(nm)?'위 줄과 이름이 같아요':'')&&ok;seen.push(nm);
       if(canCnt){const k=r.cnt===''?0:+r.cnt;ok=fieldErr(`g${i}cnt`,Number.isInteger(k)&&k>=0?'':'0 이상의 숫자를 입력해 주세요')&&ok}
       if(r.acc){ok=fieldErr(`g${i}id`,r.idOk?'':'아이디 중복 확인을 해 주세요')&&ok;ok=fieldErr(`g${i}pw`,r.pw.length>=4?'':'비밀번호를 4자 이상 입력해 주세요')&&ok}});
     if(ok&&canCnt&&total()>pool){toast(`배정할 코드 합계(${total()}개)가 남은 미사용 코드(${pool}개)보다 많아요`);ok=false}
@@ -994,27 +994,27 @@ function openGroupAdd(lv,pid){
       src.splice(0,canCnt?+r.cnt||0:0).forEach(c=>{if(lv==1)c.g1=nid;else{c.g1=pid;c.g2=nid}});made=made||nid});
     const k=canCnt?total():0;
     closeDrawer();S.sel=rows.length==1?made:lv==2?pid:S.sel;render();
-    toast((rows.length==1?`'${rows[0].name.trim()}' 분류를 만들었어요`:`분류 ${rows.length}개를 만들었어요`)+(k?` · 코드 ${k}개 배정`:''))};
+    toast((rows.length==1?`'${rows[0].name.trim()}' 그룹을 만들었어요`:`그룹 ${rows.length}개를 만들었어요`)+(k?` · 코드 ${k}개 배정`:''))};
   draw();$('#g0name').focus();
 }
 function delGroup(id){
   const n=nodes()[id];
   C.forEach(c=>{if(n.lv==1&&c.g1==id){c.g1='';c.g2=''}if(n.lv==2&&c.g2==id)c.g2=''});
   if(n.lv==1)G.splice(G.findIndex(g=>g.id==id),1);else{const p=G.find(g=>g.id==n.parent);p.ch=p.ch.filter(c=>c.id!=id)}
-  if(S.sel==id)S.sel=n.parent||'all';render();toast(`'${n.name}' 분류를 삭제했어요`);
+  if(S.sel==id)S.sel=n.parent||'all';render();toast(`'${n.name}' 그룹을 삭제했어요`);
 }
 
 /* move */
 function openMove(list){
   const d=drawer('소속 변경',`선택한 검사코드 ${list.length}건`,`
     <div class="box"><table><thead><tr><th>검사코드</th><th>현재 소속</th><th>사용자</th></tr></thead><tbody>${list.slice(0,8).map(c=>`<tr><td class="mono">${esc(c.code)}</td><td>${c.g1?esc(orgLabel(c)):'<span class="dim">미지정</span>'}</td><td>${esc(c.name)||'<span class="dim">-</span>'}</td></tr>`).join('')}${list.length>8?`<tr><td colspan="3" class="dim">외 ${list.length-8}건</td></tr>`:''}</tbody></table></div>
-    <div class="fld"><label for="mv1">옮길 1차 분류<span class="req">*</span></label><select id="mv1"><option value="">선택해 주세요</option><option value="-">그룹 미지정 (분류 해제)</option>${G.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select></div>
-    <div class="fld"><label for="mv2">옮길 2차 분류</label><select id="mv2" disabled><option value="">1차 분류를 먼저 골라 주세요</option></select></div>
+    <div class="fld"><label for="mv1">옮길 1차 그룹<span class="req">*</span></label><select id="mv1"><option value="">선택해 주세요</option><option value="-">그룹 미지정 (소속 해제)</option>${G.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select></div>
+    <div class="fld"><label for="mv2">옮길 2차 그룹</label><select id="mv2" disabled><option value="">1차 그룹을 먼저 골라 주세요</option></select></div>
     <div class="help" style="font-size:12px;color:var(--faint)">변경 내역은 "변경 이력"에 남아요. 검사 결과는 그대로 유지돼요.</div>`,
     `<button class="btn" id="mvCancel">취소</button><button class="btn primary" id="mvGo">소속 변경</button>`);
-  $('#mv1').onchange=e=>{const g=G.find(x=>x.id==e.target.value);const s=$('#mv2');s.disabled=!g||!g.ch.length;s.innerHTML=g?`<option value="">${g.ch.length?'2차 분류 없이 '+esc(g.name)+'에 둠':'하위 분류 없음'}</option>`+g.ch.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join(''):'<option value="">1차 분류를 먼저 골라 주세요</option>';fieldErr('mv1','')};
+  $('#mv1').onchange=e=>{const g=G.find(x=>x.id==e.target.value);const s=$('#mv2');s.disabled=!g||!g.ch.length;s.innerHTML=g?`<option value="">${g.ch.length?'2차 그룹 없이 '+esc(g.name)+'에 둠':'하위 그룹 없음'}</option>`+g.ch.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join(''):'<option value="">1차 그룹을 먼저 골라 주세요</option>';fieldErr('mv1','')};
   $('#mvCancel').onclick=closeDrawer;
-  $('#mvGo').onclick=()=>{const v=$('#mv1').value;if(!fieldErr('mv1',v?'':'옮길 분류를 선택해 주세요'))return;
+  $('#mvGo').onclick=()=>{const v=$('#mv1').value;if(!fieldErr('mv1',v?'':'옮길 그룹을 선택해 주세요'))return;
     const g1=v=='-'?'':v,g2=$('#mv2').value;const tgt=g1?gName(g1)+(g2?' / '+gName(g2):''):'그룹 미지정';
     confirmDlg('소속을 변경할까요?',`검사코드 ${list.length}건을 '${tgt}'(으)로 옮겨요.`,'변경',()=>{list.forEach(c=>{c.g1=g1;c.g2=g2});S.chk.clear();closeDrawer();render();toast(`${list.length}건을 '${tgt}'(으)로 옮겼어요`)})};
 }
@@ -1100,17 +1100,17 @@ function seedDemo(){
 function resetDemo(){G.length=0;HIST.length=0;C=blankCodes()}
 const isInitial=()=>!G.length&&!HIST.length&&C.every(c=>c.st=='unused'&&!c.g1&&!c.sent);
 function syncDemoBtn(){const init=isInitial(),b=$('#demoBtn');b.textContent=init?'예시 데이터 채우기':'처음 상태로 되돌리기';
-  b.title=init?'검사중·완료 코드와 발송 이력이 있는 상태로 바꿔요':'분류 없음, 코드 18개 모두 미사용인 상태로 돌아가요'}
+  b.title=init?'검사중·완료 코드와 발송 이력이 있는 상태로 바꿔요':'그룹 없음, 코드 18개 모두 미사용인 상태로 돌아가요'}
 function applyDemo(on){
   on?seedDemo():resetDemo();
-  if(!on&&S.level!=9){S.level=9;$('#roleSel').value='9'} // 분류가 없어지면 담당자 미리보기는 선택할 수 없음
+  if(!on&&S.level!=9){S.level=9;$('#roleSel').value='9'} // 그룹이 없어지면 담당자 미리보기는 선택할 수 없음
   S.sel={9:'all',8:R1(),7:R2()}[S.level];S.chk.clear();S.tab='all';S.q='';$('#q').value='';S.fold.clear();
   S.guideOff=false;S.viewed=on;
   closeDrawer();closeDlg();render();
-  toast(on?'예시 데이터로 바꿨어요 · 분류 4개, 완료 8명, 검사중 2명':'처음 상태로 되돌렸어요');
+  toast(on?'예시 데이터로 바꿨어요 · 그룹 4개, 완료 8명, 검사중 2명':'처음 상태로 되돌렸어요');
 }
-// 되돌리기는 만든 분류·발송 이력과 저장된 내용을 지우므로 확인을 받음
-$('#demoBtn').onclick=()=>isInitial()?applyDemo(true):confirmDlg('처음 상태로 되돌릴까요?','만든 분류와 발송 이력을 모두 지우고, 검사코드 18개를 미사용으로 되돌려요.'+(DB.on?' 저장된 내용도 함께 지워져요.':''),'되돌리기',()=>applyDemo(false),'',true);
+// 되돌리기는 만든 그룹·발송 이력과 저장된 내용을 지우므로 확인을 받음
+$('#demoBtn').onclick=()=>isInitial()?applyDemo(true):confirmDlg('처음 상태로 되돌릴까요?','만든 그룹과 발송 이력을 모두 지우고, 검사코드 18개를 미사용으로 되돌려요.'+(DB.on?' 저장된 내용도 함께 지워져요.':''),'되돌리기',()=>applyDemo(false),'',true);
 
 /* ---------- 저장 (Supabase) ----------
    방문자마다 익명 로그인하고, RLS로 자기 행만 읽고 씀. 브라우저에는 publishable 키만 둠 (service_role 키 사용 금지).
@@ -1148,7 +1148,7 @@ function persist(){
   DB.busy=DB.busy.then(()=>dbWrite(JSON.parse(s))).then(()=>{if(DB.last==s)setSave('saved')})
     .catch(e=>{console.warn('[저장]',e);DB.last='';setSave('error',`저장하지 못했어요 (${e.message||e}) · 다음에 바꿀 때 다시 시도해요`)});
 }
-// 지금 상태를 통째로 맞춤: 있는 행은 upsert, 없어진 분류·이력은 삭제 (데이터가 작아서 단순하게)
+// 지금 상태를 통째로 맞춤: 있는 행은 upsert, 없어진 그룹·이력은 삭제 (데이터가 작아서 단순하게)
 async function dbWrite([g,c,h]){
   const sb=DB.sb,o=DB.uid,ok=r=>{if(r.error)throw r.error};
   const gr=[];g.forEach((a,i)=>{gr.push({id:a.id,owner:o,parent_id:null,name:a.name,mgr:a.mgr||'',ord:i});a.ch.forEach((b,j)=>gr.push({id:b.id,owner:o,parent_id:a.id,name:b.name,mgr:b.mgr||'',ord:j}))});
