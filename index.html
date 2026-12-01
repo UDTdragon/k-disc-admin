@@ -191,7 +191,12 @@ button.n-lead[aria-expanded=true]{transform:rotate(90deg)}
 .node.none.empty .n-name,.node.none.empty .n-count{color:var(--faint)}
 .node.none:not(.empty) .n-count{color:var(--fg)}
 .n-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:14.5px}
-.n-sub{grid-column:1/2;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--faint)}
+.n-sub{grid-column:1/2;display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;font-size:12px;color:var(--faint)}
+.n-sub>*{white-space:nowrap;flex:none} /* 좁아져도 낱말 중간에서 줄이 갈리지 않게, 넘치면 덩어리째 다음 줄로 */
+.n-name:has(.n-txt){display:flex;align-items:center;gap:6px}
+.n-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.n-kids{flex:none;font-size:11.5px;font-weight:600;color:var(--faint);background:var(--surface-2);border-radius:6px;padding:0 6px;line-height:18px}
+.node.on .n-kids{background:var(--surface);color:var(--accent)}
 .n-prog{width:44px;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
 .n-prog i{display:block;height:100%;background:var(--accent)}
 .n-count{font-size:13px;color:var(--muted);font-weight:600;grid-row:1/3;grid-column:2;font-variant-numeric:tabular-nums}
@@ -678,12 +683,12 @@ function nodeHTML(n,lv){
   const kids=n.ch&&n.ch.length?n.ch:null;
   const open=kids&&(!S.fold.has(n.id)||kids.some(c=>c.id==S.sel)); // 선택한 2차가 접힌 곳에 숨지 않도록
   const nd=nodes()[n.id],pool=canAssign(nd)?assignPool(nd).length:0; // 트리에 넘어오는 n에는 lv·parent가 없어 nodes()에서 다시 찾음
-  const sub=k.total?`<span class="n-prog" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="num">${k.done}/${k.total}</span><span class="sr-only">명 완료</span>`:`배정 전${pool?` · <button class="n-assign" data-assign="${n.id}" aria-label="${esc(n.name)}에 코드 배정">코드 배정</button>`:''}`;
+  const sub=k.total?`<span class="n-prog" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="num">${k.done}/${k.total}</span><span class="sr-only">명 완료</span>`:`<span>배정 전${pool?' ·':''}</span>${pool?`<button class="n-assign" data-assign="${n.id}" aria-label="${esc(n.name)}에 코드 배정">코드 배정</button>`:''}`;
   return `<li${lv==1?' class="grp"':''}><div class="node lv${lv}${isOn(n.id)?' on':''}" data-id="${n.id}" tabindex="0" role="button" aria-pressed="${isOn(n.id)}">
     ${!kids&&lv==1?`<span class="n-lead ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M1.75 4.25c0-.83.67-1.5 1.5-1.5h2.3l1.2 1.3h4c.83 0 1.5.67 1.5 1.5v4.7c0 .83-.67 1.5-1.5 1.5h-7.5c-.83 0-1.5-.67-1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></span>`:''}
     ${kids?`<button class="n-lead" data-fold="${n.id}" aria-expanded="${!!open}" aria-label="${esc(n.name)} 하위 그룹 ${open?'접기':'펼치기'}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}
-    <span class="n-name">${esc(n.name)}</span>
-    <span class="n-sub">${sub}${kids&&!open?` · 하위 ${kids.length}개`:''}</span>
+    <span class="n-name"><span class="n-txt">${esc(n.name)}</span>${kids&&!open?`<span class="n-kids">하위 ${kids.length}</span>`:''}</span>
+    <span class="n-sub">${sub}</span>
     <span class="n-count num">${k.total}</span>
     ${canManage(lv)?`<button class="icon-btn" data-menu="${n.id}" aria-label="${esc(n.name)} 관리">⋯</button>`:''}
   </div>${open?'<ul>'+kids.map(c=>nodeHTML(c,2)).join('')+'</ul>':''}</li>`;
