@@ -284,7 +284,26 @@ table{width:100%;border-collapse:collapse}
 .tel{font-size:12.5px;color:var(--faint);margin-left:8px}
 .sendc{font-size:13px;color:var(--muted)}
 .sendc.no{color:var(--warn-fg);font-weight:600}
-.sendc[title]{cursor:help}
+.sendc[data-pop]{cursor:help;border-radius:6px}
+.sendc[data-pop]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* 발송 내역 카드: 보낸 기록은 안내일 뿐, 코드는 처음 진입해 검사를 시작한 사람에게 연결됨 */
+.pop{position:fixed;z-index:55;width:min(320px,calc(100vw - 24px));background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-2);padding:14px 16px;display:flex;flex-direction:column;gap:10px;font-size:13px;color:var(--fg-2);pointer-events:none}
+.pop-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pop-h b{font-size:14px;color:var(--fg)}
+.pop-h span{color:var(--faint);font-variant-numeric:tabular-nums}
+.pop-st{margin:-4px 0 0;color:var(--muted)}
+.pop-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.pop-list li{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.pop-list .num{color:var(--muted);font-variant-numeric:tabular-nums}
+.pop-list .kind{font-size:11.5px;font-weight:600;border-radius:6px;padding:1px 6px;background:var(--surface-2);color:var(--fg-2)}
+.pop-list .to{font-weight:600;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pop-list .latest{font-size:11.5px;color:var(--accent);font-weight:600}
+.pop-note{margin:0;padding:10px 12px;border-radius:10px;background:var(--surface-2);color:var(--fg-2);line-height:1.55}
+.pop-note b{color:var(--fg)}
+.pop-warn{margin:-4px 0 0;padding:10px 12px;border-radius:10px;background:var(--warn-bg);color:var(--fg-2);line-height:1.55}
+.pop-warn b{color:var(--warn-fg)}
+.pop-more{margin:-4px 0 0;font-size:12px;color:var(--faint)}
+@media (prefers-reduced-motion:no-preference){.pop{animation:fade-in .12s var(--ease)}@keyframes fade-in{from{opacity:0}}}
 .sendc .multi{color:var(--warn-fg);font-weight:600} /* 받은 사람이 바뀐 적 있음: 모두 같은 코드로 검사 가능 */
 .list .sub{color:var(--faint);font-size:13px}
 .type{font-family:var(--mono);font-weight:500}
@@ -595,7 +614,7 @@ body.live .proto,body.live #changes{display:none!important} /* 운영 모드: �
           <tr><td>그룹별 "보기"</td><td>트리 노드 클릭</td><td>전체</td></tr>
           <tr><td>검색 · 초기화</td><td>목록 검색창, × 버튼으로 초기화</td><td>전체</td></tr>
           <tr><td>코드 일괄 발송 (발송 / 이력 / 재발송)</td><td>헤더 "검사코드 발송"(할 일 줄의 "보내기"도 같음) 패널의 발송·이력 탭. ① 발송 그룹 → ② 받을 사람 순서로 안내하고, 발송 수단·발송자 이름은 한 줄 요약으로 접어 둠. 그룹이 하나면 미리 선택 <span class="tag new">보완</span></td><td>전체</td></tr>
-          <tr><td>메일 · 알림톡 개별 발송, 최근발송 표시</td><td>미사용 행의 "발송" 버튼. 발송 정보는 "최근 발송 (알림톡) · 받은 사람 · 총 N회"(총 횟수는 2회부터, 받은 사람이 바뀐 적 있으면 주황), 마우스를 올리면 날짜·수단·받은 사람 내역 <span class="tag new">보완</span></td><td>전체</td></tr>
+          <tr><td>메일 · 알림톡 개별 발송, 최근발송 표시</td><td>미사용 행의 "발송" 버튼. 발송 정보는 "최근 발송 (알림톡) · 받은 사람 · 총 N회"(총 횟수는 2회부터, 받은 사람이 바뀐 적 있으면 주황), 마우스를 올리거나 누르면 발송 내역 카드(날짜·수단·받은 사람, "보낸 기록은 안내일 뿐 받은 사람에게 정해진 코드가 아님" 안내) <span class="tag new">보완</span></td><td>전체</td></tr>
           <tr><td>할당 취소</td><td>미사용 행 ⋯ 메뉴. 돌아갈 곳은 취소한 사람 기준: 아래 그룹의 코드는 나에게, 내 그룹이 가진 코드는 바로 위로 (총관리자 → 항상 회사, 1차 → 2차 코드는 1차로·자기 코드는 회사로, 2차 → 1차로). 확인창에 돌아갈 곳과 발송 여부 경고를 표시. 코드의 발송 표시는 초기화하고, 발송 이력에는 "할당 취소됨"으로 남김 <span class="tag new">보완</span></td><td>전체</td></tr>
           <tr><td>결과보기 (기본 / 상세)</td><td>완료 행의 "결과" 버튼 (기존 리포트 링크 그대로)</td><td>전체</td></tr>
           <tr><td>검사내역 엑셀다운</td><td>"내보내기" 메뉴</td><td>전체</td></tr>
@@ -624,6 +643,7 @@ body.live .proto,body.live #changes{display:none!important} /* 운영 모드: �
 </div>
 
 <div id="layer"></div>
+<div class="pop" id="sendPop" role="tooltip" hidden></div>
 
 <script>
 (function(){
@@ -788,8 +808,7 @@ const CELL={
   who:c=>c.name?`<span class="nm">${esc(c.name)}</span>${c.tel?`<small class="tel num">${esc(c.tel)}</small>`:''}`:dash,
   send:c=>{if(!c.sent)return '<span class="sendc no">발송 전</span>';
     const log=sendLog(c),n=Math.max(c.sent.n||1,log.length),people=new Set(log.map(x=>x.to)).size;
-    const tip=log.map(x=>`${x.d.slice(5)} ${KIND[x.t]} → ${x.to}`).join('\n')+(n>log.length?`\n(이전 발송 ${n-log.length}회는 내역 없음)`:'')+(people>1?`\n받은 사람이 ${people}명이에요. 모두 이 코드로 검사할 수 있어요.`:'');
-    return `<span class="sendc" title="${esc(tip)}">최근 발송 (${KIND[c.sent.t]}) · ${esc(c.sent.to)}${n>1?` · <span class="${people>1?'multi':''}">총 ${n}회</span>${people>1?`<span class="sr-only"> (받은 사람 ${people}명)</span>`:''}`:''}</span>`},
+    return `<span class="sendc" tabindex="0" data-pop="${c.uid}" aria-describedby="sendPop">최근 발송 (${KIND[c.sent.t]}) · ${esc(c.sent.to)}${n>1?` · <span class="${people>1?'multi':''}">총 ${n}회</span>${people>1?`<span class="sr-only"> (받은 사람 ${people}명)</span>`:''}`:''}</span>`},
   start:c=>c.date?`<span class="num">${esc(c.date)}</span>`:dash,
   type:c=>c.type?`<span class="type">${esc(c.type)}</span>`:dash,
   date:c=>c.date?`<span class="num">${esc(c.date)}</span>`:dash,
@@ -801,7 +820,7 @@ const COLS={
   ing:[['검사코드','code'],['그룹','org'],['사용자','who'],['시작일','start']],
   done:[['검사코드','code'],['그룹','org'],['사용자','who'],['유형','type'],['검사일','date']]};
 function renderMain(){
-  pruneChk();
+  pruneChk();if(popFor)hidePop(); // 표를 다시 그리면 열린 발송 내역 카드는 닫음
   const m=nodes();const n=m[S.sel];
   // 회사명은 빼고, 2차 그룹일 때만 상위 1차 그룹을 링크로 표시
   $('#crumb').innerHTML=n&&n.parent?`<a data-go="${n.parent}">${esc(gName(n.parent))}</a> ›`:'';$('#crumb').hidden=!(n&&n.parent);
@@ -861,7 +880,7 @@ function openMenu(anchor,items){
   const f=menuEl.querySelector('button:not(:disabled)');if(f)f.focus();
 }
 document.addEventListener('click',e=>{if(menuEl&&!menuEl.contains(e.target)&&!e.target.closest('[data-menu],[data-rmenu],#grpBtn,#exportBtn,#acctBtn'))closeMenu()});
-document.addEventListener('keydown',e=>{if(e.key=='Escape'){if(menuEl)closeMenu();else if($('.dlg'))closeDlg();else closeDrawer()}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){if(!$('#sendPop').hidden)hidePop();else if(menuEl)closeMenu();else if($('.dlg'))closeDlg();else closeDrawer()}});
 
 function nodeMenu(id,anchor){
   const n=nodes()[id];const used=scoped().filter(c=>inSel(c,id)&&c.st!='unused').length;
@@ -1212,6 +1231,32 @@ $('#crumb').addEventListener('click',e=>{const a=e.target.closest('[data-go]');i
 $('#tiles').addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){S.tab=t.dataset.tab;S.viewed=true;renderMain();renderBulk();renderTasks();$(`#tiles [data-tab="${S.tab}"]`).focus()}});
 $('#q').addEventListener('input',e=>{S.q=e.target.value;renderMain();renderBulk()});
 $('#qClear').onclick=()=>{S.q='';$('#q').value='';renderMain();$('#q').focus()};
+/* 발송 내역 카드 */
+function popHTML(c){
+  const log=sendLog(c),n=Math.max(c.sent.n||1,log.length),people=new Set(log.map(x=>x.to)).size,rec=log.slice().reverse();
+  return `<div class="pop-h"><b>발송 내역</b><span>총 ${n}회</span></div>
+    <p class="pop-st">아직 아무도 이 코드로 검사를 시작하지 않았어요</p>
+    <ul class="pop-list">${rec.map((x,i)=>`<li><span class="num">${esc(x.d.slice(5))}</span><span class="kind">${KIND[x.t]}</span><span class="to">${esc(x.to)}</span>${i==0?'<span class="latest">최근</span>':'<span></span>'}</li>`).join('')}</ul>
+    ${n>log.length?`<p class="pop-more">이전 발송 ${n-log.length}회는 내역이 없어요</p>`:''}
+    <p class="pop-note">안내로 보낸 기록이에요. 받은 사람에게 정해진 코드가 아니에요. 코드는 <b>처음 들어와 검사를 시작한 사람</b>에게 연결되고, 그 전까지는 누구든 쓸 수 있어요.</p>
+    ${people>1?`<p class="pop-warn"><b>${people}명에게 보냈어요.</b> 먼저 검사를 시작한 1명만 이 코드를 쓸 수 있어요. 모두 검사해야 한다면 다른 분께는 새 코드를 보내 주세요.</p>`:''}`;
+}
+let popFor=null,popT=0,popAt=0;
+function showPop(el){const c=C.find(x=>x.uid==+el.dataset.pop);if(!c||!c.sent)return;
+  const p=$('#sendPop');p.innerHTML=popHTML(c);if(p.hidden||popFor!=el)popAt=Date.now();p.hidden=false;popFor=el;
+  const r=el.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;
+  let left=Math.min(Math.max(12,r.left),innerWidth-w-12),top=r.bottom+8;
+  if(top+h>innerHeight-12&&r.top-h-8>12)top=r.top-h-8; // 아래 공간이 모자라면 위로
+  p.style.left=left+'px';p.style.top=top+'px'}
+function hidePop(){clearTimeout(popT);$('#sendPop').hidden=true;popFor=null}
+$('#rows').addEventListener('mouseover',e=>{const el=e.target.closest('[data-pop]');if(!el||el==popFor)return;clearTimeout(popT);popT=setTimeout(()=>showPop(el),150)});
+$('#rows').addEventListener('mouseout',e=>{const el=e.target.closest('[data-pop]');if(!el||el.contains(e.relatedTarget))return;clearTimeout(popT);if(document.activeElement!=el)hidePop()});
+$('#rows').addEventListener('focusin',e=>{const el=e.target.closest('[data-pop]');if(el)showPop(el)});
+$('#rows').addEventListener('focusout',e=>{if(e.target.closest('[data-pop]'))hidePop()});
+// 터치 기기: 누르면 열고, 다시 누르거나 바깥을 누르면 닫힘
+$('#rows').addEventListener('click',e=>{const el=e.target.closest('[data-pop]');if(!el)return;e.stopPropagation();popFor==el&&!$('#sendPop').hidden&&Date.now()-popAt>400?hidePop():showPop(el)}); // 같은 탭에서 포커스로 막 열린 경우는 닫지 않음
+document.addEventListener('click',e=>{if(popFor&&!e.target.closest('[data-pop]'))hidePop()});
+addEventListener('scroll',()=>{if(popFor)hidePop()},{passive:true});
 $('#rows').addEventListener('change',e=>{const c=e.target.closest('[data-chk]');if(!c)return;const u=+c.dataset.chk;c.checked?S.chk.add(u):S.chk.delete(u);renderMain();renderBulk()});
 $('#rows').addEventListener('click',e=>{const m=e.target.closest('[data-rmenu]');if(m){e.stopPropagation();rowMenu(+m.dataset.rmenu,m);return}
   const a=e.target.closest('[data-act]');if(!a)return;const c=C.find(x=>x.uid==+a.dataset.uid);
