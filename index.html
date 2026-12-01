@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
 <style>
-/* Layout: 회색 바탕 위 흰 카드 — 헤더 / 현황 카드 / [조직 트리 | 코드 목록] 2단, 아래에 개편 포인트 문서
+/* Layout: 회색 바탕 위 흰 카드 — 헤더 / 현황 카드 / [그룹 트리 | 코드 목록] 2단, 아래에 개편 포인트 문서
    Design: Toss Design System 시각 언어 — 무채색 cool grey + 단일 강조 블루, 공격적 라운드, 1px 헤어라인, 해요체 */
 :root{
   --bg:#F2F4F6; --surface:#FFFFFF; --surface-2:#F2F4F6; --surface-3:#F9FAFB; --line:#E5E8EB; --line-strong:#D1D6DB;
@@ -430,9 +430,9 @@ fieldset.step-b:disabled{opacity:.4}
   </section>
 
   <div class="cols">
-    <aside class="panel tree-panel" aria-label="조직">
+    <aside class="panel tree-panel" aria-label="그룹">
       <div class="tree-h">
-        <h2>조직 <span class="hint" tabindex="0" role="img" aria-label="분류를 고르면 오른쪽에 그 분류의 코드만 보여요" title="분류를 고르면 오른쪽에 그 분류의 코드만 보여요">?</span></h2>
+        <h2>그룹 <span class="hint" tabindex="0" role="img" aria-label="분류를 고르면 오른쪽에 그 분류의 코드만 보여요" title="분류를 고르면 오른쪽에 그 분류의 코드만 보여요">?</span></h2>
         <button class="btn sm" id="add1Btn">+ 1차 분류</button>
       </div>
       <ul class="tree" id="tree"></ul>
@@ -465,7 +465,7 @@ fieldset.step-b:disabled{opacity:.4}
         <table class="list">
           <thead><tr>
             <th class="c-chk"><input type="checkbox" id="chkAll" aria-label="현재 목록 전체 선택"></th>
-            <th>상태</th><th>검사코드</th><th>조직</th><th>사용자</th><th>연락처</th><th>유형</th><th>검사일</th><th class="c-act"></th>
+            <th>상태</th><th>검사코드</th><th>그룹</th><th>사용자</th><th>연락처</th><th>유형</th><th>검사일</th><th class="c-act"></th>
           </tr></thead>
           <tbody id="rows"></tbody>
         </table>
@@ -486,14 +486,14 @@ fieldset.step-b:disabled{opacity:.4}
     <div>
       <h3>무엇이 바뀌나</h3>
       <div class="changes">
-        <div class="chg"><h4>지표 용어를 하나로 통일</h4><dl class="ba"><dt>기존</dt><dd>상단의 "코드할당·사용자등록"과 그룹 표의 같은 라벨이 서로 다른 값을 보여줌 (할당 12 &lt; 사용자등록 13)</dd><dt>개편</dt><dd class="after">보유 = 미사용 + 검사중 + 완료. 조직 배정 여부는 "조직 미지정"으로 따로 표시</dd></dl></div>
-        <div class="chg"><h4>조직 트리 + 목록 2단 구조</h4><dl class="ba"><dt>기존</dt><dd>위쪽 그룹 표의 "보기"를 누르면 새로고침 후 아래 목록이 바뀜. 안내 문구가 필요했음</dd><dt>개편</dt><dd class="after">왼쪽 트리를 누르면 오른쪽 목록이 바로 바뀌고, 그룹 진행률이 트리에 같이 보임</dd></dl></div>
+        <div class="chg"><h4>지표 용어를 하나로 통일</h4><dl class="ba"><dt>기존</dt><dd>상단의 "코드할당·사용자등록"과 그룹 표의 같은 라벨이 서로 다른 값을 보여줌 (할당 12 &lt; 사용자등록 13)</dd><dt>개편</dt><dd class="after">보유 = 미사용 + 검사중 + 완료. 그룹 배정 여부는 "그룹 미지정"으로 따로 표시</dd></dl></div>
+        <div class="chg"><h4>그룹 트리 + 목록 2단 구조</h4><dl class="ba"><dt>기존</dt><dd>위쪽 그룹 표의 "보기"를 누르면 새로고침 후 아래 목록이 바뀜. 안내 문구가 필요했음</dd><dt>개편</dt><dd class="after">왼쪽 트리를 누르면 오른쪽 목록이 바로 바뀌고, 그룹 진행률이 트리에 같이 보임</dd></dl></div>
         <div class="chg"><h4>상태 탭과 상태 배지</h4><dl class="ba"><dt>기존</dt><dd>상태 열이 없어 버튼 모양이나 "~ 진행중" 문구로 짐작해야 함</dd><dt>개편</dt><dd class="after">전체/미사용/검사중/완료 탭과 색 배지. 미사용 코드에는 최근 발송 정보가 붙음</dd></dl></div>
         <div class="chg"><h4>선택은 하나로, 작업은 하단 바에서</h4><dl class="ba"><dt>기존</dt><dd>완료자만 체크 가능, 숨은 체크박스가 하나 더 있음. 리포트 버튼이 두 곳에 있음</dd><dt>개편</dt><dd class="after">모든 행을 선택할 수 있고, 선택한 상태에 맞는 작업(리포트·발송·소속 변경)만 하단 바에 켜짐</dd></dl></div>
         <div class="chg"><h4>행 버튼 정리, 위험 동작 분리</h4><dl class="ba"><dt>기존</dt><dd>수정·삭제·보기, 메일·알림톡·할당취소가 같은 모양으로 나란히 있음. 삭제 불가는 누른 뒤 alert로 안내</dd><dt>개편</dt><dd class="after">행마다 주 동작 1개 + ⋯ 메뉴. 삭제·할당 취소는 빨간색으로 분리하고, 못 하는 이유를 메뉴 안에 미리 표시</dd></dl></div>
         <div class="chg"><h4>모달 8개 → 우측 패널, alert → 필드 안내</h4><dl class="ba"><dt>기존</dt><dd>":: " 제목의 표 형식 모달, 검증 결과는 60여 개의 alert 창</dd><dt>개편</dt><dd class="after">목록을 보면서 쓸 수 있는 우측 패널. 오류는 해당 입력칸 아래에, 결과는 상단 알림으로 표시</dd></dl></div>
         <div class="chg"><h4>분류 추가 폼을 줄 단위로 나눔</h4><dl class="ba"><dt>기존</dt><dd>그룹 정보, 담당자 로그인 계정, 코드 지급이 한 표에 섞여 있음</dd><dt>개편</dt><dd class="after">한 줄에 분류 하나(이름·담당자·코드 수)를 두고 "+ 줄 추가"·붙여넣기로 여러 개를 한 번에 만듦. 담당자 계정은 줄마다 필요할 때만 펼침. 코드 수 합계를 남은 코드와 비교해 미리 보여줌</dd></dl></div>
-        <div class="chg"><h4>처음 쓰는 사람을 위한 시작하기 안내</h4><dl class="ba"><dt>기존</dt><dd>처음 들어와도 무엇부터 해야 하는지 안내가 없음</dd><dt>개편</dt><dd class="after">처음 들어오면 제목·탭·목록 대신 "검사코드 N개가 준비됐어요"와 할 일 순서(분류 만들기 › 코드 배정 › 발송)를 가로 흐름으로 보여 주고, 지금 할 단계에만 버튼을 둠. 왼쪽에서 전체나 분류를 고르거나 "목록 보기"를 누르면 목록이 펼쳐지고, 안내는 목록 위 한 줄 진행 표시로 줄어듦. 조직 미지정 항목은 1차 분류가 생긴 뒤에만 왼쪽에 표시. 끝낸 단계는 체크되고, 모두 끝내거나 닫으면 사라짐. 담당자 화면은 코드 확인 → 발송 두 단계. 저장 방식(다시 보지 않기)은 개발할 때 정함</dd></dl></div>
+        <div class="chg"><h4>처음 쓰는 사람을 위한 시작하기 안내</h4><dl class="ba"><dt>기존</dt><dd>처음 들어와도 무엇부터 해야 하는지 안내가 없음</dd><dt>개편</dt><dd class="after">처음 들어오면 제목·탭·목록 대신 "검사코드 N개가 준비됐어요"와 할 일 순서(분류 만들기 › 코드 배정 › 발송)를 가로 흐름으로 보여 주고, 지금 할 단계에만 버튼을 둠. 왼쪽에서 전체나 분류를 고르거나 "목록 보기"를 누르면 목록이 펼쳐지고, 안내는 목록 위 한 줄 진행 표시로 줄어듦. 그룹 미지정 항목은 1차 분류가 생긴 뒤에만 왼쪽에 표시. 끝낸 단계는 체크되고, 모두 끝내거나 닫으면 사라짐. 담당자 화면은 코드 확인 → 발송 두 단계. 저장 방식(다시 보지 않기)은 개발할 때 정함</dd></dl></div>
         <div class="chg"><h4>권한 범위를 화면에 표시</h4><dl class="ba"><dt>기존</dt><dd>레벨에 따라 버튼이 말없이 사라짐</dd><dt>개편</dt><dd class="after">우측 상단에 내 관리 범위를 표시 (권한 이름은 마우스를 올리면 표시, 위쪽 "권한별 화면 보기"로 확인 가능)</dd></dl></div>
       </div>
     </div>
@@ -504,9 +504,9 @@ fieldset.step-b:disabled{opacity:.4}
         <thead><tr><th>기존 기능</th><th>새 위치</th><th>권한</th></tr></thead>
         <tbody>
           <tr><td>관리정보수정 · 로그아웃</td><td>우측 상단 계정 메뉴</td><td>관리정보수정은 기업관리자</td></tr>
-          <tr><td>검사코드 현황 (5개 지표)</td><td>상단 현황 바: 보유 / 미사용 / 검사중 / 완료 + 조직 미지정</td><td>전체 (내 범위 기준)</td></tr>
+          <tr><td>검사코드 현황 (5개 지표)</td><td>상단 현황 바: 보유 / 미사용 / 검사중 / 완료 + 그룹 미지정</td><td>전체 (내 범위 기준)</td></tr>
           <tr><td>검사코드 추가요청</td><td>현황 바 오른쪽 보조 버튼</td><td>기업관리자</td></tr>
-          <tr><td>1차분류 추가</td><td>조직 트리 상단 "+ 1차 분류". 줄 추가·붙여넣기로 여러 개를 한 번에 추가 <span class="tag new">보완</span></td><td>기업관리자</td></tr>
+          <tr><td>1차분류 추가</td><td>그룹 트리 상단 "+ 1차 분류". 줄 추가·붙여넣기로 여러 개를 한 번에 추가 <span class="tag new">보완</span></td><td>기업관리자</td></tr>
           <tr><td>2차분류 추가 · 수정 · 삭제</td><td>트리 노드 ⋯ 메뉴, 목록 상단 "그룹 관리". 추가는 1차와 같은 여러 개 추가 방식 <span class="tag new">보완</span></td><td>기존 규칙 유지</td></tr>
           <tr><td>그룹별 "보기"</td><td>트리 노드 클릭</td><td>전체</td></tr>
           <tr><td>검색 · 초기화</td><td>목록 검색창, × 버튼으로 초기화</td><td>전체</td></tr>
@@ -515,7 +515,7 @@ fieldset.step-b:disabled{opacity:.4}
           <tr><td>할당 취소</td><td>미사용 행 ⋯ 메뉴. 돌아갈 곳은 취소한 사람 기준: 아래 그룹의 코드는 나에게, 내 그룹이 가진 코드는 바로 위로 (총관리자 → 항상 회사, 1차 → 2차 코드는 1차로·자기 코드는 회사로, 2차 → 1차로). 확인창에 돌아갈 곳과 발송 여부 경고를 표시. 코드의 발송 표시는 초기화하고, 발송 이력에는 "할당 취소됨"으로 남김 <span class="tag new">보완</span></td><td>전체</td></tr>
           <tr><td>결과보기 (기본 / 상세)</td><td>완료 행의 "결과" 버튼 (기존 리포트 링크 그대로)</td><td>전체</td></tr>
           <tr><td>검사내역 엑셀다운</td><td>"내보내기" 메뉴</td><td>전체</td></tr>
-          <tr><td>조직리포트 (전체)</td><td>"내보내기" 메뉴: 현재 보고 있는 조직 범위로 생성</td><td>전체</td></tr>
+          <tr><td>조직리포트 (전체)</td><td>"내보내기" 메뉴: 현재 보고 있는 범위(전체 또는 그룹)로 생성</td><td>전체</td></tr>
           <tr><td>조직리포트 (선택) · 선택 인원 패널</td><td>하단 일괄 작업 바</td><td>전체</td></tr>
           <tr><td>소속 일괄 변경 <span class="tag">현재 숨김</span></td><td>하단 일괄 작업 바 "소속 변경", 행 ⋯ 메뉴 <span class="tag new">다시 노출</span></td><td>기업관리자</td></tr>
           <tr><td>페이지 이동 (100건 고정)</td><td>목록 하단, 페이지당 건수 선택</td><td>전체</td></tr>
@@ -580,7 +580,7 @@ function guideSteps(){
   const sent=scoped().some(c=>c.sent)||(S.level==9&&HIST.length>0); // 담당자는 내 범위의 코드를 보낸 적이 있을 때만 완료
   const steps=S.level==9?[
     ['분류 만들기','팀·부서별로 그룹을 만들어요.',G.length>0,'add1','1차 분류 추가'],
-    ['코드 배정하기','분류를 만들 때 코드 수를 넣거나, 조직 미지정 코드를 골라 소속을 바꿔요.',C.some(c=>c.g1),'none','미지정 코드 보기'],
+    ['코드 배정하기','분류를 만들 때 코드 수를 넣거나, 그룹 미지정 코드를 골라 소속을 바꿔요.',C.some(c=>c.g1),'none','미지정 코드 보기'],
     ['검사코드 보내기','받을 사람을 등록하면 미사용 코드가 자동으로 짝지어져요.',sent,'send','검사코드 발송']
   ]:[
     ['내 코드 확인하기','왼쪽에서 분류를 고르거나 상태 탭을 누르면 코드를 나눠 볼 수 있어요.',!!S.viewed,'',''],
@@ -600,7 +600,7 @@ function renderGuide(){
   if(collapsed){
     intro.innerHTML=`<div><b class="intro-t">검사코드 ${cnt(scoped()).total}개가 준비됐어요</b><p>${steps.length}단계로 진행하면 코드를 그룹별로 나눠 보내고 결과를 모아 볼 수 있어요.</p></div>
       <ol class="flow">${steps.map(([t,d,ok,a,l],i)=>`<li class="${ok?'done':i==cur?'now':''}"${i==cur?' aria-current="step"':''}><span class="g-n" aria-hidden="true">${ok?'✓':i+1}</span><b>${t}</b>${ok?'<span class="sr-only"> (완료)</span>':''}<p>${d}</p>${i==cur&&a?`<button class="btn sm" data-g="${a}">${l}</button>`:''}</li>`).join('')}</ol>
-      <div class="intro-f"><span>코드 목록은 조직에서 <b>${S.level==9?esc(COMPANY)+' 전체':'분류'}</b>를 누르면 볼 수 있어요.</span><button class="btn sm" data-g="list">목록 보기</button></div>`;
+      <div class="intro-f"><span>코드 목록은 그룹에서 <b>${S.level==9?esc(COMPANY)+' 전체':'분류'}</b>를 누르면 볼 수 있어요.</span><button class="btn sm" data-g="list">목록 보기</button></div>`;
     return}
   // 한 줄 진행 표시: 지금 할 단계(첫 미완료)만 강조하고 그 단계의 버튼 하나만 보여 줌. 설명은 툴팁
   g.innerHTML=`<b>시작하기</b><ol class="g-steps">${steps.map(([t,d,ok],i)=>`<li class="${ok?'done':i==cur?'now':''}" title="${d}"${i==cur?' aria-current="step"':''}><span class="g-n" aria-hidden="true">${ok?'✓':i+1}</span>${t}${ok?'<span class="sr-only"> (완료)</span>':''}</li>`).join('')}</ol>
@@ -650,8 +650,8 @@ function renderTree(){
   const R=roots();
   if(R.length)h+=`<li class="tree-label" aria-hidden="true">분류 ${R.length}개</li>`+R.map(g=>nodeHTML(g,1)).join('');
   if(S.level==9&&!G.length&&S.guideOff)h+=`<li class="tree-empty">아직 분류가 없어요.<br>위의 <b>+ 1차 분류</b>로 첫 그룹을 만들면서 코드를 배정할 수 있어요.</li>`;
-  // 조직 미지정은 1차 분류가 생긴 뒤에만 표시 (처음에는 모든 코드가 미지정이라 전체와 같음)
-  if(S.level==9&&G.length){const n=C.filter(c=>!c.g1).length;h+=`${h.endsWith('tree-sep" aria-hidden="true"></li>')?'':'<li class="tree-sep" aria-hidden="true"></li>'}<li><div class="node none${n?'':' empty'}${isOn('none')?' on':''}" data-id="none" tabindex="0" role="button" aria-pressed="${isOn('none')}"><span class="n-lead" aria-hidden="true"><i></i></span><span class="n-name">조직 미지정</span><span class="n-sub">${n?'아직 조직에 배정하지 않은 코드':'모든 코드가 배정됐어요'}</span><span class="n-count num">${n}</span></div></li>`}
+  // 그룹 미지정은 1차 분류가 생긴 뒤에만 표시 (처음에는 모든 코드가 미지정이라 전체와 같음)
+  if(S.level==9&&G.length){const n=C.filter(c=>!c.g1).length;h+=`${h.endsWith('tree-sep" aria-hidden="true"></li>')?'':'<li class="tree-sep" aria-hidden="true"></li>'}<li><div class="node none${n?'':' empty'}${isOn('none')?' on':''}" data-id="none" tabindex="0" role="button" aria-pressed="${isOn('none')}"><span class="n-lead" aria-hidden="true"><i></i></span><span class="n-name">그룹 미지정</span><span class="n-sub">${n?'아직 그룹에 배정하지 않은 코드':'모든 코드가 배정됐어요'}</span><span class="n-count num">${n}</span></div></li>`}
   $('#tree').innerHTML=h.replace(/<li class="tree-sep" aria-hidden="true"><\/li>$/,''); // 아래에 아무것도 없을 때 남는 구분선 제거
 }
 function pruneChk(){const v=new Set(visible().map(c=>c.uid));let n=0;S.chk.forEach(u=>{if(!v.has(u)){S.chk.delete(u);n++}});return n}
@@ -660,14 +660,14 @@ function renderMain(){
   const m=nodes();const n=m[S.sel];
   // 회사명은 빼고, 2차 분류일 때만 상위 1차 분류를 링크로 표시
   $('#crumb').innerHTML=n&&n.parent?`<a data-go="${n.parent}">${esc(gName(n.parent))}</a> ›`:'';$('#crumb').hidden=!(n&&n.parent);
-  $('#mTitle').textContent=S.sel=='all'?COMPANY+' 전체':S.sel=='none'?'조직 미지정':n.name;
+  $('#mTitle').textContent=S.sel=='all'?COMPANY+' 전체':S.sel=='none'?'그룹 미지정':n.name;
   const k=cnt(selList());const pct=k.total?Math.round(k.done/k.total*100):0;
   $('#mMeta').innerHTML=(n?`<span>담당자 <b>${esc(n.mgr||'미지정')}</b></span>`:'')+`<span>코드 <b class="num">${k.total}</b>개</span><span>완료율 <b class="num">${pct}%</b></span>`+(n&&n.lv==1?`<span>하위 분류 <b>${n.ch.length}</b>개</span>`:'');
   $('#grpBtn').hidden=!n||!canManage(n.lv);
   const tabs=[['all','전체',k.total],['unused','미사용',k.unused],['ing','검사중',k.ing],['done','완료',k.done]];
   $('#tabs').innerHTML=tabs.map(([id,l,c])=>`<button class="tab${S.tab==id?' on':''}" role="tab" aria-selected="${S.tab==id}" data-tab="${id}">${l}<span class="c num">${c}</span></button>`).join('');
   const v=visible();
-  $('#rows').innerHTML=v.length?v.map(rowHTML).join(''):`<tr><td colspan="9" class="empty">${S.q?'"'+esc(S.q)+'"에 맞는 코드가 없어요. 검색어를 지우거나 다른 조직을 골라 주세요.':'이 조직에 해당하는 코드가 없어요.'}</td></tr>`;
+  $('#rows').innerHTML=v.length?v.map(rowHTML).join(''):`<tr><td colspan="9" class="empty">${S.q?'"'+esc(S.q)+'"에 맞는 코드가 없어요. 검색어를 지우거나 다른 그룹을 골라 주세요.':'이 그룹에 해당하는 코드가 없어요.'}</td></tr>`;
   $('#fCount').textContent=`총 ${v.length}건 · 1 / 1 페이지`;
   const all=v.length&&v.every(c=>S.chk.has(c.uid));$('#chkAll').checked=!!all;$('#chkAll').indeterminate=!all&&v.some(c=>S.chk.has(c.uid));
   $('#qClear').hidden=!S.q;
@@ -746,8 +746,8 @@ function rowMenu(uid,anchor){
 function closeDlg(){const d=$('.dlg');if(d){d.remove();$('.dlg-ov').remove()}}
 /* 할당 취소 규칙: 아래 그룹의 코드를 취소하면 취소한 사람에게, 내 그룹이 가진 코드를 취소하면 바로 위로 */
 function cancelTarget(c){
-  if(S.level==9)return {g1:'',g2:'',label:'조직 미지정 (회사)',own:false};
-  if(S.level==8)return c.g2?{g1:c.g1,g2:'',label:gName(c.g1),own:false}:{g1:'',g2:'',label:'조직 미지정 (회사)',own:true};
+  if(S.level==9)return {g1:'',g2:'',label:'그룹 미지정 (회사)',own:false};
+  if(S.level==8)return c.g2?{g1:c.g1,g2:'',label:gName(c.g1),own:false}:{g1:'',g2:'',label:'그룹 미지정 (회사)',own:true};
   return {g1:c.g1,g2:'',label:gName(c.g1),own:true};
 }
 function cancelAssign(c){
@@ -795,7 +795,7 @@ function histHTML(){
 function groupOptions(){
   const opts=[];const sc=scoped().filter(c=>c.st=='unused');
   const add=(v,l,list)=>opts.push({v,l,n:list.length});
-  if(S.level==9)add('|','조직 미지정 코드',sc.filter(c=>!c.g1));
+  if(S.level==9)add('|','그룹 미지정 코드',sc.filter(c=>!c.g1));
   roots().forEach(g=>{if(S.level>=8)add(g.id+'|',g.name,sc.filter(c=>c.g1==g.id&&!c.g2));g.ch.forEach(o=>add(g.id+'|'+o.id,g.name+' / '+o.name,sc.filter(c=>c.g2==o.id)))});
   return opts;
 }
@@ -805,7 +805,7 @@ function openSend(fixed,type){
   const opts=groupOptions().filter(o=>o.n);const only=opts.length==1?opts[0].v:'';
   const sendBody=`
     ${isFixed?typeFld+`<div class="callout">선택한 미사용 코드 <b>${fixed.length}건</b>을 각 수신자에게 보내요.</div>
-      <div class="sec">${fixed.map((c,i)=>`<div class="fld"><label for="fx${i}"><span class="mono">${esc(c.code)}</span> <span class="dim" style="font-weight:400">${c.g1?esc(orgLabel(c)):'조직 미지정'}</span></label><div class="row"><input id="fx${i}n" type="text" placeholder="수신자 이름" value="${c.sent?esc(c.sent.to):''}" class="grow" aria-label="수신자 이름"><input id="fx${i}" type="text" class="grow cont" placeholder="" aria-label="연락처"></div></div>`).join('')}</div>`:
+      <div class="sec">${fixed.map((c,i)=>`<div class="fld"><label for="fx${i}"><span class="mono">${esc(c.code)}</span> <span class="dim" style="font-weight:400">${c.g1?esc(orgLabel(c)):'그룹 미지정'}</span></label><div class="row"><input id="fx${i}n" type="text" placeholder="수신자 이름" value="${c.sent?esc(c.sent.to):''}" class="grow" aria-label="수신자 이름"><input id="fx${i}" type="text" class="grow cont" placeholder="" aria-label="연락처"></div></div>`).join('')}</div>`:
     `<div class="opt-sum"><span class="grow" id="sOptTxt"></span><button class="btn sm" id="sOptBtn" aria-expanded="false" aria-controls="sOptF">변경</button></div>
      <div id="sOptF" class="sec" hidden>${typeFld}
        <div class="fld"><label for="sSender">발송자 이름<span class="req">*</span></label><input id="sSender" type="text" value="${COMPANY}"><div class="help">메일·알림톡 본문에 표시돼요.</div></div></div>
@@ -917,7 +917,7 @@ function openGroup(mode,id){
       </div>
     </div>
     ${(lv==1&&S.level==9)||(lv==2&&S.level>=8)?`<div class="sec"><div class="sec-t">검사코드 배정</div>
-      <div class="fld"><label for="gCnt">${mode=='edit'?'추가로 배정할 코드 수':'배정할 코드 수'}</label><div class="row"><input id="gCnt" type="number" min="0" max="${pool}" value="0" style="width:120px"><span class="help" style="padding-top:10px">${lv==1?'조직 미지정':esc(parent?parent.name:'')} 미사용 코드 ${pool}개 중에서 배정</span></div></div></div>`:''}`,
+      <div class="fld"><label for="gCnt">${mode=='edit'?'추가로 배정할 코드 수':'배정할 코드 수'}</label><div class="row"><input id="gCnt" type="number" min="0" max="${pool}" value="0" style="width:120px"><span class="help" style="padding-top:10px">${lv==1?'그룹 미지정':esc(parent?parent.name:'')} 미사용 코드 ${pool}개 중에서 배정</span></div></div></div>`:''}`,
     `<button class="btn" id="gCancel">취소</button><button class="btn primary" id="gSave">저장</button>`);
   let idOk=!!(n&&n.mgr);
   $('#gAcc').onchange=e=>{$('#gAccF').hidden=!e.target.checked};
@@ -1018,14 +1018,14 @@ function delGroup(id){
 function openMove(list){
   const d=drawer('소속 변경',`선택한 검사코드 ${list.length}건`,`
     <div class="box"><table><thead><tr><th>검사코드</th><th>현재 소속</th><th>사용자</th></tr></thead><tbody>${list.slice(0,8).map(c=>`<tr><td class="mono">${esc(c.code)}</td><td>${c.g1?esc(orgLabel(c)):'<span class="dim">미지정</span>'}</td><td>${esc(c.name)||'<span class="dim">-</span>'}</td></tr>`).join('')}${list.length>8?`<tr><td colspan="3" class="dim">외 ${list.length-8}건</td></tr>`:''}</tbody></table></div>
-    <div class="fld"><label for="mv1">옮길 1차 분류<span class="req">*</span></label><select id="mv1"><option value="">선택해 주세요</option><option value="-">조직 미지정 (분류 해제)</option>${G.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select></div>
+    <div class="fld"><label for="mv1">옮길 1차 분류<span class="req">*</span></label><select id="mv1"><option value="">선택해 주세요</option><option value="-">그룹 미지정 (분류 해제)</option>${G.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select></div>
     <div class="fld"><label for="mv2">옮길 2차 분류</label><select id="mv2" disabled><option value="">1차 분류를 먼저 골라 주세요</option></select></div>
     <div class="help" style="font-size:12px;color:var(--faint)">변경 내역은 "변경 이력"에 남아요. 검사 결과는 그대로 유지돼요.</div>`,
     `<button class="btn" id="mvCancel">취소</button><button class="btn primary" id="mvGo">소속 변경</button>`);
   $('#mv1').onchange=e=>{const g=G.find(x=>x.id==e.target.value);const s=$('#mv2');s.disabled=!g||!g.ch.length;s.innerHTML=g?`<option value="">${g.ch.length?'2차 분류 없이 '+esc(g.name)+'에 둠':'하위 분류 없음'}</option>`+g.ch.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join(''):'<option value="">1차 분류를 먼저 골라 주세요</option>';fieldErr('mv1','')};
   $('#mvCancel').onclick=closeDrawer;
   $('#mvGo').onclick=()=>{const v=$('#mv1').value;if(!fieldErr('mv1',v?'':'옮길 분류를 선택해 주세요'))return;
-    const g1=v=='-'?'':v,g2=$('#mv2').value;const tgt=g1?gName(g1)+(g2?' / '+gName(g2):''):'조직 미지정';
+    const g1=v=='-'?'':v,g2=$('#mv2').value;const tgt=g1?gName(g1)+(g2?' / '+gName(g2):''):'그룹 미지정';
     confirmDlg('소속을 변경할까요?',`검사코드 ${list.length}건을 '${tgt}'(으)로 옮겨요.`,'변경',()=>{list.forEach(c=>{c.g1=g1;c.g2=g2});S.chk.clear();closeDrawer();render();toast(`${list.length}건을 '${tgt}'(으)로 옮겼어요`)})};
 }
 
