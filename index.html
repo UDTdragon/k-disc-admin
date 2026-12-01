@@ -316,7 +316,7 @@ table{width:100%;border-collapse:collapse}
 .list-f select{height:32px;border:0;border-radius:10px;background:var(--surface-2);padding:0 8px;font-size:13px}
 
 /* bulk action bar */
-.bulk{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--toast-bg);color:var(--toast-fg);padding:10px 10px 10px 20px;border-radius:20px;box-shadow:var(--shadow-toast);max-width:calc(100% - 32px)}
+.bulk{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--toast-bg);color:var(--toast-fg);padding:10px 10px 10px 20px;border-radius:20px;box-shadow:var(--shadow-toast);max-width:calc(100% - 32px)}
 .bulk .cnt{font-weight:700;margin-right:6px}
 .bulk .btn{background:rgba(255,255,255,.12);color:var(--toast-fg)}
 .bulk .btn:hover{background:rgba(255,255,255,.2)}
@@ -324,7 +324,7 @@ table{width:100%;border-collapse:collapse}
 .bulk .btn.main{background:#fff;color:#191F28}
 .bulk .btn.main:hover{background:#E5E8EB}
 .bulk .btn.main:disabled{background:rgba(255,255,255,.12);color:var(--toast-fg)}
-.bulk .hint{font-size:12px;opacity:.7}
+.bulk .bulk-note{font-size:12.5px;opacity:.75;white-space:nowrap;padding:0 8px 0 4px} /* .hint(물음표 동그라미)와 이름이 겹치지 않게 */
 
 /* menu (trigger 근처에 펼침) */
 .menu{position:absolute;z-index:50;min-width:200px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-2);padding:6px}
@@ -895,7 +895,7 @@ function renderBulk(){
     <button class="btn sm" id="bSend" ${k.unused?'':'disabled'}>발송 (미사용 ${k.unused}건)</button>
     ${S.level==9?'<button class="btn sm" id="bMove">소속 변경</button>':''}
     <button class="btn sm" id="bClear">선택 해제</button>
-    ${k.done&&k.done<sel.length?`<span class="hint">리포트에는 완료 인원만 포함돼요</span>`:''}`;
+    ${k.done&&k.done<sel.length?`<span class="bulk-note">리포트에는 완료 인원만 포함돼요</span>`:''}`;
   $('#bReport').onclick=()=>toast(`선택한 완료 인원 ${k.done}명으로 조직리포트를 새 탭에서 열어요`);
   $('#bSend').onclick=()=>openSend(sel.filter(c=>c.st=='unused'));
   if($('#bMove'))$('#bMove').onclick=()=>openMove(sel);
