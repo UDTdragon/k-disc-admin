@@ -285,7 +285,7 @@ table{width:100%;border-collapse:collapse}
 .p-done{color:var(--st-done);background:var(--st-done-bg)}
 .tel{font-size:12.5px;color:var(--faint);margin-left:8px}
 .sendc{font-size:13px;color:var(--muted)}
-.sendc.no{color:var(--warn-fg);font-weight:600}
+.sendc.no{color:var(--muted);font-weight:600} /* 미발송: 회색 (주황은 그룹 미지정 전용) */
 .sendc[data-pop]{cursor:help;border-radius:6px}
 .sendc[data-pop]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* 발송 내역 카드: 보낸 기록은 안내일 뿐, 코드는 처음 진입해 검사를 시작한 사람에게 연결됨 */
@@ -615,7 +615,7 @@ body.live .proto,body.live #changes{display:none!important} /* 운영 모드: �
       <div class="changes">
         <div class="chg"><h4>지표 용어를 하나로 통일</h4><dl class="ba"><dt>기존</dt><dd>상단의 "코드할당·사용자등록"과 그룹 표의 같은 라벨이 서로 다른 값을 보여줌 (할당 12 &lt; 사용자등록 13)</dd><dt>개편</dt><dd class="after">보유 = 미사용 + 검사중 + 완료. 숫자는 목록 위 상태 칸 한 곳에만 두고 고른 그룹 기준으로 보여 줌. 그룹 배정 여부는 "그룹 미지정"으로 따로 표시</dd></dl></div>
         <div class="chg"><h4>그룹 트리 + 목록 2단 구조</h4><dl class="ba"><dt>기존</dt><dd>위쪽 그룹 표의 "보기"를 누르면 새로고침 후 아래 목록이 바뀜. 안내 문구가 필요했음</dd><dt>개편</dt><dd class="after">왼쪽 트리를 누르면 오른쪽 목록이 바로 바뀌고, 그룹 진행률이 트리에 같이 보임</dd></dl></div>
-        <div class="chg"><h4>숫자 대신 할 일</h4><dl class="ba"><dt>기존</dt><dd>상단 지표 5개가 숫자만 보여 줌. 무엇을 해야 하는지는 직접 찾아야 함</dd><dt>개편</dt><dd class="after">상단 할 일 줄에 발송 전 코드·검사중 인원·그룹 미지정 코드만 바로 가는 버튼(보내기·목록 보기·배정하기)과 함께 표시. 할 일이 없으면 한 줄로 줄어듦</dd></dl></div>
+        <div class="chg"><h4>숫자 대신 할 일</h4><dl class="ba"><dt>기존</dt><dd>상단 지표 5개가 숫자만 보여 줌. 무엇을 해야 하는지는 직접 찾아야 함</dd><dt>개편</dt><dd class="after">상단 할 일 줄에 미발송 코드·검사중 인원·그룹 미지정 코드만 바로 가는 버튼(보내기·목록 보기·배정하기)과 함께 표시. 할 일이 없으면 한 줄로 줄어듦</dd></dl></div>
         <div class="chg"><h4>상태 칸 = 상태 탭, 상태별 표</h4><dl class="ba"><dt>기존</dt><dd>상태 열이 없어 버튼 모양이나 "~ 진행중" 문구로 짐작해야 함. 미사용 코드는 사용자·연락처·유형·검사일 열이 모두 비어 있음</dd><dt>개편</dt><dd class="after">목록 위 전체/미사용/검사중/완료 칸이 현황이자 탭. 누른 상태에 맞춰 표의 열이 바뀜(미사용은 발송 상태, 검사중은 시작일, 완료는 유형·검사일). 사용자와 연락처는 한 칸에 모아 행 높이를 줄임</dd></dl></div>
         <div class="chg"><h4>선택은 하나로, 작업은 하단 바에서</h4><dl class="ba"><dt>기존</dt><dd>완료자만 체크 가능, 숨은 체크박스가 하나 더 있음. 리포트 버튼이 두 곳에 있음</dd><dt>개편</dt><dd class="after">모든 행을 선택할 수 있고, 선택한 상태에 맞는 작업(리포트·발송·소속 변경)만 하단 바에 켜짐</dd></dl></div>
         <div class="chg"><h4>행 버튼 정리, 위험 동작 분리</h4><dl class="ba"><dt>기존</dt><dd>수정·삭제·보기, 메일·알림톡·할당취소가 같은 모양으로 나란히 있음. 삭제 불가는 누른 뒤 alert로 안내</dd><dt>개편</dt><dd class="after">행마다 주 동작 1개 + ⋯ 메뉴. 삭제·할당 취소는 빨간색으로 분리하고, 못 하는 이유를 메뉴 안에 미리 표시</dd></dl></div>
@@ -635,7 +635,7 @@ body.live .proto,body.live #changes{display:none!important} /* 운영 모드: �
         <tbody>
           <tr><td>로그인 (이메일 · 비밀번호)</td><td>새 로그인 화면: 아이디(이메일)·비밀번호, 오류는 입력칸 아래 안내, 비밀번호 보기·Caps Lock 안내. 로그인 처리는 기존 것을 그대로 씀 <span class="tag new">보완</span></td><td>전체</td></tr>
           <tr><td>관리정보수정 · 로그아웃</td><td>우측 상단 계정 메뉴 (로그아웃하면 로그인 화면으로)</td><td>관리정보수정은 기업관리자</td></tr>
-          <tr><td>검사코드 현황 (5개 지표)</td><td>목록 위 상태 칸: 전체(보유) / 미사용 / 검사중 / 완료, 고른 그룹 기준. 상단 할 일 줄에 발송 전 · 검사중 · 그룹 미지정 <span class="tag new">보완</span></td><td>전체 (내 범위 기준)</td></tr>
+          <tr><td>검사코드 현황 (5개 지표)</td><td>목록 위 상태 칸: 전체(보유) / 미사용 / 검사중 / 완료, 고른 그룹 기준. 상단 할 일 줄에 미발송 · 검사중 · 그룹 미지정 <span class="tag new">보완</span></td><td>전체 (내 범위 기준)</td></tr>
           <tr><td>검사코드 추가요청</td><td>헤더 오른쪽 보조 버튼</td><td>기업관리자</td></tr>
           <tr><td>1차분류 추가</td><td>그룹 트리 상단 "+ 1차 그룹". 줄 추가·붙여넣기로 여러 개를 한 번에 추가 <span class="tag new">보완</span></td><td>기업관리자</td></tr>
           <tr><td>2차분류 추가 · 수정 · 삭제</td><td>트리 노드 ⋯ 메뉴, 목록 상단 "그룹 관리". 추가는 1차와 같은 여러 개 추가 방식 <span class="tag new">보완</span></td><td>기존 규칙 유지</td></tr>
@@ -749,7 +749,7 @@ function renderTasks(){
   const ing=sc.filter(c=>c.st=='ing').length;
   const none=S.level==9&&G.length?C.filter(c=>!c.g1).length:0;
   const item=(col,txt,n,unit,act,lab)=>`<span class="t-item"><i class="dot" style="background:${col}" aria-hidden="true"></i>${txt} <b>${n}${unit}</b><button class="btn sm" data-t="${act}">${lab}</button></span>`;
-  const items=(notSent?item('var(--warn)','발송 전 코드',notSent,'개','send','보내기'):'')+(ing?item('var(--st-ing)','검사중',ing,'명','ing','목록 보기'):'')+(none?item('var(--st-unused-bar)','그룹 미지정 코드',none,'개','none','배정하기'):'');
+  const items=(notSent?item('var(--st-unused-bar)','미발송 코드',notSent,'개','send','보내기'):'')+(ing?item('var(--st-ing)','검사중',ing,'명','ing','목록 보기'):'')+(none?item('var(--warn)','그룹 미지정 코드',none,'개','none','배정하기'):'');
   el.setAttribute('aria-label','할 일');
   el.innerHTML=`<b class="t-title">할 일</b>${items||'<span class="t-ok">지금 처리할 일이 없어요</span>'}<span class="t-sp"></span><span class="t-sum">완료 ${k.done}/${k.total}명 · ${pctOf(k)}%</span>`;
 }
@@ -842,7 +842,7 @@ const CELL={
   org:c=>{if(!c.g1)return '<span class="sr-only">그룹 미지정</span>'; /* 화면에는 빈칸, 화면 낭독기에는 "그룹 미지정" */const a=gName(c.g1),b=c.g2?gName(c.g2):'',full=esc(orgLabel(c));
     return b?`<span class="org two" title="${full}"><small>${esc(a)}</small><span>${esc(b)}</span></span>`:`<span class="org" title="${full}">${esc(a)}</span>`},
   who:c=>c.name?`<span class="nm">${esc(c.name)}</span>${c.tel?`<small class="tel num">${esc(c.tel)}</small>`:''}`:dash,
-  send:c=>{if(!c.sent)return '<span class="sendc no">발송 전</span>';
+  send:c=>{if(!c.sent)return '<span class="sendc no">미발송</span>';
     const log=sendLog(c),n=Math.max(c.sent.n||1,log.length),people=new Set(log.map(x=>x.to)).size;
     return `<span class="sendc" tabindex="0" data-pop="${c.uid}" aria-describedby="sendPop">최근 발송 (${KIND[c.sent.t]}) · ${esc(c.sent.to)}${n>1?` · <span class="${people>1?'multi':''}">총 ${n}회</span>${people>1?`<span class="sr-only"> (받은 사람 ${people}명)</span>`:''}`:''}</span>`},
   start:c=>c.date?`<span class="num">${esc(c.date)}</span>`:dash,
@@ -1075,7 +1075,7 @@ function openSend(fixed,type){
     if(!recips.length){toast('수신자를 1명 이상 등록해 주세요');ok=false}
     if(!ok)return;
     const [g1,g2]=$('#sGroup').value.split('|');
-    // 발송 전 코드를 먼저 쓰고, 이미 보낸 적 있는 코드는 마지막에 씀 (한 코드를 두 사람이 쓰는 일을 줄이기 위해)
+    // 미발송 코드를 먼저 쓰고, 이미 보낸 적 있는 코드는 마지막에 씀 (한 코드를 두 사람이 쓰는 일을 줄이기 위해)
     const ever=c=>!!c.sent||HIST.some(h=>h.codes.includes(c.code)); // 할당 취소로 발송 표시가 지워진 코드도 포함
     const pool=C.filter(c=>c.st=='unused'&&inScope(c)&&c.g1==(g1||'')&&c.g2==(g2||'')).sort((a,b)=>ever(a)-ever(b));
     const typed=[];
