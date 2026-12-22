@@ -286,12 +286,14 @@ table{width:100%;border-collapse:collapse}
 .tel{font-size:12.5px;color:var(--faint);margin-left:8px}
 .sendc{font-size:13px;color:var(--muted)}
 .sendc.no{color:var(--muted);font-weight:600} /* 미발송: 회색 (주황은 그룹 미지정 전용) */
-.sendc[data-pop]{cursor:help;border-radius:6px}
+.sendc[data-pop]{cursor:help;border-radius:6px;display:inline-block;color:var(--fg-2);line-height:1.4}
+.sendc small{display:block;font-size:12px;color:var(--muted)} /* 두 줄: 위 최근 발송 수단, 아래 받은 사람·총 횟수 (긴 문구가 발송 버튼에 가리지 않게) */
 .sendc[data-pop]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* 발송 내역 카드: 보낸 기록은 안내일 뿐, 코드는 처음 진입해 검사를 시작한 사람에게 연결됨 */
 .pop{position:fixed;z-index:55;width:min(320px,calc(100vw - 24px));background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-2);padding:14px 16px;display:flex;flex-direction:column;gap:10px;font-size:13px;color:var(--fg-2);pointer-events:none}
 .pop-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .pop-h b{font-size:14px;color:var(--fg)}
+.pop-h span b{font-size:inherit;color:var(--fg-2)}
 .pop-h span{color:var(--faint);font-variant-numeric:tabular-nums}
 .pop-st{margin:-4px 0 0;color:var(--muted)}
 .pop-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
@@ -316,8 +318,17 @@ table{width:100%;border-collapse:collapse}
 .list-f select{height:32px;border:0;border-radius:10px;background:var(--surface-2);padding:0 8px;font-size:13px}
 
 /* bulk action bar */
-.bulk{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--toast-bg);color:var(--toast-fg);padding:10px 10px 10px 20px;border-radius:20px;box-shadow:var(--shadow-toast);max-width:calc(100% - 32px)}
-.bulk .cnt{font-weight:700;margin-right:6px}
+.bulk{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--toast-bg);color:var(--toast-fg);padding:10px;border-radius:20px;box-shadow:var(--shadow-toast);max-width:calc(100% - 32px)}
+.bulk .cnt{font-weight:700;margin-right:2px;display:inline-flex;align-items:center;gap:6px}
+/* 선택 목록: 하단 바 위로 펼침. 표의 체크 칸을 가리지 않게 오른쪽에 맞춤 */
+.picks{position:absolute;right:0;bottom:calc(100% + 8px);width:min(360px,100%);background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-2);padding:16px 8px 8px}
+.pk-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 12px 8px;font-size:13px;color:var(--muted)}
+.pk-h b{font-size:15px;color:var(--fg)}
+.pk-list{list-style:none;margin:0;padding:0;max-height:min(320px,45vh);overflow:auto;overscroll-behavior:contain}
+.pk-list li{display:flex;align-items:center;gap:10px;padding:6px 4px 6px 12px}
+.pk-m{flex:1;min-width:0;display:flex;flex-direction:column}
+.pk-m b{font-size:14px;font-weight:600}
+.pk-m small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bulk .btn{background:rgba(255,255,255,.12);color:var(--toast-fg)}
 .bulk .btn:hover{background:rgba(255,255,255,.2)}
 /* 하단 바의 주 버튼은 흰색 채움 (파란 채움은 상단 "검사코드 발송" 하나만) */
@@ -529,7 +540,7 @@ body.live .proto,body.live #changes{display:none!important} /* 운영 모드: �
   <details class="proto">
     <summary><b>개편안 프로토타입</b><span class="proto-s">권한별 화면 보기 · 처음 상태 · 개편 포인트</span><span class="save-st" id="saveSt" data-st="loading" role="status">불러오는 중…</span></summary>
     <div class="proto-b">
-    <span>실제로 눌러볼 수 있어요. 네오아이즈 실제 그룹 구성과 검사코드 13개(모두 미사용)로 시작해요. 바꾼 내용은 이 브라우저에 저장돼 새로고침해도 남고, 다른 사람과는 섞이지 않아요.</span>
+    <span>실제로 눌러볼 수 있어요. 네오아이즈 실제 그룹 구성과 검사코드 18개(완료 13 · 미사용 5)로 시작해요. 바꾼 내용은 이 브라우저에 저장돼 새로고침해도 남고, 다른 사람과는 섞이지 않아요.</span>
     <span style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
       <label for="roleSel">권한별 화면 보기
         <select id="roleSel">
@@ -644,12 +655,12 @@ body.live .proto,body.live #changes{display:none!important} /* 운영 모드: �
           <tr><td>검색 · 초기화</td><td>목록 검색창, × 버튼으로 초기화</td><td>전체</td></tr>
           <tr><td>코드 일괄 발송 (발송 / 이력 / 재발송)</td><td>헤더 "검사코드 발송"(할 일 줄의 "보내기"도 같음) 패널의 발송·이력 탭. ① 발송 그룹 → ② 받을 사람 순서로 안내하고, 발송 수단·발송자 이름은 한 줄 요약으로 접어 둠. 그룹이 하나면 미리 선택 <span class="tag new">보완</span></td><td>전체</td></tr>
           <tr><td>선택 인원 발송</td><td>행을 골라 하단 바 "발송": 한 줄에 한 사람(코드·그룹 | 이름 | 연락처 | 빼기) 표, 엑셀 붙여넣기로 빈 줄부터 채움, 입력한 사람에게만 보내고 빈 줄은 건너뜀("N명에게 보내기"), 예전 받은 사람은 "최근 ○○" 글씨로만 보여 주고 누르면 채움 <span class="tag new">보완</span></td><td>전체</td></tr>
-          <tr><td>메일 · 알림톡 개별 발송, 최근발송 표시</td><td>미사용 행의 "발송" 버튼. 발송 정보는 "최근 발송 (알림톡) · 받은 사람 · 총 N회"(총 횟수는 2회부터, 받은 사람이 바뀐 적 있으면 주황), 마우스를 올리거나 누르면 발송 내역 카드(날짜·수단·받은 사람, "보낸 기록은 안내일 뿐 받은 사람에게 정해진 코드가 아님" 안내) <span class="tag new">보완</span></td><td>전체</td></tr>
+          <tr><td>메일 · 알림톡 개별 발송, 최근발송 표시</td><td>미사용 행의 "발송" 버튼. 발송 정보는 "최근 발송 (알림톡) · 받은 사람 · 총 N회"(총 횟수는 2회부터, 받은 사람이 바뀐 적 있으면 주황), 마우스를 올리거나 누르면 발송 내역 카드(수단별 횟수와 날짜·수단·받은 사람, "보낸 기록은 안내일 뿐 받은 사람에게 정해진 코드가 아님" 안내) <span class="tag new">보완</span></td><td>전체</td></tr>
           <tr><td>할당 취소</td><td>미사용 행 ⋯ 메뉴. 돌아갈 곳은 취소한 사람 기준: 아래 그룹의 코드는 나에게, 내 그룹이 가진 코드는 바로 위로 (총관리자 → 항상 회사, 1차 → 2차 코드는 1차로·자기 코드는 회사로, 2차 → 1차로). 확인창에 돌아갈 곳과 발송 여부 경고를 표시. 코드의 발송 표시는 초기화하고, 발송 이력에는 "할당 취소됨"으로 남김 <span class="tag new">보완</span></td><td>전체</td></tr>
           <tr><td>결과보기 (기본 / 상세)</td><td>완료 행의 "결과" 버튼 (기존 리포트 링크 그대로)</td><td>전체</td></tr>
           <tr><td>검사내역 엑셀다운</td><td>"내보내기" 메뉴</td><td>전체</td></tr>
           <tr><td>조직리포트 (전체)</td><td>"내보내기" 메뉴: 현재 보고 있는 범위(전체 또는 그룹)로 생성</td><td>전체</td></tr>
-          <tr><td>조직리포트 (선택) · 선택 인원 패널</td><td>하단 일괄 작업 바</td><td>전체</td></tr>
+          <tr><td>조직리포트 (선택) · 선택 인원 패널</td><td>하단 일괄 작업 바. "N건 선택"을 누르면 고른 사람 목록이 펼쳐지고 한 명씩 뺄 수 있음 <span class="tag new">보완</span></td><td>전체</td></tr>
           <tr><td>소속 일괄 변경 <span class="tag">현재 숨김</span></td><td>하단 일괄 작업 바 "소속 변경", 행 ⋯ 메뉴 <span class="tag new">다시 노출</span></td><td>기업관리자</td></tr>
           <tr><td>페이지 이동 (100건 고정)</td><td>목록 하단, 페이지당 건수 선택</td><td>전체</td></tr>
         </tbody>
@@ -678,10 +689,11 @@ body.live .proto,body.live #changes{display:none!important} /* 운영 모드: �
 <script>
 (function(){
 const COMPANY='네오아이즈';
-/* 시작 상태: 네오아이즈 실제 그룹 구성과 검사코드 13개(모두 미사용, 그룹 배정은 실제대로). seedNeo()가 채움 */
+/* 시작 상태: 네오아이즈 실제 그룹 구성과 검사코드 18개(완료 13 · 미사용 5, 그룹 배정은 실제대로). seedNeo()가 채움 */
 const G=[];
 const raw=['1WGS-79RO-R5A2','1WGW-BEW6-K2OP','1WH7-8ORW-V7IZ','1WH9-X5M2-1KWU','1WHJ-V8ZC-5OIR','1WHL-HE2Q-NOSR','1WHL-YGBR-3DAK',
- '1WHN-BVZZ-RBUA','27S6-DUPJ-RZ3R','27SQ-YPUP-0VD7','27SR-CKAT-5UTS','27SR-IJFD-TSU2','27SW-KM17-4D2H'];
+ '1WHN-BVZZ-RBUA','27S6-DUPJ-RZ3R','27SQ-YPUP-0VD7','27SR-CKAT-5UTS','27SR-IJFD-TSU2','27SW-KM17-4D2H',
+ '2FLO-ILED-CLJP','2FM2-OI5M-P8GI','2FM3-1CBN-4PML','2FM4-RJZY-QIKQ','2FMJ-Q3VO-JA13'];
 let C=raw.map((code,i)=>({uid:i+1,code,g1:'',g2:'',st:'unused',name:'',tel:'',type:'',date:'',sent:null})); // 시작할 때 seedNeo()로 네오아이즈 구성을 채움
 /* 권한 미리보기: 첫 번째 1차 그룹과 그 첫 번째 2차 그룹의 담당자로 봄 */
 const R1=()=>G[0]?G[0].id:'';
@@ -691,6 +703,7 @@ const S={level:9,sel:'all',tab:'all',q:'',chk:new Set(),fold:new Set()};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ST={unused:'미사용',ing:'검사중',done:'완료'};
+const nowStr=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}.${z(d.getMonth()+1)}.${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 
 function nodes(){const m={};G.forEach(a=>{m[a.id]={...a,lv:1,parent:null};a.ch.forEach(b=>{m[b.id]={...b,lv:2,parent:a.id}})});return m}
@@ -836,7 +849,13 @@ const typeHTML=t=>{const L=String(t).toUpperCase().split('').filter(x=>DISC[x]);
   return `<span class="type" title="${name}">${L.length?L.map(x=>`<span class="${x.toLowerCase()}">${x}</span>`).join(''):esc(t)}<span class="sr-only"> (${name})</span></span>`};
 // 코드별 발송 내역 (예전 데이터처럼 log가 없으면 마지막 발송 하나로 봄)
 const sendLog=c=>c.sent?(c.sent.log||[{t:c.sent.t,d:c.sent.d,to:c.sent.to}]):[];
-function markSent(c,t,d,to){const log=sendLog(c).concat({t,d,to});c.sent={t,n:(c.sent?c.sent.n||1:0)+1,d,to,log}}
+function markSent(c,t,d,to){const log=sendLog(c).concat({t,d,to});const by=sendBy(c);
+  c.sent={t,n:(c.sent?c.sent.n||1:0)+1,d,to,log};if(by){by[t]++;c.sent.by=by}}
+// 수단별 횟수. 예전 데이터라 일부 내역의 수단을 모르면 null
+function sendBy(c){if(!c.sent)return {kakao:0,mail:0};if(c.sent.by)return {...c.sent.by};
+  const log=sendLog(c);if((c.sent.n||1)>log.length)return null;const o={kakao:0,mail:0};log.forEach(x=>o[x.t]++);return o}
+// 가장 최근 발송의 수단. 같은 시각에 같은 사람에게 두 수단으로 보냈으면 "알림톡 + 메일"
+const lastKind=c=>{const ts=sendLog(c).filter(x=>x.d==c.sent.d&&x.to==c.sent.to).map(x=>x.t);return ['kakao','mail'].filter(t=>ts.includes(t)).map(t=>KIND[t]).join(' + ')||KIND[c.sent.t]};
 const CELL={
   st:c=>`<span class="pill p-${c.st}">${ST[c.st]}</span>`,
   code:c=>`<span class="mono">${esc(c.code)}</span>`,
@@ -846,7 +865,7 @@ const CELL={
   who:c=>c.name?`<span class="nm">${esc(c.name)}</span>${c.tel?`<small class="tel num">${esc(c.tel)}</small>`:''}`:dash,
   send:c=>{if(!c.sent)return '<span class="sendc no">미발송</span>';
     const log=sendLog(c),n=Math.max(c.sent.n||1,log.length),people=new Set(log.map(x=>x.to)).size;
-    return `<span class="sendc" tabindex="0" data-pop="${c.uid}" aria-describedby="sendPop">최근 발송 (${KIND[c.sent.t]}) · ${esc(c.sent.to)}${n>1?` · <span class="${people>1?'multi':''}">총 ${n}회</span>${people>1?`<span class="sr-only"> (받은 사람 ${people}명)</span>`:''}`:''}</span>`},
+    return `<span class="sendc" tabindex="0" data-pop="${c.uid}" aria-describedby="sendPop"><small>최근 발송 (${lastKind(c)})<span class="sr-only"> · </span></small>${esc(c.sent.to)}${n>1?` · <span class="${people>1?'multi':''}">총 ${n}회</span>${people>1?`<span class="sr-only"> (받은 사람 ${people}명)</span>`:''}`:''}</span>`},
   start:c=>c.date?`<span class="num">${esc(c.date)}</span>`:dash,
   type:c=>c.type?typeHTML(c.type):dash,
   date:c=>c.date?`<span class="num">${esc(c.date)}</span>`:dash,
@@ -889,15 +908,23 @@ function rowHTML(c){
 }
 function renderBulk(){
   let b=$('#bulk');const sel=C.filter(c=>S.chk.has(c.uid));
-  if(!sel.length){if(b)b.remove();return}
+  if(!sel.length){S.bulkOpen=false;if(b)b.remove();return}
   if(!b){b=document.createElement('div');b.id='bulk';b.className='bulk';b.setAttribute('role','region');b.setAttribute('aria-label','선택 작업');document.body.appendChild(b)}
   const k=cnt(sel);
-  b.innerHTML=`<span class="cnt">${sel.length}건 선택</span>
+  // 선택 목록: 누구를 골랐는지 보고 한 명씩 뺌. 리포트에 들어가는 완료 인원을 위로
+  const rank={done:0,ing:1,unused:2},list=sel.slice().sort((x,y)=>rank[x.st]-rank[y.st]),top=b.querySelector('.pk-list')?.scrollTop||0;
+  b.innerHTML=`${S.bulkOpen?`<div class="picks" id="picks" role="group" aria-label="선택 목록"><div class="pk-h"><b>선택 목록</b><span>${['done','ing','unused'].filter(x=>k[x]).map(x=>`${ST[x]} ${k[x]}`).join(' · ')}</span></div>
+      <ul class="pk-list">${list.map(c=>`<li><span class="pk-m"><b class="${c.name?'':'mono'}">${esc(c.name||c.code)}</b><small>${c.name?`<span class="mono">${esc(c.code)}</span> · `:''}${esc(orgLabel(c)||'그룹 미지정')}</small></span>${c.type?typeHTML(c.type):`<span class="pill p-${c.st}">${ST[c.st]}</span>`}<button class="icon-btn" data-unpick="${c.uid}" aria-label="${esc(c.name||c.code)} 선택에서 빼기">×</button></li>`).join('')}</ul></div>`:''}
+    <button class="btn sm cnt" id="bList" aria-expanded="${!!S.bulkOpen}" title="선택 목록 ${S.bulkOpen?'접기':'보기'}">${sel.length}건 선택 <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="${S.bulkOpen?'M2.5 4.5 6 8l3.5-3.5':'M2.5 7.5 6 4l3.5 3.5'}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="btn sm main" id="bReport" ${k.done?'':'disabled'}>조직리포트 (완료 ${k.done}명)</button>
     <button class="btn sm" id="bSend" ${k.unused?'':'disabled'}>발송 (미사용 ${k.unused}건)</button>
     ${S.level==9?'<button class="btn sm" id="bMove">소속 변경</button>':''}
     <button class="btn sm" id="bClear">선택 해제</button>
     ${k.done&&k.done<sel.length?`<span class="bulk-note">리포트에는 완료 인원만 포함돼요</span>`:''}`;
+  if(S.bulkOpen){b.querySelector('.pk-list').scrollTop=top;
+    b.querySelector('.pk-list').onclick=e=>{const x=e.target.closest('[data-unpick]');if(!x)return;const i=[...b.querySelectorAll('[data-unpick]')].indexOf(x);
+      S.chk.delete(+x.dataset.unpick);renderMain();renderBulk();const l=document.querySelectorAll('#bulk [data-unpick]');if(l.length)l[Math.min(i,l.length-1)].focus()}}
+  $('#bList').onclick=()=>{S.bulkOpen=!S.bulkOpen;renderBulk();$('#bList').focus()};
   $('#bReport').onclick=()=>toast(`선택한 완료 인원 ${k.done}명으로 조직리포트를 새 탭에서 열어요`);
   $('#bSend').onclick=()=>openSend(sel.filter(c=>c.st=='unused'));
   if($('#bMove'))$('#bMove').onclick=()=>openMove(sel);
@@ -918,7 +945,7 @@ function openMenu(anchor,items){
   const f=menuEl.querySelector('button:not(:disabled)');if(f)f.focus();
 }
 document.addEventListener('click',e=>{if(menuEl&&!menuEl.contains(e.target)&&!e.target.closest('[data-menu],[data-rmenu],#grpBtn,#exportBtn,#acctBtn'))closeMenu()});
-document.addEventListener('keydown',e=>{if(e.key=='Escape'){if(!$('#sendPop').hidden)hidePop();else if(menuEl)closeMenu();else if($('.dlg'))closeDlg();else closeDrawer()}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){if(!$('#sendPop').hidden)hidePop();else if(menuEl)closeMenu();else if($('.dlg'))closeDlg();else if($('.drawer'))closeDrawer();else if(S.bulkOpen){S.bulkOpen=false;renderBulk();$('#bList').focus()}}});
 
 function nodeMenu(id,anchor){
   const n=nodes()[id];const used=scoped().filter(c=>inSel(c,id)&&c.st!='unused').length;
@@ -936,7 +963,7 @@ function rowMenu(uid,anchor){
   if(c.st=='done')items.push({label:'결과 보기',note:'기본/상세 리포트 (기존 링크)',run:()=>toast(c.code+' 결과 리포트를 새 탭에서 열어요')});
   if(S.level==9)items.push({label:'소속 변경',run:()=>openMove([c])});
   if(c.st=='unused'&&c.g1){const from=orgLabel(c),tg=cancelTarget(c),to=tg.label;
-    const warn=c.sent?`이 코드는 ${c.sent.to}님에게 ${c.sent.t=='kakao'?'알림톡':'메일'}으로 보낸 적이 있어요. 할당을 취소해도 ${c.sent.to}님은 이 코드로 검사를 진행할 수 있어요. 코드의 발송 표시는 초기화되고, 발송 이력에는 '할당 취소됨'으로 남아요.`:'';
+    const warn=c.sent?`이 코드는 ${c.sent.to}님에게 ${lastKind(c)}${lastKind(c).endsWith('메일')?'로':'으로'} 보낸 적이 있어요. 할당을 취소해도 ${c.sent.to}님은 이 코드로 검사를 진행할 수 있어요. 코드의 발송 표시는 초기화되고, 발송 이력에는 '할당 취소됨'으로 남아요.`:'';
     items.push('-');items.push({label:'할당 취소',note:`'${to}'(으)로 돌아가요`,danger:true,run:()=>confirmDlg('할당을 취소할까요?',`${c.code} 코드가 '${from}'에서 '${to}'(으)로 돌아가요.`+(tg.own?' 내 그룹의 코드를 반납하는 것이므로, 취소 후에는 이 코드가 내 목록에서 보이지 않아요.':''),'할당 취소',()=>cancelAssign(c),warn,true)})}
   if(c.st=='ing')items.unshift({label:'검사 진행 중',disabled:true,note:'완료되면 결과를 볼 수 있어요',run:()=>{}});
   openMenu(anchor,items);
@@ -1065,7 +1092,7 @@ function openSend(fixed,type,label){
   setType(type);
   $('#sCancel').onclick=closeDrawer;
   $('#sGo').onclick=()=>{
-    const label=type=='kakao'?'알림톡':'메일';const now='2026.11.13 '+new Date().toTimeString().slice(0,5);
+    const label=type=='kakao'?'알림톡':'메일';const now=nowStr();
     if(isFixed){let ok=true;fixed.forEach((c,i)=>{const v=$('#fx'+i).value.trim();if(!valid(v)){ok=false;fieldErr('fx'+i,type=='kakao'?'휴대폰 번호를 확인해 주세요':'이메일을 확인해 주세요')}else fieldErr('fx'+i,'')});if(!ok)return;
       fixed.forEach((c,i)=>markSent(c,type,now,$('#fx'+i+'n').value.trim()||'-'));
       HIST.unshift({d:now,t:type,total:fixed.length,ok:fixed.length,ns:fixed.length,codes:fixed.map(c=>c.code),voided:[]});closeDrawer();render();toast(`${fixed.length}명에게 ${label}을 보냈어요`);return}
@@ -1148,7 +1175,7 @@ function openSendFixed(fixed,type,label){
   $('#sGo').onclick=()=>{const st=rows.map(state);markBad();
     if(st.includes('bad')){const i=st.indexOf('bad');$(`#fx${i}`).focus();toast('확인이 필요한 줄을 고치거나 비워 주세요');return}
     const send=rows.filter((r,i)=>st[i]=='ok'),skip=rows.length-send.length;if(!send.length)return;
-    const label=KIND[type],now='2026.11.13 '+new Date().toTimeString().slice(0,5);
+    const label=KIND[type],now=nowStr();
     send.forEach(r=>markSent(r.c,type,now,r.n.trim()||'-'));
     HIST.unshift({d:now,t:type,total:send.length,ok:send.length,ns:send.length,codes:send.map(r=>r.c.code),voided:[]});
     closeDrawer();render();toast(`${send.length}명에게 ${label}을 보냈어요`+(skip?` · 빈 줄 ${skip}개는 보내지 않았어요`:''))};
@@ -1329,11 +1356,11 @@ $('#q').addEventListener('input',e=>{S.q=e.target.value;renderMain();renderBulk(
 $('#qClear').onclick=()=>{S.q='';$('#q').value='';renderMain();$('#q').focus()};
 /* 발송 내역 카드 */
 function popHTML(c){
-  const log=sendLog(c),n=Math.max(c.sent.n||1,log.length),people=new Set(log.map(x=>x.to)).size,rec=log.slice().reverse();
-  return `<div class="pop-h"><b>발송 내역</b><span>총 ${n}회</span></div>
+  const log=sendLog(c),n=Math.max(c.sent.n||1,log.length),people=new Set(log.map(x=>x.to)).size,rec=log.slice().reverse(),by=sendBy(c);
+  return `<div class="pop-h"><b>발송 내역</b><span>${by&&n>1?['kakao','mail'].filter(t=>by[t]).map(t=>`${KIND[t]} ${by[t]}회`).join(' · ')+' · ':''}<b>총 ${n}회</b></span></div>
     <p class="pop-st">아직 사용 전이에요</p>
-    <ul class="pop-list">${rec.map((x,i)=>`<li><span class="num">${esc(x.d.slice(5))}</span><span class="kind">${KIND[x.t]}</span><span class="to">${esc(x.to)}</span>${i==0?'<span class="latest">최근</span>':'<span></span>'}</li>`).join('')}</ul>
-    ${n>log.length?`<p class="pop-more">이전 발송 ${n-log.length}회는 내역이 없어요</p>`:''}
+    <ul class="pop-list">${rec.map(x=>`<li><span class="num">${esc(x.d.slice(5))}</span><span class="kind">${KIND[x.t]}</span><span class="to">${esc(x.to)}</span>${x.d==c.sent.d&&x.to==c.sent.to?'<span class="latest">최근</span>':'<span></span>'}</li>`).join('')}</ul>
+    ${n>log.length?`<p class="pop-more">그 전에 보낸 ${n-log.length}회는 날짜와 받은 사람 기록이 없어요</p>`:''}
     <p class="pop-note">보낸 기록일 뿐이에요. 코드는 <b>먼저 들어와 검사를 시작한 사람</b>에게 연결돼요.</p>
     ${people>1?`<p class="pop-warn"><b>${people}명에게 보냈어요.</b> 모두 검사하려면 다른 분께 새 코드를 보내 주세요.</p>`:''}`;
 }
@@ -1376,8 +1403,7 @@ $('#acctBtn').onclick=e=>{e.stopPropagation();openMenu(e.currentTarget,[
   {label:'로그아웃',run:logout}])};
 $('#roleSel').onchange=e=>{S.level=+e.target.value;S.guideOff=false;S.viewed=false;S.listOpen=false; // 권한별 미리보기마다 시작하기 안내를 다시 보여 줌
 S.sel={9:'all',8:R1(),7:R2()}[S.level];S.chk.clear();S.tab='all';render()};
-/* 네오아이즈 실제 구성: 그룹 4개·하위 6개, 코드 13개 모두 미사용.
-   27SR-CKAT-5UTS · 27SR-IJFD-TSU2 · 27SW-KM17-4D2H는 기존 화면에서 소속이 안 보여 그룹 표 숫자에 맞춰 순서대로 임시 배정 */
+/* 네오아이즈 실제 구성: 그룹 4개·하위 6개, 코드 18개(완료 13 · 미사용 5). 기존 화면 목록과 같음 */
 function blankCodes(){return raw.map((code,i)=>({uid:i+1,code,g1:'',g2:'',st:'unused',name:'',tel:'',type:'',date:'',sent:null}))}
 function seedNeo(){
   G.length=0;HIST.length=0;C=blankCodes();
@@ -1389,17 +1415,48 @@ function seedNeo(){
   const at={ // 코드 → [1차, 2차]
     '1WGS-79RO-R5A2':['plan',''],'1WGW-BEW6-K2OP':['ops',''],'1WH7-8ORW-V7IZ':['ops',''],'1WH9-X5M2-1KWU':['',''],
     '1WHJ-V8ZC-5OIR':['ops',''],'1WHL-HE2Q-NOSR':['ops',''],'1WHL-YGBR-3DAK':['dx','dx1'],'1WHN-BVZZ-RBUA':['dx',''],
-    '27S6-DUPJ-RZ3R':['ops',''],'27SQ-YPUP-0VD7':['plan','hr'],'27SR-CKAT-5UTS':['ins','ins2'],'27SR-IJFD-TSU2':['plan','acc'],'27SW-KM17-4D2H':['plan','hr']};
+    '27S6-DUPJ-RZ3R':['ops',''],'27SQ-YPUP-0VD7':['plan','hr'],'27SR-CKAT-5UTS':['plan','acc'],'27SR-IJFD-TSU2':['plan','hr'],'27SW-KM17-4D2H':['ins','ins2']};
   C.forEach(c=>{const [a,b]=at[c.code]||['',''];c.g1=I[a]||'';c.g2=I[b]||''});
-  applyDone();
+  applyDone();applySent();
 }
 /* 실제로 검사를 마친 코드 (기존 사이트 목록 기준: 사용자·가린 연락처·유형·검사일) */
 const DONE={
+  '1WGS-79RO-R5A2':['홍길동','010-****-2222','IC','2026.09.10'],
+  '1WGW-BEW6-K2OP':['김연아','010-****-0000','DI','2026.09.10'],
+  '1WH7-8ORW-V7IZ':['박지성','010-****-1234','SI','2026.09.10'],
+  '1WH9-X5M2-1KWU':['최산','010-****-0000','SD','2026.10.28'],
   '1WHJ-V8ZC-5OIR':['카리나','010-****-2222','IC','2026.10.28'],
   '1WHL-HE2Q-NOSR':['차두리','010-****-3247','ID','2026.09.10'],
   '1WHL-YGBR-3DAK':['강호동','010-****-5678','IS','2026.09.10'],
-  '1WHN-BVZZ-RBUA':['유재석','010-****-7777','SD','2026.09.10']};
+  '1WHN-BVZZ-RBUA':['유재석','010-****-7777','SD','2026.09.10'],
+  '27S6-DUPJ-RZ3R':['박명수','010-****-5678','D','2026.10.28'],
+  '27SQ-YPUP-0VD7':['정형돈','010-****-3555','IC','2026.10.28'],
+  '27SR-CKAT-5UTS':['원이','010-****-7899','DI','2026.10.28'],
+  '27SR-IJFD-TSU2':['메이','010-****-1555','CD','2026.10.28'],
+  '27SW-KM17-4D2H':['리브','010-****-8888','D','2026.10.28']};
 function applyDone(){C.forEach(c=>{const d=DONE[c.code];if(d&&c.st=='unused')[c.st,c.name,c.tel,c.type,c.date]=['done',...d]})
+}
+/* 발송한 적 있는 미사용 코드: [받은 사람, 최근 발송 시각, 최근 수단들, 수단별 횟수]. 기존 화면에는 최근 한 번만 보여서 그 전 내역은 횟수만 앎 */
+const SENT={
+  '2FLO-ILED-CLJP':['손흥민','2026.12.02 14:32',['kakao','mail'],{kakao:3,mail:3}],
+  '2FM3-1CBN-4PML':['김민수','2026.12.03 16:42',['mail'],{kakao:1,mail:4}],
+  '2FM2-OI5M-P8GI':['박안나','2026.12.03 17:01',['mail'],{kakao:1,mail:2}]};
+function applySent(){Object.entries(SENT).forEach(([code,[to,d,ts,by]])=>{const c=C.find(x=>x.code==code);if(!c||c.sent||c.st!='unused')return;
+  c.sent={t:ts[ts.length-1],n:by.kakao+by.mail,d,to,log:ts.map(t=>({t,d,to})),by:{...by}};
+  ts.forEach(t=>HIST.unshift({d,t,total:1,ok:1,ns:1,codes:[code],voided:[]}))})}
+/* 코드 13개로 저장된 방문자 데이터를 18개 구성으로 올림. 직접 만든 그룹·배정은 유지하고 코드 상태만 갱신.
+   되돌리기로 비워 둔 상태(시작하기 흐름을 보던 중)면 새 코드 5개만 미사용으로 더함 */
+function upgradeCodes(){
+  let seen=false;try{seen=!!localStorage.getItem('kdisc-done4')}catch(e){}
+  if(isInitial()||(seen&&!C.some(c=>c.st=='done')))return;
+  const find=l=>{for(const a of G)for(const b of a.ch)if(a.name+' / '+b.name==l)return {g1:a.id,g2:b.id}};
+  // 예전 임시 배정 그대로인 코드만 실제 소속으로 옮김
+  [['27SR-CKAT-5UTS','강사팀 / 2팀','경영기획팀 / 회계'],['27SR-IJFD-TSU2','경영기획팀 / 회계','경영기획팀 / 인사'],['27SW-KM17-4D2H','경영기획팀 / 인사','강사팀 / 2팀']]
+    .forEach(([code,from,to])=>{const c=C.find(x=>x.code==code),t=find(to);if(t&&orgLabel(c)==from)Object.assign(c,t)});
+  const was=new Set(C.filter(c=>c.st=='unused').map(c=>c.code));applyDone();
+  const now=new Set(C.filter(c=>c.st=='done'&&was.has(c.code)).map(c=>c.code)); // 이번에 완료가 된 코드는 이력의 미진행에서 뺌
+  HIST.forEach(h=>{h.ns=Math.max(0,h.ns-h.codes.filter(x=>now.has(x)&&!h.voided.includes(x)).length)});
+  applySent();
 }
 function resetDemo(){G.length=0;HIST.length=0;C=blankCodes()}
 // 그룹 없는 상태(시작하기 흐름을 볼 때)인지
@@ -1434,15 +1491,15 @@ async function dbInit(){
     DB.uid=session.user.id;
     const [g,c,h]=await Promise.all(['groups','codes','send_log'].map(t=>sb.from(t).select('*').order('ord')));
     for(const r of [g,c,h])if(r.error)throw new Error(r.error.code=='PGRST205'?'저장용 테이블이 아직 없어요':r.error.message);
-    let patched=false; // 저장된 데이터에 완료 코드 4개를 반영했으면 바로 다시 저장
-    const stale=c.data.length&&(c.data.length!=raw.length||c.data.some(r=>!raw.includes(r.code))); // 예전 코드 목록으로 저장된 데이터
+    let patched=false; // 저장된 데이터를 18개 구성으로 올렸으면 바로 다시 저장
+    const stale=c.data.length&&(![13,raw.length].includes(c.data.length)||c.data.some(r=>!raw.includes(r.code))); // 예전 코드 목록으로 저장된 데이터
     if(c.data.length&&!stale){ // 저장된 상태로 바꿈
       G.length=0;g.data.filter(x=>!x.parent_id).forEach(x=>G.push({id:x.id,name:x.name,mgr:x.mgr,ch:[]}));
       g.data.filter(x=>x.parent_id).forEach(x=>{const p=G.find(y=>y.id==x.parent_id);if(p)p.ch.push({id:x.id,name:x.name,mgr:x.mgr})});
       const by=new Map(c.data.map(r=>[r.code,r]));C=blankCodes();
       C.forEach(k=>{const r=by.get(k.code);if(r)Object.assign(k,{g1:r.g1||'',g2:r.g2||'',st:r.st,name:r.name,tel:r.tel,type:r.type,date:r.test_date,sent:r.sent})});
-      try{if(!localStorage.getItem('kdisc-done4')){const b=snap();applyDone();patched=snap()!=b;localStorage.setItem('kdisc-done4','1')}}catch(e){}
       HIST.length=0;h.data.forEach(r=>HIST.push({id:r.id,d:r.sent_at,t:r.method,total:r.total,ok:r.ok,ns:r.ns,codes:r.codes,voided:r.voided}));
+      if(c.data.length<raw.length){upgradeCodes();patched=true}
       S.sel={9:'all',8:R1(),7:R2()}[S.level]||'all';S.chk.clear();
     }
     DB.last=c.data.length&&!stale&&!patched?snap():''; // 처음 방문이거나 예전 데이터면 지금 상태(네오아이즈 구성)로 통째로 저장
