@@ -129,7 +129,6 @@ h1,h2,h3,h4{text-wrap:balance;margin:0;}
 .t-item .btn:hover{background:var(--line)}
 .t-ok{color:var(--muted);font-size:14px}
 .t-sp{flex:1}
-.t-sum{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
 .t-note{flex:1;min-width:180px;font-size:14px;color:var(--muted);margin-left:10px;padding-left:18px;border-left:1px solid var(--line-strong);line-height:20px}
 /* 좁은 화면: 제목 → 단계 → 설명 → 버튼 순서로 줄을 나눔 */
 @media (max-width:999px){.tasks ol.g-steps{flex:1 1 100%;order:1}.t-note{flex-basis:100%;order:2;margin:0;padding-left:0;border-left:0}.tasks>.btn,.tasks>.icon-btn{order:3}}
@@ -232,7 +231,7 @@ button.n-lead[aria-expanded=true]{transform:rotate(90deg)}
 .meta b{color:var(--fg);font-weight:600}
 .main-h-r{display:flex;gap:8px;flex-wrap:wrap}
 
-/* 상태 칸 = 상태 탭 (고른 그룹 기준). 오른쪽에 완료율과 검색 */
+/* 상태 칸 = 상태 탭 (고른 그룹 기준). 완료율은 제목 아래, 검색은 도구 줄 */
 .tiles-row{display:grid;grid-template-columns:minmax(0,4fr) minmax(220px,1.4fr);gap:10px;padding:0 24px 18px;align-items:stretch}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .tile{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px;cursor:pointer;font:inherit;color:inherit;transition:border-color .1s var(--ease),background-color .1s var(--ease)}
@@ -505,7 +504,7 @@ body.live .proto,body.live #changes{display:none!important} /* 운영 모드: �
   .cols{grid-template-columns:1fr}
   .tree-panel .tree{max-height:260px;overflow:auto}
   .tiles-row{grid-template-columns:1fr}
-  .t-sp{display:none}.t-sum{flex-basis:100%}
+  .t-sp{display:none}
   .drawer{border-radius:0}
 }
 @media (prefers-reduced-motion:no-preference){
@@ -567,7 +566,6 @@ body:not(.authed) .wrap{display:none}
 .t-title{font-size:14px}
 .t-item{border:0;background:none;padding:0;margin-right:12px}
 .t-item .btn,.tasks>.btn{background:var(--surface);margin-left:2px}
-.t-sum{padding-right:8px;color:var(--muted)}
 .tasks.big{grid-column:1/-1;width:min(960px,calc(100% - 48px));margin:48px auto;background:none;border:1px solid var(--line);border-radius:8px;padding:28px}
 .big-h b{font-size:22px}
 .steps3 li{border-radius:6px}
@@ -734,6 +732,22 @@ input[type=checkbox]{width:16px;height:16px;vertical-align:middle}
   .list .org{min-width:0;color:var(--muted)}
   .list tbody td.empty{padding:32px 0;flex:1}.list tbody tr:has(.empty){padding:0 16px}
 }
+/* 제목 아래 한 줄 정보(세로선으로 나눔) · 표 바로 위 도구 줄(검색 왼쪽, 조직리포트·엑셀 오른쪽) */
+.meta-line{display:flex;flex-wrap:wrap;align-items:center;margin-top:4px;font-size:13px}
+.meta-line .meta{margin:0;gap:4px 0;align-items:center}.meta-line .meta span,.meta-line .rate{line-height:16px!important;font-size:inherit}.meta-line .meta[hidden]{display:none}
+.tree .node.lv2{padding-left:72px} /* 폴더 다음 이름보다 한 단계 안쪽 */
+.meta-line .meta span+span,.meta-line .meta:not([hidden])+.rate{margin-left:12px;padding-left:12px;border-left:1px solid var(--line-strong);line-height:1.1}
+.meta-line .rate{display:flex;align-items:center;gap:10px}.meta-line .rate .bar{width:96px;display:flex}
+.tools{display:flex;align-items:center;gap:8px;padding:12px 24px}
+.tools .search{flex:0 1 320px;margin-right:auto;width:auto}.tools .search input{width:100%;padding-left:34px}
+.s-ico{position:absolute;left:11px;top:50%;margin-top:-8px;color:var(--faint);pointer-events:none}
+.tools .btn svg{margin-left:-2px}
+.table-wrap{border-top:1px solid var(--line)}
+.n-fold{display:inline-flex;flex:none;margin-right:7px;color:var(--faint);vertical-align:-2px}.node.on .n-fold{color:var(--accent)}
+@media (min-width:1000px){.tools{padding:12px 0;margin:0 var(--gut)}}
+@media (min-width:1600px){.tools{padding:16px 0}.tools .search{flex-basis:380px}.tools .btn.sm{height:38px;padding:0 16px;font-size:14px}.meta-line{font-size:14px}}
+@media (max-width:999px){.tools{padding:12px 16px}}
+@media (max-width:600px){.tools{flex-wrap:wrap}.tools .search{flex:1 0 100%}.tools .btn{flex:1}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 </head>
@@ -801,23 +815,23 @@ input[type=checkbox]{width:16px;height:16px;vertical-align:middle}
         <div style="min-width:0">
           <div class="crumb" id="crumb"></div>
           <h2 id="mTitle"></h2>
-          <div class="meta" id="mMeta"></div>
+          <div class="meta-line"><div class="meta" id="mMeta"></div><div class="rate" id="rate"></div></div>
         </div>
         <div class="main-h-r">
           <button class="btn sm" id="grpBtn">그룹 관리<i class="caret" aria-hidden="true"></i></button>
-          <button class="btn sm" id="reportBtn"></button>
-          <button class="btn sm" id="exportBtn">엑셀 다운로드</button>
         </div>
       </div>
       <div class="tiles-row">
         <div class="tiles" role="tablist" id="tiles" aria-label="상태"></div>
-        <div class="side">
-          <div class="rate" id="rate"></div>
-          <div class="search">
-            <input id="q" type="text" placeholder="검사코드 또는 이름 검색" aria-label="검색">
-            <button class="icon-btn" id="qClear" aria-label="검색어 지우기" hidden>×</button>
-          </div>
+      </div>
+      <div class="tools">
+        <div class="search">
+          <svg class="s-ico" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.4 10.4 3.1 3.1"/></svg>
+          <input id="q" type="text" placeholder="이름 또는 검사코드 검색" aria-label="검색">
+          <button class="icon-btn" id="qClear" aria-label="검색어 지우기" hidden>×</button>
         </div>
+        <button class="btn sm" id="reportBtn"></button>
+        <button class="btn sm" id="exportBtn"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.2M5 7l3 3 3-3M2.8 12.8h10.4"/></svg>엑셀 다운로드</button>
       </div>
       <div class="table-wrap">
         <table class="list">
@@ -875,8 +889,8 @@ input[type=checkbox]{width:16px;height:16px;vertical-align:middle}
           <tr><td>메일 · 알림톡 개별 발송, 최근발송 표시</td><td>미사용 행의 "발송" 버튼. 발송 정보는 "최근 발송 (알림톡) · 받은 사람 · 총 N회"(총 횟수는 2회부터, 받은 사람이 바뀐 적 있으면 주황), 마우스를 올리거나 누르면 발송 내역 카드(수단별 횟수와 날짜·수단·받은 사람, "보낸 기록은 안내일 뿐 받은 사람에게 정해진 코드가 아님" 안내) <span class="tag new">보완</span></td><td>전체</td></tr>
           <tr><td>할당 취소</td><td>미사용 행 ⋯ 메뉴. 돌아갈 곳은 취소한 사람 기준: 아래 그룹의 코드는 나에게, 내 그룹이 가진 코드는 바로 위로 (총관리자 → 항상 회사, 1차 → 2차 코드는 1차로·자기 코드는 회사로, 2차 → 1차로). 확인창에 돌아갈 곳과 발송 여부 경고를 표시. 코드의 발송 표시는 초기화하고, 발송 이력에는 "할당 취소됨"으로 남김 <span class="tag new">보완</span></td><td>전체</td></tr>
           <tr><td>결과보기 (기본 / 상세)</td><td>완료 행의 "결과" 버튼 (기존 리포트 링크 그대로)</td><td>전체</td></tr>
-          <tr><td>검사내역 엑셀다운</td><td>목록 제목 오른쪽 "엑셀 다운로드"</td><td>전체</td></tr>
-          <tr><td>조직리포트 (전체)</td><td>목록 제목 오른쪽 "조직리포트 (완료 N명)" 버튼: 현재 보고 있는 범위(전체 또는 그룹)로 생성</td><td>전체</td></tr>
+          <tr><td>검사내역 엑셀다운</td><td>표 바로 위 "엑셀 다운로드"</td><td>전체</td></tr>
+          <tr><td>조직리포트 (전체)</td><td>표 바로 위 "조직리포트 (완료 N명)" 버튼: 현재 보고 있는 범위(전체 또는 그룹)로 생성</td><td>전체</td></tr>
           <tr><td>조직리포트 (선택) · 선택 인원 패널</td><td>하단 일괄 작업 바. "N건 선택"을 누르면 고른 사람 목록이 펼쳐지고 한 명씩 뺄 수 있음 <span class="tag new">보완</span></td><td>전체</td></tr>
           <tr><td>소속 일괄 변경 <span class="tag">현재 숨김</span></td><td>하단 일괄 작업 바 "소속 변경", 행 ⋯ 메뉴 <span class="tag new">다시 노출</span></td><td>기업관리자</td></tr>
           <tr><td>페이지 이동 (100건 고정)</td><td>목록 하단, 페이지당 건수 선택</td><td>전체</td></tr>
@@ -983,7 +997,7 @@ function renderTasks(){
   const item=(col,txt,n,unit,act,lab)=>`<span class="t-item"><i class="dot" style="background:${col}" aria-hidden="true"></i>${txt} <b>${n}${unit}</b><button class="btn sm" data-t="${act}">${lab}</button></span>`;
   const items=(notSent?item('var(--st-unused-bar)','미발송 코드',notSent,'개','send','보내기'):'')+(ing?item('var(--st-ing)','검사중',ing,'명','ing','목록 보기'):'')+(none?item('var(--warn)','그룹 미지정 코드',none,'개','none','배정하기'):'');
   el.setAttribute('aria-label','할 일');
-  el.innerHTML=`<b class="t-title">할 일</b>${items||'<span class="t-ok">지금 처리할 일이 없어요</span>'}<span class="t-sp"></span><span class="t-sum">완료 ${k.done}/${k.total}명 · ${pctOf(k)}%</span>`;
+  el.innerHTML=`<b class="t-title">할 일</b>${items||'<span class="t-ok">지금 처리할 일이 없어요</span>'}`;
 }
 $('#tasks').addEventListener('click',e=>{const g=e.target.closest('[data-g]'),t=e.target.closest('[data-t]');
   if(g){const a=g.dataset.g;if(a=='close'){S.guideOff=true;render()}else if(a=='list'){S.listOpen=true;render()}else if(a=='add1')openGroup('add1');else if(a=='none')select('none');else if(a=='send')openSend();return}
@@ -1039,9 +1053,9 @@ function nodeHTML(n,lv){
   // 숫자 자리: 빈 그룹은 [코드 배정](배정할 코드가 없으면 흐린 0), 검사가 시작되면 원형 진행 표시 + 완료/전체
   const count=k.total?countHTML(k):pool?`<button class="n-assign" data-assign="${n.id}" aria-label="${esc(n.name)}에 코드 배정">코드 배정</button>`:'<span class="n-count zero num" title="코드가 없어요">0</span>';
   return `<li${lv==1?' class="grp"':''}><div class="node lv${lv}${isOn(n.id)?' on':''}" data-id="${n.id}" tabindex="0" role="button" aria-pressed="${isOn(n.id)}">
-    ${!kids&&lv==1?`<span class="n-lead ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M1.75 4.25c0-.83.67-1.5 1.5-1.5h2.3l1.2 1.3h4c.83 0 1.5.67 1.5 1.5v4.7c0 .83-.67 1.5-1.5 1.5h-7.5c-.83 0-1.5-.67-1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></span>`:''}
+    
     ${kids?`<button class="n-lead" data-fold="${n.id}" aria-expanded="${!!open}" aria-label="${esc(n.name)} 하위 그룹 ${open?'접기':'펼치기'}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}
-    <span class="n-name"><span class="n-txt" title="${esc(n.name)}">${esc(n.name)}</span>${kids&&!open?`<span class="n-kids">하위 ${kids.length}</span>`:''}</span>
+    <span class="n-name">${lv==1?`<span class="n-fold" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M1.75 4.25c0-.83.67-1.5 1.5-1.5h2.3l1.2 1.3h4c.83 0 1.5.67 1.5 1.5v4.7c0 .83-.67 1.5-1.5 1.5h-7.5c-.83 0-1.5-.67-1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></span>`:''}<span class="n-txt" title="${esc(n.name)}">${esc(n.name)}</span>${kids&&!open?`<span class="n-kids">하위 ${kids.length}</span>`:''}</span>
     ${count}
     ${canManage(lv)?`<button class="icon-btn" data-menu="${n.id}" aria-label="${esc(n.name)} 관리">⋯</button>`:''}
   </div>${open?'<ul>'+kids.map(c=>nodeHTML(c,2)).join('')+'</ul>':''}</li>`;
@@ -1105,7 +1119,7 @@ function renderMain(){
   $('#mMeta').hidden=!$('#mMeta').innerHTML;
   $('#grpBtn').hidden=!n||!canManage(n.lv);
   const k=cnt(selList());
-  $('#reportBtn').textContent=k.done?`조직리포트 (완료 ${k.done}명)`:'조직리포트';$('#reportBtn').disabled=!k.done;$('#reportBtn').title=k.done?'':'완료한 인원이 없어 만들 수 없어요';
+  $('#reportBtn').innerHTML='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 2.5v10.7h10.5M6 10.5V8M8.8 10.5V4.8M11.6 10.5V6.6"/></svg>'+(k.done?`조직리포트 (완료 ${k.done}명)`:'조직리포트');$('#reportBtn').disabled=!k.done;$('#reportBtn').title=k.done?'':'완료한 인원이 없어 만들 수 없어요';
   const tl=[['all','전체',k.total,'','개'],['unused','미사용',k.unused,'var(--st-unused-bar)','개'],['ing','검사중',k.ing,'var(--st-ing)','명'],['done','완료',k.done,'var(--st-done)','명']];
   $('#tiles').innerHTML=tl.map(([id,l,c,col,u])=>`<button class="tile${S.tab==id?' on':''}${c?'':' zero'}" role="tab" aria-selected="${S.tab==id}" data-tab="${id}"><span class="tl">${col?`<i style="background:${col}" aria-hidden="true"></i>`:''}${l}</span><strong>${c}<small>${u}</small></strong></button>`).join('');
   const seg=[['unused','var(--st-unused-bar)'],['ing','var(--st-ing)'],['done','var(--st-done)']];
