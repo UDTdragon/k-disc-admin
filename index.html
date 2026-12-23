@@ -542,10 +542,10 @@ body:not(.authed) .wrap{display:none}
 .proto-b{padding:4px 20px 12px}
 .hdr{height:56px;padding:0 20px 0 0;flex-wrap:nowrap;position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
 .brand{flex-wrap:nowrap;gap:0 12px;height:100%}
-.logo{width:var(--side);height:100%;padding-left:20px;border-radius:0;background:none}
+.logo{height:100%;padding-left:20px;border-radius:0;background:none}
 .logo img{height:26px;background:var(--logo-bg);border-radius:4px;padding:var(--logo-pad);box-sizing:content-box}
 .brand .div{display:none}
-.brand h1{font-size:16px;font-weight:600;white-space:nowrap;padding-left:12px}
+.brand h1{font-size:16px;font-weight:600;white-space:nowrap}
 .chip{height:26px;padding:0 6px;border-radius:4px;background:var(--tag-bg);color:var(--tag-fg);font-weight:400;font-size:13px}
 
 /* 그룹 사이드바: 본문과 2% 차이 */
@@ -665,7 +665,8 @@ input[type=checkbox]{width:16px;height:16px;vertical-align:middle}
 @media (min-width:1000px){
   :root{--gut:24px;--hh:56px}
   .wrap{grid-template-rows:auto var(--hh) auto 1fr}
-  .hdr{height:var(--hh);padding-right:var(--gut)}.brand h1{padding-left:calc(var(--gut) - 12px)}
+  .hdr{height:var(--hh)} /* 헤더는 본문 여백과 상관없이 양 끝에 붙임: 로고 │ 제목 · 관리 범위 ··· 버튼 */
+  .brand .div{display:block;width:1px;height:20px;margin:0 4px 0 6px;background:var(--line-strong)}
   .tree-panel{top:var(--hh);height:calc(100vh - var(--hh));height:calc(100dvh - var(--hh))}
   .tasks:not(.big){margin:24px var(--gut) 0}
   .main-h{padding:24px var(--gut) 8px}.tiles-row{padding:0;margin:0 var(--gut)}
@@ -697,6 +698,7 @@ input[type=checkbox]{width:16px;height:16px;vertical-align:middle}
 @media (min-width:601px) and (max-width:999px){.list .c-chk{padding-left:16px;width:48px}.list .c-act{padding-right:12px;width:112px}}
 @media (min-width:1600px){
   :root{--side:312px;--gut:clamp(36px,21vw - 300px,360px);--hh:72px}
+  .hdr{padding-right:28px}.brand .div{height:24px;margin:0 8px 0 10px}
   .logo{padding-left:28px}.logo img{height:32px}.brand h1{font-size:19px}.chip{height:30px;padding:0 10px;font-size:14px}
   .hdr .btn{height:44px;padding:0 20px;font-size:15px}.hdr-r{gap:12px}
   .tree-panel{padding:0 8px}.tree-h{padding:28px 12px 14px 20px}.tree-h h2{font-size:16px}
