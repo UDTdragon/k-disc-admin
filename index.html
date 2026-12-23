@@ -404,6 +404,12 @@ table{width:100%;border-collapse:collapse}
 .row .btn{height:48px;border-radius:6px}
 .box{border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .box table td,.box table th{padding:10px 14px;border-top:1px solid var(--line);font-size:14px;text-align:left}
+.mv-box table{width:100%;table-layout:fixed}
+/* 소속 변경: 코드·사용자는 글자만큼, 남는 폭은 모두 현재 소속에. 긴 이름은 자르지 않고 줄바꿈 */
+.mv-box th:first-child{width:158px}.mv-box th:last-child{width:88px}
+.mv-box td:first-child{white-space:nowrap}
+.mv-box td{overflow-wrap:anywhere;word-break:keep-all}
+@media (max-width:600px){.box.mv-box th,.box.mv-box td{padding-inline:10px}.mv-box th:first-child{width:150px}.mv-box th:last-child{width:70px}}
 .box table th{border-top:0;background:var(--surface-3);font-weight:600;color:var(--faint);font-size:13px}
 .callout{background:var(--surface-2);border-radius:6px;padding:14px 16px;font-size:14px;color:var(--muted)}
 .callout b{color:var(--fg)}
@@ -1625,7 +1631,7 @@ function delGroup(id){
 /* move */
 function openMove(list){
   const d=drawer('소속 변경',`선택한 검사코드 ${list.length}건`,`
-    <div class="box"><table><thead><tr><th>검사코드</th><th>현재 소속</th><th>사용자</th></tr></thead><tbody>${list.slice(0,8).map(c=>`<tr><td class="mono">${esc(c.code)}</td><td>${c.g1?esc(orgLabel(c)):'<span class="dim">미지정</span>'}</td><td>${esc(c.name)||'<span class="dim">-</span>'}</td></tr>`).join('')}${list.length>8?`<tr><td colspan="3" class="dim">외 ${list.length-8}건</td></tr>`:''}</tbody></table></div>
+    <div class="box mv-box"><table><thead><tr><th>검사코드</th><th>현재 소속</th><th>사용자</th></tr></thead><tbody>${list.slice(0,8).map(c=>`<tr><td class="mono">${esc(c.code)}</td><td>${c.g1?esc(orgLabel(c)):'<span class="dim">미지정</span>'}</td><td>${esc(c.name)||'<span class="dim">-</span>'}</td></tr>`).join('')}${list.length>8?`<tr><td colspan="3" class="dim">외 ${list.length-8}건</td></tr>`:''}</tbody></table></div>
     <div class="fld"><label for="mv1">옮길 1차 그룹<span class="req">*</span></label><select id="mv1"><option value="">선택해 주세요</option><option value="-">그룹 미지정 (소속 해제)</option>${G.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select></div>
     <div class="fld"><label for="mv2">옮길 2차 그룹</label><select id="mv2" disabled><option value="">1차 그룹을 먼저 골라 주세요</option></select></div>
     <div class="help" style="font-size:12px;color:var(--faint)">변경 내역은 "변경 이력"에 남아요. 검사 결과는 그대로 유지돼요.</div>`,
