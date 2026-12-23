@@ -426,6 +426,12 @@ table{width:100%;border-collapse:collapse}
 .sp-r .cd.off{color:var(--faint)}.sp-r .cd.short{color:var(--danger)}
 .sp-r .cd select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 .sp-h span:nth-child(4){padding-left:8px}
+.sp-fixed{margin:0;height:40px;display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}.sp-fixed b{color:var(--fg);font-weight:600}
+/* 정해진 코드로 보낼 때: 코드 아래 그룹 · 최근 받은 사람 */
+.sp-r .cf{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding-left:8px}
+.sp-r .cf .mono{font-size:13.5px;color:var(--fg)}
+.sp-r .cf small{max-width:100%;font-size:12px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-r .cf .linkish{font-size:12px;padding:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sp-more{border:0;background:none;color:var(--accent);font:inherit;font-size:14px;height:40px;padding:0 8px;margin-left:20px;border-radius:6px;cursor:pointer}
 .sp-more:hover{background:var(--hover)}
 .sp-hist{margin-left:auto}
@@ -468,33 +474,17 @@ table{width:100%;border-collapse:collapse}
   .fx-row.sp-r input{padding-inline:10px}
   .fx-row.sp-r{grid-template-columns:20px 88px minmax(0,1fr) 32px;grid-template-areas:none}
   .sp-r .cd{grid-column:2/4;grid-row:2;justify-self:start;margin-left:-8px}
+  .sp-r .cf{grid-column:2/4;grid-row:2;flex-direction:row;align-items:center;gap:8px;padding-left:0}.sp-r .cf .mono{flex:none}.sp-r .cf .linkish{flex:none;align-self:center;padding:6px 0}
   .sp-more{margin-left:20px}
 }
 .d-b details summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:600}
 
 /* 선택한 코드 발송: 한 줄에 한 사람 (코드·그룹 | 받는 사람 | 연락처 | ×) */
-.fx-head,.fx-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1.25fr) 32px;gap:8px;align-items:center}
-.fx-head{font-size:13px;font-weight:600;color:var(--faint);padding:0 2px 6px;border-bottom:1px solid var(--line);position:sticky;top:-16px;background:var(--surface);z-index:1;padding-top:8px}
-.fx-rows{display:flex;flex-direction:column}
 .fx-row{padding:8px 0;border-bottom:1px solid var(--line)}
-.fx-code{display:flex;flex-direction:column;gap:2px;min-width:0}
-.fx-code .mono{font-size:13.5px;font-weight:600;color:var(--fg)}
-.fx-code small{font-size:12px;color:var(--faint);display:flex;gap:4px;flex-wrap:wrap;align-items:center}
-.fx-code .linkish{font-size:12px;padding:0}
 .fx-row input{height:44px;border:1px solid var(--line);border-radius:6px;padding:0 12px;background:var(--surface-2);width:100%;font-size:14.5px;transition:background-color .1s var(--ease),border-color .1s var(--ease)}
 .fx-row input:focus{outline:0;background:var(--surface);border-color:var(--accent);box-shadow:0 0 0 .5px var(--accent)}
 .fx-row input.bad{border-color:var(--danger);box-shadow:0 0 0 .5px var(--danger);background:var(--surface)}
 .fx-row input::placeholder{color:var(--faint)}
-.fx-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.fx-top p{margin:0;font-size:14px;color:var(--muted)}.fx-top p b{color:var(--fg)}
-.fx-sum{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.fx-sum b{color:var(--fg)}
-.fx-sum .bad{border:0;background:none;padding:0;color:var(--danger);font-weight:600;cursor:pointer;font-size:13px;text-decoration:underline;text-underline-offset:2px}
-@media (max-width:600px){
-  .fx-head{display:none}
-  .fx-row{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 32px;grid-template-areas:"code code del" "name tel tel"}
-  .fx-row>.fx-code{grid-area:code}.fx-row>.fx-n{grid-area:name}.fx-row>.fx-t{grid-area:tel}.fx-row>.fx-del{grid-area:del}
-}
 
 /* dialog */
 .dlg{position:fixed;z-index:70;left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,calc(100% - 32px));background:var(--surface);border-radius:8px;box-shadow:var(--shadow-3);padding:24px}
@@ -1377,13 +1367,14 @@ function groupOptions(){
   roots().forEach(g=>{if(S.level>=8)add(g.id+'|',g.name,sc.filter(c=>c.g1==g.id&&!c.g2));g.ch.forEach(o=>add(g.id+'|'+o.id,g.name+' / '+o.name,sc.filter(c=>c.g2==o.id)))});
   return opts;
 }
-// 연락처 형식 (발송 창 두 곳이 함께 씀)
+// 연락처 형식
 const contOk=(type,v)=>type=='kakao'?/^01[0-9]-?\d{3,4}-?\d{4}$/.test(v.replace(/\s/g,'')):/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
 const fmtTel=v=>{const x=v.replace(/\D/g,'').slice(0,11);return x.length<4?x:x.length<8?x.slice(0,3)+'-'+x.slice(3):x.slice(0,3)+'-'+x.slice(3,x.length-4)+'-'+x.slice(-4)};
-/* 상단 "검사코드 발송": 받을 사람을 표에 바로 적으면 고른 그룹의 미사용 코드가 자동으로 정해짐 */
+/* 검사코드 발송 창 하나를 두 곳에서 씀
+   - 상단 버튼: 받을 사람을 표에 바로 적으면 고른 그룹의 미사용 코드가 자동으로 정해짐
+   - 목록·선택 바·할 일(fixed): 고른 코드마다 한 줄. 적은 사람에게만 보내고 빈 줄은 보내지 않음 */
 function openSend(fixed,type,label){
-  if(fixed&&fixed.length)return openSendFixed(fixed,type,label); // 선택한 코드 발송 창
-  type='kakao';let sender=COMPANY;
+  fixed=fixed&&fixed.length?fixed.slice():null;type=type||'kakao';let sender=COMPANY;
   const blank=()=>({n:'',t:'',code:''}); // code는 직접 고른 코드(비어 있으면 자동)
   const opts=groupOptions().filter(o=>o.n);
   // 보고 있던 그룹을 미리 선택. 그 그룹에 미사용 코드가 없으면 다른 그룹을 대신 고르지 않고 알려 줌
@@ -1391,15 +1382,15 @@ function openSend(fixed,type,label){
   const hit=opts.some(o=>o.v==curV),pre=hit?curV:!curV&&opts.length==1?opts[0].v:'';
   const subN=!hit&&cur&&cur.lv==1?opts.filter(o=>o.v.startsWith(cur.id+'|')).reduce((a,o)=>a+o.n,0):0;
   const others=opts.length?'다른 그룹을 선택해 주세요.':'보낼 수 있는 그룹이 없어요.';
-  const note=!opts.length&&!curV?'보낼 수 있는 미사용 코드가 없어요.':!curV||hit?'':`${cur?`<b>${esc(cur.name)}</b>에는`:'그룹 미지정에는'} ${subN?`바로 보낼 미사용 코드가 없어요. 하위 그룹에 <b>${subN}개</b> 있으니 하위 그룹을 선택해 주세요.`:`미사용 코드가 없어요. ${others}`}`;
+  const note=fixed?'':!opts.length&&!curV?'보낼 수 있는 미사용 코드가 없어요.':!curV||hit?'':`${cur?`<b>${esc(cur.name)}</b>에는`:'그룹 미지정에는'} ${subN?`바로 보낼 미사용 코드가 없어요. 하위 그룹에 <b>${subN}개</b> 있으니 하위 그룹을 선택해 주세요.`:`미사용 코드가 없어요. ${others}`}`;
   const contL=()=>type=='kakao'?'휴대폰 번호':'이메일';
   const d=drawer('검사코드 발송','',`<div id="paneSend">
-      <div class="sp-set"><div class="fld"><label for="sGroup">어떤 코드를 보낼까요?</label><select id="sGroup" ${opts.length?'':'disabled'}>${pre?'':'<option value="">그룹을 선택해 주세요</option>'}${opts.map(o=>`<option value="${o.v}" ${o.v===pre?'selected':''}>${esc(o.v=='|'?'그룹 미지정':o.l)} · 미사용 ${o.n}개</option>`).join('')}</select></div>
+      <div class="sp-set">${fixed?`<div class="fld"><label>어떤 코드를 보낼까요?</label><p class="sp-fixed">${label||'선택한 미사용 코드'} <b id="sFixN"></b></p></div>`:`<div class="fld"><label for="sGroup">어떤 코드를 보낼까요?</label><select id="sGroup" ${opts.length?'':'disabled'}>${pre?'':'<option value="">그룹을 선택해 주세요</option>'}${opts.map(o=>`<option value="${o.v}" ${o.v===pre?'selected':''}>${esc(o.v=='|'?'그룹 미지정':o.l)} · 미사용 ${o.n}개</option>`).join('')}</select></div>`}
         <div class="fld"><label id="sTypeL">보내는 방법</label><div class="seg" id="sType" role="group" aria-labelledby="sTypeL"><button data-t="kakao">알림톡</button><button data-t="mail">메일</button></div></div></div>
       ${note?`<div class="callout" id="sNote">${note}</div>`:''}
       <fieldset class="sp-who" id="rBody"><div class="sp-t"><h4>누구에게 보낼까요?</h4><button class="btn sm" id="spPasteT" aria-expanded="false" aria-controls="spPasteBox">엑셀에서 붙여넣기</button></div>
         <p class="sp-help" id="spHelp"></p>
-        <div class="ga-paste fld" id="spPasteBox" hidden><textarea id="spPaste" aria-label="받는 사람 붙여넣기"></textarea><div class="row"><span class="help grow">한 줄에 한 명, 이름·연락처 순서예요. 코드를 정하려면 뒤에 적어 주세요.</span><button class="btn sm" id="spPasteAdd">채우기</button></div></div>
+        <div class="ga-paste fld" id="spPasteBox" hidden><textarea id="spPaste" aria-label="받는 사람 붙여넣기"></textarea><div class="row"><span class="help grow">한 줄에 한 명, 이름·연락처 순서예요. ${fixed?'빈 줄부터 위에서 채워요.':'코드를 정하려면 뒤에 적어 주세요.'}</span><button class="btn sm" id="spPasteAdd">채우기</button></div></div>
         <div class="sp-h" aria-hidden="true"><span></span><span>이름</span><span id="spContH"></span><span>보낼 코드</span><span></span></div><div id="spRows"></div>
         <button class="sp-more" id="spMore">+ 한 명 더</button></fieldset></div>
     <div id="paneHist" hidden></div>`,
@@ -1412,7 +1403,7 @@ function openSend(fixed,type,label){
   // 미발송 코드를 먼저 쓰고, 이미 보낸 적 있는 코드는 마지막에 씀 (한 코드를 두 사람이 쓰는 일을 줄이기 위해)
   const ever=c=>!!c.sent||HIST.some(h=>h.codes.includes(c.code)); // 할당 취소로 발송 표시가 지워진 코드도 포함
   let pool=[],rows=[];
-  const loadPool=()=>{const v=$('#sGroup').value;const [g1,g2]=v.split('|');pool=v?C.filter(c=>c.st=='unused'&&inScope(c)&&c.g1==(g1||'')&&c.g2==(g2||'')).sort((a,b)=>ever(a)-ever(b)):[];
+  const loadPool=()=>{if(fixed){pool=fixed;return}const v=$('#sGroup').value;const [g1,g2]=v.split('|');pool=v?C.filter(c=>c.st=='unused'&&inScope(c)&&c.g1==(g1||'')&&c.g2==(g2||'')).sort((a,b)=>ever(a)-ever(b)):[];
     rows.forEach(r=>{if(r.code&&!pool.some(c=>c.code==r.code))r.code=''})};
   const empty=r=>!r.n.trim()&&!r.t.trim();
   const telKey=v=>type=='kakao'?v.replace(/\D/g,''):v.trim().toLowerCase();
@@ -1421,14 +1412,17 @@ function openSend(fixed,type,label){
   const state=(r,i)=>empty(r)?'empty':!contOk(type,r.t.trim())?'cont':dup(r,i)?'dup':!r.n.trim()?'name':'ok';
   // 줄마다 보낼 코드: 직접 고른 코드를 먼저 빼 두고, 나머지를 위에서부터
   const assign=()=>{const rest=pool.filter(c=>!rows.some(r=>r.code==c.code));return rows.map(r=>r.code?pool.find(c=>c.code==r.code):empty(r)?null:rest.shift()||false)};
+  // 정해진 코드: 그룹과 최근 받은 사람을 함께 보여 줌. 예전 이름은 미리 채우지 않고 누를 때만 채움
+  const fixedCode=(r,i)=>{const c=pool.find(x=>x.code==r.code),g=c.g1?orgLabel(c):'그룹 미지정';return `<div class="cf"><span class="mono">${esc(c.code)}</span><small title="${esc(g)}">${esc(g)}</small>${c.sent?`<button class="linkish" data-last="${i}" title="눌러서 이름 채우기">최근 ${esc(c.sent.to)}</button>`:''}</div>`};
   const rowHTML=(r,i)=>`<div class="fx-row sp-r" data-i="${i}"><span class="no" aria-hidden="true">${i+1}</span>
       <input id="sp${i}n" data-k="n" type="text" maxlength="20" value="${esc(r.n)}" placeholder="이름" aria-label="${i+1}번째 받는 사람 이름">
       <input id="sp${i}" data-k="t" type="${type=='kakao'?'tel':'email'}" inputmode="${type=='kakao'?'numeric':'email'}" value="${esc(r.t)}" placeholder="${type=='kakao'?'010-0000-0000':'name@mail.com'}" aria-label="${i+1}번째 ${contL()}">
-      <label class="cd"><span class="mono"></span><i class="caret" aria-hidden="true"></i><select data-code="${i}" aria-label="${i+1}번째 보낼 코드"></select></label>
-      <button class="icon-btn" data-rm="${i}" aria-label="${i+1}번째 줄 지우기" title="줄 지우기">×</button></div>`;
+      ${fixed?fixedCode(r,i):`<label class="cd"><span class="mono"></span><i class="caret" aria-hidden="true"></i><select data-code="${i}" aria-label="${i+1}번째 보낼 코드"></select></label>`}
+      <button class="icon-btn" data-rm="${i}" aria-label="${fixed?esc(r.code)+' 이번 발송에서 빼기':i+1+'번째 줄 지우기'}" title="${fixed?'이번 발송에서 빼기':'줄 지우기'}">×</button></div>`;
   function draw(){
     $('#spRows').innerHTML=rows.map(rowHTML).join('');$('#spContH').textContent=contL();
-    $('#spHelp').textContent=`이름과 ${type=='kakao'?'휴대폰 번호를':'이메일을'} 적으면 코드가 자동으로 정해져요. 미발송 코드부터 써요.`;
+    if(fixed)$('#sFixN').textContent=rows.length+'개';
+    $('#spHelp').textContent=fixed?'적은 사람에게만 보내고, 빈 줄은 보내지 않아요.':`이름과 ${type=='kakao'?'휴대폰 번호를':'이메일을'} 적으면 코드가 자동으로 정해져요. 미발송 코드부터 써요.`;
     $('#spPaste').placeholder=type=='kakao'?'홍길동\t010-1234-5678\n김철수\t010-9876-5432':'홍길동\thong@company.com\n김철수\tkim@company.com';
     d.querySelectorAll('#sType button').forEach(b=>{const on=b.dataset.t==type;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
     $('#rBody').disabled=!pool.length;upd()}
@@ -1438,10 +1432,10 @@ function openSend(fixed,type,label){
     d.querySelectorAll('.sp-r .cd').forEach((el,i)=>{const c=as[i],r=rows[i];el.classList.toggle('off',!c);el.classList.toggle('short',c===false);
       el.querySelector('span').textContent=c?c.code:c===false?'코드 부족':'자동';
       el.querySelector('select').innerHTML='<option value="">자동으로 정하기</option>'+pool.filter(p=>p.code==r.code||!rows.some(x=>x.code==p.code)).map(p=>`<option value="${esc(p.code)}" ${p.code==r.code?'selected':''}>${esc(p.code)}${ever(p)?' · 보낸 적 있음':''}</option>`).join('')});
-    $('#spMore').hidden=rows.length>=pool.length;
+    $('#spMore').hidden=!!fixed||rows.length>=pool.length;
     const sm=$('#sSum'),go=$('#sGo');
-    sm.innerHTML=!pool.length?(opts.length?'그룹을 먼저 선택해 주세요':'보낼 수 있는 코드가 없어요'):!used?`미사용 코드 ${pool.length}개까지 보낼 수 있어요`:
-      `<b>${ok}명</b> 입력${short>0?` · <span class="warn">코드가 ${short}개 부족해요</span>`:bad?` · <button class="bad" id="spBad">확인 필요 ${bad}</button>`:` · 보낸 뒤 미사용 ${pool.length-ok}개 남음`}`;
+    sm.innerHTML=!pool.length?(opts.length?'그룹을 먼저 선택해 주세요':'보낼 수 있는 코드가 없어요'):!used?fixed?'받는 사람을 적어 주세요':`미사용 코드 ${pool.length}개까지 보낼 수 있어요`:
+      `<b>${ok}명</b> 입력${short>0?` · <span class="warn">코드가 ${short}개 부족해요</span>`:bad?` · <button class="bad" id="spBad">확인 필요 ${bad}</button>`:fixed?rows.length>ok?` · 빈 줄 ${rows.length-ok}개는 보내지 않아요`:'':` · 보낸 뒤 미사용 ${pool.length-ok}개 남음`}`;
     go.textContent=ok?`${ok}명에게 보내기`:'보내기';go.disabled=!ok||short>0;
     const b=$('#spBad');if(b)b.onclick=goBad}
   // 확인이 필요한 칸에 빨간 테두리. 입력 중인 줄은 그 줄을 벗어난 뒤에 표시
@@ -1449,7 +1443,7 @@ function openSend(fixed,type,label){
     [['#sp'+j,s=='cont'||s=='dup'],['#sp'+j+'n',s=='name']].forEach(([q,b])=>{$(q).classList.toggle('bad',b);$(q).setAttribute('aria-invalid',b)});$('#sp'+j).title=s=='dup'?'위에 적은 연락처와 같아요':''})}
   function goBad(){mark();const i=rows.findIndex((r,j)=>!['ok','empty'].includes(state(r,j)));if(i<0)return;const s=state(rows[i],i);$('#sp'+i+(s=='name'?'n':'')).focus();
     toast(s=='name'?'이름을 입력해 주세요':s=='dup'?'위에 적은 연락처와 같아요':type=='kakao'?'휴대폰 번호를 확인해 주세요 (예: 010-1234-5678)':'이메일 형식을 확인해 주세요')}
-  const addRow=()=>{if(rows.length>=pool.length)return false;rows.push(blank());draw();mark();$(`#sp${rows.length-1}n`).focus();return true};
+  const addRow=()=>{if(fixed||rows.length>=pool.length)return false;rows.push(blank());draw();mark();$(`#sp${rows.length-1}n`).focus();return true};
   const box=$('#spRows'),idx=el=>+el.closest('.sp-r').dataset.i;
   box.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const i=idx(e.target);
     if(k=='t'&&type=='kakao'){const f=fmtTel(e.target.value);if(f!=e.target.value)e.target.value=f}
@@ -1458,9 +1452,13 @@ function openSend(fixed,type,label){
   box.addEventListener('focusout',e=>{const r=e.target.closest('.sp-r');if(r&&!r.contains(e.relatedTarget))mark(+r.dataset.i)});
   box.addEventListener('keydown',e=>{if(e.key!='Enter'||e.isComposing||e.keyCode==229||!e.target.dataset.k)return;e.preventDefault(); // 한글 조합 중 Enter는 글자 확정용
     const i=idx(e.target);if(e.target.dataset.k=='n')$('#sp'+i).focus();else if($(`#sp${i+1}n`))$(`#sp${i+1}n`).focus();else if(empty(rows[i])||!addRow())$('#sGo').focus()});
-  box.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const i=+b.dataset.rm;rows.splice(i,1);if(!rows.length)rows.push(blank());draw();mark();$(`#sp${Math.min(i,rows.length-1)}n`).focus()});
+  box.addEventListener('click',e=>{const l=e.target.closest('[data-last]');
+    if(l){const i=+l.dataset.last;rows[i].n=pool.find(c=>c.code==rows[i].code).sent.to;$(`#sp${i}n`).value=rows[i].n;upd();$('#sp'+i).focus();return}
+    const b=e.target.closest('[data-rm]');if(!b)return;const i=+b.dataset.rm;
+    if(fixed){if(rows.length==1){toast('보낼 코드가 하나는 있어야 해요');return}pool=fixed=fixed.filter(c=>c.code!=rows[i].code)}
+    rows.splice(i,1);if(!rows.length)rows.push(blank());draw();mark();$(`#sp${Math.min(i,rows.length-1)}n`).focus()});
   $('#spMore').onclick=addRow;
-  $('#sGroup').onchange=()=>{const nt=$('#sNote');if(nt)nt.hidden=!!$('#sGroup').value;loadPool();
+  if(!fixed)$('#sGroup').onchange=()=>{const nt=$('#sNote');if(nt)nt.hidden=!!$('#sGroup').value;loadPool();
     // 빈 줄만 새 그룹의 코드 수에 맞춤. 적어 둔 사람은 지우지 않음
     while(rows.length>pool.length&&rows.some(empty)&&rows.length>1)rows.splice(rows.findLastIndex(empty),1);while(rows.length<Math.min(3,pool.length))rows.push(blank());
     draw();mark();if(pool.length){const i=rows.findIndex(empty);if(i>=0)$(`#sp${i}n`).focus()}};
@@ -1471,12 +1469,12 @@ function openSend(fixed,type,label){
   $('#spPasteT').onclick=()=>showPaste($('#spPasteBox').hidden);
   $('#spPasteAdd').onclick=()=>{let used=0;const left=[];
     $('#spPaste').value.split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{const p=l.split(/\t|,|\s+/).map(x=>x.trim()).filter(Boolean);
-      const last=p[p.length-1].toUpperCase(),c=p.length>2&&pool.find(x=>x.code==last&&!rows.some(r=>r.code==last));if(c)p.pop();
-      let r=rows.find(x=>empty(x)&&!x.code)||rows.find(empty);if(!r&&rows.length<pool.length){r=blank();rows.push(r)}
+      const last=p[p.length-1].toUpperCase(),c=p.length>2&&pool.find(x=>x.code==last&&!rows.some(r=>r.code==last&&(!fixed||!empty(r))));if(c)p.pop();
+      let r=fixed&&c?rows.find(x=>x.code==c.code):rows.find(x=>empty(x)&&!x.code)||rows.find(empty);if(!r&&rows.length<pool.length){r=blank();rows.push(r)}
       if(!r||p.length<2){left.push(l);return}
       r.n=p.slice(0,-1).join(' ').slice(0,20);r.t=type=='kakao'?fmtTel(p[p.length-1]):p[p.length-1];if(c)r.code=c.code;used++});
     $('#spPaste').value=left.join('\n');draw();mark();if(!left.length)showPaste(false);
-    toast(`${used}명을 채웠어요`+(left.length?` · ${left.length}줄은 코드가 부족하거나 이름·연락처가 없어 남겨 뒀어요`:''))};
+    toast(`${used}명을 채웠어요`+(left.length?` · ${left.length}줄은 ${fixed?'빈 줄이 없거나':'코드가 부족하거나'} 이름·연락처가 없어 남겨 뒀어요`:''))};
   // 발송자 이름: 비워 두면 원래 이름 유지
   const setFrom=on=>{const i=$('#sSender');if(!on&&!i.hidden)sender=i.value.trim()||sender;i.hidden=!on;$('#sFrom').hidden=on;$('#sFrom').textContent=sender;$('#sFromBtn').textContent=on?'확인':'변경';if(on){i.value=sender;i.focus();i.select()}};
   $('#sFromBtn').onclick=()=>setFrom($('#sSender').hidden);
@@ -1487,70 +1485,14 @@ function openSend(fixed,type,label){
     if($('#spPaste').value.trim()&&!$('#spPasteBox').hidden){$('#spPaste').focus();toast('붙여넣기 칸에 남은 내용을 채우거나 지워 주세요');return}
     if(rows.some((r,i)=>!['ok','empty'].includes(state(r,i)))){goBad();return}
     const as=assign(),pairs=rows.map((r,i)=>[r,as[i]]).filter(([r])=>!empty(r));if(!pairs.length||pairs.some(([,c])=>!c))return;
-    const reused=pairs.filter(([,c])=>ever(c)).length,now=nowStr(),n=pairs.length;
+    const reused=pairs.filter(([r,c])=>ever(c)&&!(c.sent&&sendLog(c).every(x=>x.to==r.n.trim()))).length,now=nowStr(),n=pairs.length; // 같은 사람에게 다시 보내는 코드는 경고하지 않음
     confirmDlg(`${n}명에게 보낼까요?`,`${type=='kakao'?'알림톡으로':'메일로'} 보내요 (발송자: ${esc(sender)})`,'보내기',()=>{
       pairs.forEach(([r,c])=>markSent(c,type,now,r.n.trim(),r.t.trim()));
       HIST.unshift({d:now,t:type,total:n,ok:n,ns:n,codes:pairs.map(([,c])=>c.code),voided:[]});
-      closeDrawer();render();toast(`${n}명에게 ${KIND[type]}을 보냈어요`)},
+      closeDrawer();render();toast(`${n}명에게 ${KIND[type]}을 보냈어요`+(fixed&&rows.length>n?` · 빈 줄 ${rows.length-n}개는 보내지 않았어요`:''))},
       reused?`이 중 ${reused}개는 이미 다른 사람에게 보낸 적 있는 코드예요. 이전에 받은 사람도 이 코드로 검사를 진행할 수 있어요.`:'')};
-  setFrom(false);loadPool();rows=Array.from({length:Math.max(1,Math.min(3,pool.length||3))},blank);draw();
-  const f=pre?$('#sp0n'):$('#sGroup');if(f)f.focus();
-}
-
-/* 선택한 미사용 코드 발송: 한 줄에 한 사람, 엑셀 붙여넣기, 빈 줄은 보내지 않음, 예전 받은 사람은 미리 채우지 않음 */
-function openSendFixed(fixed,type,label){
-  type=type||'kakao';let rows=fixed.map(c=>({c,n:'',t:''}));
-  const valid=v=>contOk(type,v);
-  const contL=()=>type=='kakao'?'휴대폰 번호':'이메일';
-  const d=drawer('검사코드 발송','',`
-    <div class="fx-top"><p>${label||'선택한 미사용 코드'} <b>${fixed.length}개</b>를 보내요. 빈 줄은 보내지 않아요.</p><div class="seg" id="sType" role="group" aria-label="발송 수단"><button data-t="kakao">알림톡</button><button data-t="mail">메일</button></div></div>
-    <div class="ga-more" style="justify-content:flex-start"><button class="btn sm" id="fxPasteT" aria-expanded="false" aria-controls="fxPasteBox">엑셀에서 붙여넣기</button><span class="help" style="font-size:13px;color:var(--faint)">이름·연락처 순서로 붙여넣으면 빈 줄부터 위에서 차례로 채워요</span></div>
-    <div class="ga-paste fld" id="fxPasteBox" hidden><textarea id="fxPaste" placeholder="홍길동	010-1234-5678&#10;김철수	010-9876-5432" aria-label="받는 사람 붙여넣기"></textarea><div class="row"><span class="help grow">한 줄에 한 명. 탭·쉼표·띄어쓰기로 나눠요.</span><button class="btn sm" id="fxPasteAdd">채우기</button></div></div>
-    <div><div class="fx-head" aria-hidden="true"><span>검사코드</span><span>받는 사람</span><span id="fxContH"></span><span></span></div><div class="fx-rows" id="fxRows"></div></div>`,
-    `<span class="grow fx-sum" id="sSum" aria-live="polite"></span><button class="btn" id="sCancel">취소</button><button class="btn primary" id="sGo">보내기</button>`);
-  d.classList.add('send');
-  const state=r=>!r.n.trim()&&!r.t.trim()?'empty':r.t.trim()&&valid(r.t.trim())?'ok':'bad'; // 이름만 있거나 연락처 형식이 틀리면 확인 필요
-  function rowHTML(r,i){const last=r.c.sent?r.c.sent.to:'';return `<div class="fx-row" data-i="${i}">
-      <div class="fx-code"><span class="mono">${esc(r.c.code)}</span><small><span>${r.c.g1?esc(orgLabel(r.c)):'그룹 미지정'}</span>${last?` · <button class="linkish" data-last="${i}" title="눌러서 이름 채우기">최근 ${esc(last)}</button>`:''}</small></div>
-      <div class="fx-n"><input id="fx${i}n" data-k="n" type="text" maxlength="20" value="${esc(r.n)}" placeholder="이름" aria-label="${esc(r.c.code)} 받는 사람 이름"></div>
-      <div class="fx-t"><input id="fx${i}" data-k="t" type="${type=='kakao'?'tel':'email'}" inputmode="${type=='kakao'?'numeric':'email'}" value="${esc(r.t)}" placeholder="${contL()}" aria-label="${esc(r.c.code)} ${contL()}"></div>
-      <div class="fx-del"><button class="icon-btn" data-rm="${i}" aria-label="${esc(r.c.code)} 이번 발송에서 빼기" title="이번 발송에서 빼기">×</button></div></div>`}
-  function draw(){$('#fxRows').innerHTML=rows.map(rowHTML).join('');$('#fxContH').textContent=contL();d.querySelectorAll('#sType button').forEach(b=>b.classList.toggle('on',b.dataset.t==type));sum()}
-  function sum(){const st=rows.map(state),ok=st.filter(x=>x=='ok').length,em=st.filter(x=>x=='empty').length,bad=st.filter(x=>x=='bad').length;
-    $('#sSum').innerHTML=`<b>${ok}명</b> 입력 · 빈 줄 ${em}${bad?` · <button class="bad" id="fxBad">확인 필요 ${bad}</button>`:''}`;
-    $('#sGo').textContent=ok?`${ok}명에게 보내기`:'보내기';$('#sGo').disabled=!ok;
-    const b=$('#fxBad');if(b)b.onclick=()=>{const i=st.indexOf('bad');markBad();$(`#fx${i}`).focus()}}
-  // 확인 필요 줄 표시: 연락처 칸에 빨간 테두리 (입력 중에는 칸을 벗어날 때 표시)
-  function markBad(i){(i==null?rows.map((_,j)=>j):[i]).forEach(j=>{const el=$(`#fx${j}`);if(el){const b=state(rows[j])=='bad';el.classList.toggle('bad',b);el.setAttribute('aria-invalid',b)}})}
-  const box=$('#fxRows');
-  box.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const i=+e.target.closest('.fx-row').dataset.i;
-    if(k=='t'&&type=='kakao'){const f=fmtTel(e.target.value);if(f!=e.target.value)e.target.value=f}
-    rows[i][k]=e.target.value;if(e.target.classList.contains('bad'))markBad(i);sum()});
-  box.addEventListener('focusout',e=>{if(e.target.dataset.k=='t')markBad(+e.target.closest('.fx-row').dataset.i)});
-  box.addEventListener('keydown',e=>{if(e.key!='Enter'||e.isComposing||e.keyCode==229)return;const el=e.target;if(!el.dataset.k)return;e.preventDefault();
-    const i=+el.closest('.fx-row').dataset.i,next=el.dataset.k=='n'?$(`#fx${i}`):$(`#fx${i+1}n`);if(next)next.focus();else $('#sGo').focus()});
-  box.addEventListener('click',e=>{const rm=e.target.closest('[data-rm]'),ls=e.target.closest('[data-last]');
-    if(rm){if(rows.length==1){toast('보낼 코드가 하나는 있어야 해요');return}rows.splice(+rm.dataset.rm,1);draw();toast('이번 발송에서 뺐어요');return}
-    if(ls){const i=+ls.dataset.last;rows[i].n=rows[i].c.sent.to;$(`#fx${i}n`).value=rows[i].n;$(`#fx${i}`).focus();sum()}});
-  // 발송 수단을 바꾸면 연락처 형식이 달라 입력한 연락처를 비움 (이름은 유지)
-  $('#sType').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.t==type)return;const go=()=>{type=b.dataset.t;rows.forEach(r=>r.t='');draw()};
-    rows.some(r=>r.t.trim())?confirmDlg('발송 수단을 바꿀까요?',`입력한 연락처가 ${b.dataset.t=='kakao'?'휴대폰 번호':'이메일'} 형식과 맞지 않아 비워요. 이름은 그대로 둬요.`,'바꾸기',go):go()};
-  const showPaste=on=>{$('#fxPasteBox').hidden=!on;$('#fxPasteT').setAttribute('aria-expanded',on);$('#fxPasteT').textContent=on?'붙여넣기 닫기':'엑셀에서 붙여넣기';if(on)$('#fxPaste').focus()};
-  $('#fxPasteT').onclick=()=>showPaste($('#fxPasteBox').hidden);
-  $('#fxPasteAdd').onclick=()=>{const lines=$('#fxPaste').value.split('\n').map(l=>l.trim()).filter(Boolean);let used=0;const left=[];
-    lines.forEach(l=>{const p=l.split(/\t|,|\s+/).map(x=>x.trim()).filter(Boolean);const i=rows.findIndex(r=>state(r)=='empty');
-      if(i<0||!p.length){left.push(l);return}rows[i].n=(p.length>1?p[0]:'').slice(0,20);rows[i].t=type=='kakao'?fmtTel(p[p.length-1]):p[p.length-1];used++});
-    $('#fxPaste').value=left.join('\n');draw();markBad();if(!left.length)showPaste(false);
-    toast(`${used}명을 채웠어요`+(left.length?` · ${left.length}줄은 빈 줄이 없어 붙여넣기 칸에 남겨 뒀어요`:''))};
-  $('#sCancel').onclick=closeDrawer;
-  $('#sGo').onclick=()=>{const st=rows.map(state);markBad();
-    if(st.includes('bad')){const i=st.indexOf('bad');$(`#fx${i}`).focus();toast('확인이 필요한 줄을 고치거나 비워 주세요');return}
-    const send=rows.filter((r,i)=>st[i]=='ok'),skip=rows.length-send.length;if(!send.length)return;
-    const label=KIND[type],now=nowStr();
-    send.forEach(r=>markSent(r.c,type,now,r.n.trim()||'-',r.t.trim()));
-    HIST.unshift({d:now,t:type,total:send.length,ok:send.length,ns:send.length,codes:send.map(r=>r.c.code),voided:[]});
-    closeDrawer();render();toast(`${send.length}명에게 ${label}을 보냈어요`+(skip?` · 빈 줄 ${skip}개는 보내지 않았어요`:''))};
-  draw();$('#fx0n').focus();
+  setFrom(false);loadPool();rows=fixed?fixed.map(c=>({n:'',t:'',code:c.code})):Array.from({length:Math.max(1,Math.min(3,pool.length||3))},blank);draw();
+  const f=fixed||pre?$('#sp0n'):$('#sGroup');if(f)f.focus();
 }
 
 /* group add/edit */
