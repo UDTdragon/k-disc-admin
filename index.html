@@ -229,7 +229,6 @@ button.n-lead[aria-expanded=true]{transform:rotate(90deg)}
 .main-h h2{font-size:22px;font-weight:600;margin-top:4px;}
 .meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:13px;color:var(--muted)}
 .meta b{color:var(--fg);font-weight:600}
-.main-h-r{display:flex;gap:8px;flex-wrap:wrap}
 
 /* 상태 칸 = 상태 탭 (고른 그룹 기준). 완료율은 제목 아래, 검색은 도구 줄 */
 .tiles-row{display:grid;grid-template-columns:minmax(0,4fr) minmax(220px,1.4fr);gap:10px;padding:0 24px 18px;align-items:stretch}
@@ -710,7 +709,7 @@ input[type=checkbox]{width:16px;height:16px;vertical-align:middle}
   .node{min-height:42px}.node.lv2{min-height:38px}.add2{height:38px;font-size:15px}.n-name,.node.lv2 .n-name{font-size:15px}
   .tasks:not(.big){margin-top:36px;padding:14px 16px 14px 24px;border-radius:8px}
   .t-title,.t-item{font-size:15px}.t-item{margin-right:28px}
-  .main-h{padding-top:36px;padding-bottom:16px}.main-h h2{font-size:26px}.main-h .btn.sm{height:38px;padding:0 16px;font-size:14px}
+  .main-h{padding-top:36px;padding-bottom:16px}.main-h h2{font-size:26px}
   .tiles{gap:8px}.tile{height:52px;padding:0 14px}.tile .tl,.tile strong{font-size:15px}
   .rate .bar{width:160px}.search input{height:38px;width:300px}.search button{top:3px}
   .list th{height:46px}.list td{height:52px;font-size:15px}
@@ -837,9 +836,6 @@ th[aria-sort=ascending] .up,th[aria-sort=descending] .dn{fill:var(--fg)}
           <h2 id="mTitle"></h2>
           <div class="meta-line"><div class="meta" id="mMeta"></div><div class="rate" id="rate"></div></div>
         </div>
-        <div class="main-h-r">
-          <button class="btn sm" id="grpBtn">그룹 관리<i class="caret" aria-hidden="true"></i></button>
-        </div>
       </div>
       <div class="tiles-row">
         <div class="tiles" role="tablist" id="tiles" aria-label="상태"></div>
@@ -885,7 +881,7 @@ th[aria-sort=ascending] .up,th[aria-sort=descending] .dn{fill:var(--fg)}
         <div class="chg"><h4>그룹 추가 폼을 줄 단위로 나눔</h4><dl class="ba"><dt>기존</dt><dd>그룹 정보, 담당자 로그인 계정, 코드 지급이 한 표에 섞여 있음</dd><dt>개편</dt><dd class="after">라벨은 맨 위에 한 번, 그룹마다 한 줄(이름 · 담당자 · 코드 [−][+])로 여러 그룹을 한 번에 만듦. "+ 그룹 하나 더"와 "엑셀에서 붙여넣기"로 추가. 로그인 계정은 담당자 이름을 넣은 줄 아래 "로그인 계정 만들기"로 필요할 때만 펼침. 남은 코드 대비 나눠 준 수를 아래에 보여 주고 넘치면 빨간색으로, 버튼은 "그룹 N개 만들기"</dd></dl></div>
         <div class="chg"><h4>처음 쓰는 사람을 위한 시작하기 안내</h4><dl class="ba"><dt>기존</dt><dd>처음 들어와도 무엇부터 해야 하는지 안내가 없음</dd><dt>개편</dt><dd class="after">기업관리자가 그룹 없이 처음 들어오면 헤더와 크게 펼친 시작하기 카드(그룹 만들기 › 코드 배정 › 발송)만 보여 주고, 그룹 패널과 목록은 첫 그룹을 만들거나 "코드 목록 먼저 보기"·"시작하기 닫기"를 누르면 나타남. 그 뒤로는 할 일 줄 자리에 얇은 진행 표시를 두고, 지금 할 단계의 설명과 버튼 하나만 둠. 끝낸 단계는 체크되고, 모두 끝내거나 닫으면 할 일 목록으로 바뀜. 그룹이 없을 때는 왼쪽 그룹 패널에 첫 그룹 만들기 안내를 두고, 그룹 만들기 단계 동안 왼쪽 "+ 1차 그룹" 버튼을 연한 파랑으로 강조(시작하기 버튼에 올리면 테두리로 한 번 더). 첫 그룹을 만들면 다음부터는 왼쪽 버튼을 쓰면 된다고 알림. 그룹 미지정 항목은 1차 그룹이 생긴 뒤에만 왼쪽에 표시. 담당자 화면은 코드 확인 → 발송 두 단계. 저장 방식(다시 보지 않기)은 개발할 때 정함</dd></dl></div>
         <div class="chg"><h4>그룹 트리 정돈과 바로 배정</h4><dl class="ba"><dt>기존</dt><dd>그룹 표에 코드할당 숫자만 있고, 코드를 넣으려면 수정 창을 열어야 함</dd><dt>개편</dt><dd class="after">줄마다 이름과 숫자 하나만 두는 한 줄 트리. 진행률은 검사가 시작된 뒤에만 "완료/전체"와 작은 원형 표시로 보여 주고, ⋯는 마우스를 올린 줄과 선택한 줄에만 표시. 빈 그룹은 숫자 자리의 "코드 배정"으로 바로 배정하고, 그룹 미지정은 숫자를 주황으로 표시</dd></dl></div>
-        <div class="chg"><h4>회사 단위 버튼은 헤더로</h4><dl class="ba"><dt>기존</dt><dd>추가요청은 현황 띠, 코드 일괄 발송은 목록 위, 1차분류 추가는 그룹 표 머리에 흩어져 있음</dd><dt>개편</dt><dd class="after">어느 그룹을 보든 같은 동작인 검사코드 발송·추가요청은 헤더 오른쪽에 고정. 그룹 단위(그룹 관리·조직리포트·엑셀 다운로드)는 목록 머리, 1차 그룹 추가는 왼쪽 그룹 패널</dd></dl></div>
+        <div class="chg"><h4>회사 단위 버튼은 헤더로</h4><dl class="ba"><dt>기존</dt><dd>추가요청은 현황 띠, 코드 일괄 발송은 목록 위, 1차분류 추가는 그룹 표 머리에 흩어져 있음</dd><dt>개편</dt><dd class="after">어느 그룹을 보든 같은 동작인 검사코드 발송·추가요청은 헤더 오른쪽에 고정. 그룹 관리는 왼쪽 그룹 줄의 ⋯ 한 곳, 그룹 단위(조직리포트·엑셀 다운로드)는 목록 머리, 1차 그룹 추가는 왼쪽 그룹 패널</dd></dl></div>
         <div class="chg"><h4>권한 범위를 화면에 표시</h4><dl class="ba"><dt>기존</dt><dd>레벨에 따라 버튼이 말없이 사라짐</dd><dt>개편</dt><dd class="after">상단 제목 옆에 내 관리 범위를 표시 (권한 이름은 마우스를 올리면 표시, 위쪽 "권한별 화면 보기"로 확인 가능)</dd></dl></div>
       </div>
     </div>
@@ -900,7 +896,7 @@ th[aria-sort=ascending] .up,th[aria-sort=descending] .dn{fill:var(--fg)}
           <tr><td>검사코드 현황 (5개 지표)</td><td>목록 위 상태 칸: 전체(보유) / 미사용 / 검사중 / 완료, 고른 그룹 기준. 상단 할 일 줄에 미발송 · 검사중 · 그룹 미지정 <span class="tag new">보완</span></td><td>전체 (내 범위 기준)</td></tr>
           <tr><td>검사코드 추가요청</td><td>헤더 오른쪽 보조 버튼</td><td>기업관리자</td></tr>
           <tr><td>1차분류 추가</td><td>그룹 트리 상단 "+ 1차 그룹". 줄 추가·붙여넣기로 여러 개를 한 번에 추가 <span class="tag new">보완</span></td><td>기업관리자</td></tr>
-          <tr><td>2차분류 추가 · 수정 · 삭제</td><td>추가는 고른 1차 그룹 아래 "+ 2차 그룹", 수정·삭제는 트리 노드 ⋯ 메뉴와 목록 상단 "그룹 관리". 추가는 1차와 같은 여러 개 추가 방식 <span class="tag new">보완</span></td><td>기존 규칙 유지</td></tr>
+          <tr><td>2차분류 추가 · 수정 · 삭제</td><td>추가는 고른 1차 그룹 아래 "+ 2차 그룹", 수정·삭제는 트리 노드 ⋯ 메뉴. 추가는 1차와 같은 여러 개 추가 방식 <span class="tag new">보완</span></td><td>기존 규칙 유지</td></tr>
           <tr><td>그룹 수정의 코드 추가 지급</td><td>빈 그룹 줄의 "코드 배정" 버튼, 그룹 ⋯ 메뉴 "코드 배정". 개수만 넣으면 그룹 미지정(2차는 상위 1차)의 미사용 코드에서 앞부터 배정 <span class="tag new">보완</span></td><td>1차: 기업관리자 · 2차: 1차 담당자 이상</td></tr>
           <tr><td>그룹별 "보기"</td><td>트리 노드 클릭</td><td>전체</td></tr>
           <tr><td>검색 · 초기화</td><td>목록 검색창, × 버튼으로 초기화</td><td>전체</td></tr>
@@ -1082,7 +1078,7 @@ function nodeHTML(n,lv){
     ${kids?`<button class="n-lead" data-fold="${n.id}" aria-expanded="${!!open}" aria-label="${esc(n.name)} 하위 그룹 ${open?'접기':'펼치기'}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}
     <span class="n-name">${lv==1?`<span class="n-fold" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M1.75 4.25c0-.83.67-1.5 1.5-1.5h2.3l1.2 1.3h4c.83 0 1.5.67 1.5 1.5v4.7c0 .83-.67 1.5-1.5 1.5h-7.5c-.83 0-1.5-.67-1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></span>`:''}<span class="n-txt" title="${esc(n.name)}">${esc(n.name)}</span>${kids&&!open?`<span class="n-kids">하위 ${kids.length}</span>`:''}</span>
     ${count}
-    ${canManage(lv)?`<button class="icon-btn" data-menu="${n.id}" aria-label="${esc(n.name)} 관리">⋯</button>`:''}
+    ${canManage(lv)?`<button class="icon-btn" data-menu="${n.id}" title="그룹 관리" aria-label="${esc(n.name)} 관리">⋯</button>`:''}
   </div>${open||add2?`<ul>${open?kids.map(c=>nodeHTML(c,2)).join(''):''}${add2?`<li><button class="add2" data-add2="${n.id}" aria-label="${esc(n.name)}에 2차 그룹 추가">+ 2차 그룹</button></li>`:''}</ul>`:''}</li>`;
 }
 function renderTree(){
@@ -1151,7 +1147,6 @@ function renderMain(){
   // 숫자는 상태 칸에만. 제목 아래에는 숫자가 아닌 정보만
   $('#mMeta').innerHTML=n?`<span>담당자 <b>${esc(n.mgr||'미지정')}</b></span>`+(n.lv==1?`<span>하위 그룹 <b>${n.ch.length}</b>개</span>`:''):S.sel=='none'?'<span>아직 그룹에 배정하지 않은 코드예요</span>':'';
   $('#mMeta').hidden=!$('#mMeta').innerHTML;
-  $('#grpBtn').hidden=!n||!canManage(n.lv);
   const k=cnt(selList());
   $('#reportBtn').innerHTML='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 2.5v10.7h10.5M6 10.5V8M8.8 10.5V4.8M11.6 10.5V6.6"/></svg>'+(k.done?`조직리포트 (완료 ${k.done}명)`:'조직리포트');$('#reportBtn').disabled=!k.done;$('#reportBtn').title=k.done?'':'완료한 인원이 없어 만들 수 없어요';
   const tl=[['all','전체',k.total,'','개'],['unused','미사용',k.unused,'var(--st-unused-bar)','개'],['ing','검사중',k.ing,'var(--st-ing)','명'],['done','완료',k.done,'var(--st-done)','명']];
@@ -1212,7 +1207,7 @@ function openMenu(anchor,items,alignLeft){
   menuEl.onclick=e=>{const btn=e.target.closest('button[data-i]');if(!btn||btn.disabled)return;const it=items[+btn.dataset.i];closeMenu();it.run()};
   const f=menuEl.querySelector('button:not(:disabled)');if(f)f.focus();
 }
-document.addEventListener('click',e=>{if(menuEl&&!menuEl.contains(e.target)&&!e.target.closest('[data-menu],[data-rmenu],[data-give],#grpBtn,#acctBtn'))closeMenu()});
+document.addEventListener('click',e=>{if(menuEl&&!menuEl.contains(e.target)&&!e.target.closest('[data-menu],[data-rmenu],[data-give],#acctBtn'))closeMenu()});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'){if(!$('#sendPop').hidden)hidePop();else if(menuEl)closeMenu();else if($('.dlg'))closeDlg();else if($('.drawer'))closeDrawer();else if(S.bulkOpen){S.bulkOpen=false;renderBulk();$('#bList').focus()}}});
 
 function nodeMenu(id,anchor){
@@ -1666,7 +1661,6 @@ $('#thead').addEventListener('change',e=>{if(e.target.id=='mSort'){setSort(e.tar
 $('#sendBtn').onclick=()=>openSend();
 $('#reqBtn').onclick=()=>openForm('request');
 $('#add1Btn').onclick=()=>openGroup('add1');
-$('#grpBtn').onclick=e=>{e.stopPropagation();nodeMenu(S.sel,e.currentTarget)};
 /* 개편 포인트 문서: 기본은 접힘, 상단 링크로 펼치기/접기 (주소에 #changes가 있으면 펼친 채로 시작) */
 const setDoc=on=>{$('#changes').hidden=!on;const t=$('#docToggle');t.textContent=on?'개편 포인트 접기 ↑':'개편 포인트 보기 ↓';t.setAttribute('aria-expanded',on)};
 $('#docToggle').onclick=e=>{e.preventDefault();const on=$('#changes').hidden;setDoc(on);if(on)$('#changes').scrollIntoView({behavior:'smooth'})};
