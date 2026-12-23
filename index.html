@@ -562,6 +562,10 @@ body:not(.authed) .wrap{display:none}
 .tree-label{font-weight:400}
 .tree-empty{background:var(--hover)}
 
+/* 고른 1차 그룹 아래의 2차 그룹 추가: 2차 이름과 같은 자리에서 시작 */
+.add2{display:block;width:calc(100% - 16px);height:32px;margin:0 8px;padding:0 0 0 64px;border:0;border-radius:6px;background:none;color:var(--accent);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.add2:hover{background:var(--hover)}
+
 /* 할 일: 테두리 없이 옅게 채운 안내 줄 */
 .tasks{grid-column:2;grid-row:3;margin:16px 24px 0;min-height:0;padding:8px 8px 8px 16px;border-radius:4px;background:var(--surface-2)}
 .t-title{font-size:14px}
@@ -651,7 +655,7 @@ input[type=checkbox]{width:16px;height:16px;vertical-align:middle}
   .brand{height:40px}.logo{width:auto;padding:0}.brand h1{padding:0}
   .tasks{margin:12px 16px}.tasks.big{margin:16px;width:auto}
   .tree-panel{position:static;height:auto;border-right:0;border-block:1px solid var(--line)}
-  .node,.node.lv2{min-height:44px}
+  .node,.node.lv2{min-height:44px}.add2{height:44px}
   .main-h{padding:16px 16px 4px}.tiles-row{padding:0 16px}
   .tiles{width:100%;overflow-x:auto}.side{width:100%;margin:0;padding-bottom:10px}.side .search{flex:1}
   .search input,.fld input[type=text],.fld input[type=password],.fx-row input{height:44px;font-size:16px}
@@ -703,7 +707,7 @@ input[type=checkbox]{width:16px;height:16px;vertical-align:middle}
   .logo{padding-left:28px}.logo img{height:32px}.brand h1{font-size:19px}.chip{height:30px;padding:0 10px;font-size:14px}
   .hdr .btn{height:44px;padding:0 20px;font-size:15px}.hdr-r{gap:12px}
   .tree-panel{padding:0 8px}.tree-h{padding:28px 12px 14px 20px}.tree-h h2{font-size:16px}
-  .node{min-height:42px}.node.lv2{min-height:38px}.n-name,.node.lv2 .n-name{font-size:15px}
+  .node{min-height:42px}.node.lv2{min-height:38px}.add2{height:38px;font-size:15px}.n-name,.node.lv2 .n-name{font-size:15px}
   .tasks:not(.big){margin-top:36px;padding:14px 16px 14px 24px;border-radius:8px}
   .t-title,.t-item{font-size:15px}.t-item{margin-right:28px}
   .main-h{padding-top:36px;padding-bottom:16px}.main-h h2{font-size:26px}.main-h .btn.sm{height:38px;padding:0 16px;font-size:14px}
@@ -896,7 +900,7 @@ th[aria-sort=ascending] .up,th[aria-sort=descending] .dn{fill:var(--fg)}
           <tr><td>검사코드 현황 (5개 지표)</td><td>목록 위 상태 칸: 전체(보유) / 미사용 / 검사중 / 완료, 고른 그룹 기준. 상단 할 일 줄에 미발송 · 검사중 · 그룹 미지정 <span class="tag new">보완</span></td><td>전체 (내 범위 기준)</td></tr>
           <tr><td>검사코드 추가요청</td><td>헤더 오른쪽 보조 버튼</td><td>기업관리자</td></tr>
           <tr><td>1차분류 추가</td><td>그룹 트리 상단 "+ 1차 그룹". 줄 추가·붙여넣기로 여러 개를 한 번에 추가 <span class="tag new">보완</span></td><td>기업관리자</td></tr>
-          <tr><td>2차분류 추가 · 수정 · 삭제</td><td>트리 노드 ⋯ 메뉴, 목록 상단 "그룹 관리". 추가는 1차와 같은 여러 개 추가 방식 <span class="tag new">보완</span></td><td>기존 규칙 유지</td></tr>
+          <tr><td>2차분류 추가 · 수정 · 삭제</td><td>추가는 고른 1차 그룹 아래 "+ 2차 그룹", 수정·삭제는 트리 노드 ⋯ 메뉴와 목록 상단 "그룹 관리". 추가는 1차와 같은 여러 개 추가 방식 <span class="tag new">보완</span></td><td>기존 규칙 유지</td></tr>
           <tr><td>그룹 수정의 코드 추가 지급</td><td>빈 그룹 줄의 "코드 배정" 버튼, 그룹 ⋯ 메뉴 "코드 배정". 개수만 넣으면 그룹 미지정(2차는 상위 1차)의 미사용 코드에서 앞부터 배정 <span class="tag new">보완</span></td><td>1차: 기업관리자 · 2차: 1차 담당자 이상</td></tr>
           <tr><td>그룹별 "보기"</td><td>트리 노드 클릭</td><td>전체</td></tr>
           <tr><td>검색 · 초기화</td><td>목록 검색창, × 버튼으로 초기화</td><td>전체</td></tr>
@@ -1071,13 +1075,15 @@ function nodeHTML(n,lv){
   const nd=nodes()[n.id],pool=canAssign(nd)?assignPool(nd).length:0; // 트리에 넘어오는 n에는 lv·parent가 없어 nodes()에서 다시 찾음
   // 숫자 자리: 빈 그룹은 [코드 배정](배정할 코드가 없으면 흐린 0), 검사가 시작되면 원형 진행 표시 + 완료/전체
   const count=k.total?countHTML(k):pool?`<button class="n-assign" data-assign="${n.id}" aria-label="${esc(n.name)}에 코드 배정">코드 배정</button>`:'<span class="n-count zero num" title="코드가 없어요">0</span>';
+  // 고른 1차 그룹(또는 그 2차)의 목록 끝에 [+ 2차 그룹]. 접어 둔 그룹에는 넣지 않음
+  const add2=lv==1&&S.level>=8&&(open||!kids)&&(isOn(n.id)||(kids||[]).some(c=>isOn(c.id)));
   return `<li${lv==1?' class="grp"':''}><div class="node lv${lv}${isOn(n.id)?' on':''}" data-id="${n.id}" tabindex="0" role="button" aria-pressed="${isOn(n.id)}">
     
     ${kids?`<button class="n-lead" data-fold="${n.id}" aria-expanded="${!!open}" aria-label="${esc(n.name)} 하위 그룹 ${open?'접기':'펼치기'}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}
     <span class="n-name">${lv==1?`<span class="n-fold" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M1.75 4.25c0-.83.67-1.5 1.5-1.5h2.3l1.2 1.3h4c.83 0 1.5.67 1.5 1.5v4.7c0 .83-.67 1.5-1.5 1.5h-7.5c-.83 0-1.5-.67-1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></span>`:''}<span class="n-txt" title="${esc(n.name)}">${esc(n.name)}</span>${kids&&!open?`<span class="n-kids">하위 ${kids.length}</span>`:''}</span>
     ${count}
     ${canManage(lv)?`<button class="icon-btn" data-menu="${n.id}" aria-label="${esc(n.name)} 관리">⋯</button>`:''}
-  </div>${open?'<ul>'+kids.map(c=>nodeHTML(c,2)).join('')+'</ul>':''}</li>`;
+  </div>${open||add2?`<ul>${open?kids.map(c=>nodeHTML(c,2)).join(''):''}${add2?`<li><button class="add2" data-add2="${n.id}" aria-label="${esc(n.name)}에 2차 그룹 추가">+ 2차 그룹</button></li>`:''}</ul>`:''}</li>`;
 }
 function renderTree(){
   let h='';
@@ -1616,6 +1622,7 @@ function openForm(kind){
 /* ---------- events ---------- */
 function select(id){S.sel=id;S.chk.clear();S.viewed=true;render()}
 $('#tree').addEventListener('click',e=>{const f=e.target.closest('[data-fold]');if(f){e.stopPropagation();const id=f.dataset.fold;S.fold.has(id)?S.fold.delete(id):S.fold.add(id);renderTree();const b=$(`#tree [data-fold="${id}"]`);if(b)b.focus();return}
+  const a2=e.target.closest('[data-add2]');if(a2){e.stopPropagation();openGroup('add2',a2.dataset.add2);return}
   const as=e.target.closest('[data-assign]');if(as){e.stopPropagation();openAssign(as.dataset.assign);return}
   const m=e.target.closest('[data-menu]');if(m){e.stopPropagation();nodeMenu(m.dataset.menu,m);return}const n=e.target.closest('.node');if(n)select(n.dataset.id)});
 $('#tree').addEventListener('keydown',e=>{const n=e.target.closest('.node');if(n&&e.target==n&&(e.key=='Enter'||e.key==' ')){e.preventDefault();select(n.dataset.id)}});
