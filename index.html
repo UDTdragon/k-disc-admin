@@ -431,6 +431,28 @@ table{width:100%;border-collapse:collapse}
 .sp-foot .bad{border:0;background:none;padding:0;color:var(--danger);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .sp-from{display:flex;align-items:center;gap:6px}.sp-from .linkish{font-size:13px;padding:0}
 .sp-from input{width:140px;height:28px;padding:0 8px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--fg);font:inherit;font-size:13px}
+.hs{margin-top:16px;border-top:1px solid var(--line)}
+.hs-none{margin:48px 0;text-align:center;color:var(--faint);font-size:14px}
+.hs-i{border-bottom:1px solid var(--line)}
+.hs-b{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:14px 4px;border:0;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.hs-b:hover{background:var(--hover)}
+.hs-b .ar{width:7px;height:7px;margin-left:3px;border:solid var(--faint);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);transition:transform .1s var(--ease)}
+.hs-b[aria-expanded=true] .ar{transform:rotate(45deg)}
+.hs-w b{display:block;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hs-w small{display:block;margin-top:2px;font-size:13px;color:var(--faint)}
+.hs-s{font-size:14px;white-space:nowrap}.hs-s b{font-weight:600}.hs-s.dn{color:var(--faint)}
+.hs-p{margin:0 0 12px 32px;padding:4px 16px 12px;background:var(--surface-2);border-radius:6px}
+.hs-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr) 96px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hs-r b{font-weight:600;overflow-wrap:anywhere}.hs-r b .dim{font-weight:400}
+.hs-t,.hs-c{color:var(--muted);font-size:13.5px;overflow-wrap:anywhere}
+.hs-f{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;font-size:13px;color:var(--faint)}
+.hs-f .btn{flex:none}
+@media (max-width:600px){
+  .hs-p{margin-left:0;padding:4px 12px 12px}
+  .hs-r{grid-template-columns:minmax(0,1fr) auto}
+  .hs-r .hs-st{grid-area:1/2;text-align:right}.hs-r .hs-c{grid-area:2/1}.hs-r .hs-t{grid-area:2/2;text-align:right}
+  .hs-f{flex-direction:column;align-items:stretch}
+}
 .sp-from [hidden],.d-f[hidden]{display:none}
 @media (max-width:600px){
   .sp-set{grid-template-columns:1fr}
@@ -472,7 +494,6 @@ table{width:100%;border-collapse:collapse}
 .dlg p.warn{background:var(--warn-bg);color:var(--fg-2);padding:12px 14px;border-radius:6px;font-size:14px;margin-top:-8px}
 .dlg .acts{display:flex;gap:8px}
 .dlg .acts .btn{flex:1;height:48px;border-radius:6px;font-size:16px;font-weight:600}
-.void{font-size:12px;color:var(--danger);margin-top:2px}
 
 /* toast */
 .toast{position:fixed;top:calc(20px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:80;background:var(--toast-bg);color:var(--toast-fg);padding:14px 20px;border-radius:6px;box-shadow:var(--shadow-toast);font-weight:600;font-size:15px;max-width:calc(100% - 32px);display:flex;gap:10px;align-items:center}
@@ -946,6 +967,7 @@ th[aria-sort=ascending] .up,th[aria-sort=descending] .dn{fill:var(--fg)}
         <li><b>이름 부분 검색</b>: 이름이 암호화되어 저장돼 지금은 완전일치만 됩니다. 범위 안의 목록을 복호화해 비교할지, 검색용 컬럼을 둘지 정해야 합니다.</li>
         <li><b>할당 취소 시 돌아갈 곳</b>: 지금 <span class="mono">CodeCancel</span>은 누가 취소하든 한 단계 위로만 올립니다. 세션 레벨로 나눠야 합니다. 레벨 9는 <span class="mono">company_add_uid</span>·<span class="mono">company_order_uid</span>를 모두 0으로, 레벨 8은 2차 코드면 <span class="mono">company_order_uid</span>만 0·자기 1차 코드면 둘 다 0으로, 레벨 7은 <span class="mono">company_order_uid</span>만 0으로 합니다. 각 레벨이 자기 범위 밖의 코드를 취소하지 못하도록 서버에서도 확인해야 합니다.</li>
         <li><b>할당 취소 시 발송 표시 초기화</b>: 지금은 최근발송 조회가 코드 번호만으로 <span class="mono">tb_code_send_log</span>를 찾아, 할당을 취소해도 예전 수신자가 계속 표시됩니다. 이력에 무효 표시 컬럼(예: <span class="mono">is_void</span>)을 두고 <span class="mono">CodeCancel</span>에서 기록한 뒤, 최근발송·재발송 집계에서 제외해야 합니다. 이력 원본은 지우지 않습니다.</li>
+        <li><b>발송 이력의 받은 사람</b>: 이름·연락처·상태를 한 명씩 보여 주려면 발송 기록을 받은 사람 단위로 조회해야 합니다. 담당자에게는 자기 관리 범위의 코드만 내려 주고, 연락처는 서버에서 가운데를 가린 뒤 보내야 합니다.</li>
         <li><b>그룹 여러 개 추가</b>: 조직관리 페이지는 지금 그룹을 하나씩 만듭니다. 총관리자 화면(<span class="mono">sadmin/.../company_add_write.php</span>)에는 1차 그룹을 한 번에 최대 100개, 트랜잭션 하나로 넣는 <span class="mono">CompanyAddBulkJoin</span>이 이미 있습니다. 다만 여러 개일 때는 담당자·로그인 계정을 받지 않고, 코드 배정과 2차 그룹도 다루지 않습니다. 이 처리를 넓혀 줄마다 담당자·계정·코드 수를 받고, 2차 그룹에도 쓰고, 한 줄이라도 실패하면(이름·아이디 중복, 코드 부족) 코드 배정까지 전부 되돌려야 합니다. 아이디 중복은 줄끼리도, 저장할 때 서버에서도 다시 확인합니다.</li>
         <li><b>상태 탭</b>: 이미 있는 <span class="mono">code_state</span> 파라미터를 그대로 쓰면 됩니다.</li>
         <li><b>기존 URL 유지</b>: <span class="mono">cate_1</span>, <span class="mono">cate_2</span>, <span class="mono">find_word</span> 파라미터를 그대로 받으면 기존 링크와 리포트 연결이 깨지지 않습니다.</li>
@@ -1126,7 +1148,9 @@ const typeHTML=t=>{const L=String(t).toUpperCase().split('').filter(x=>DISC[x]);
   return `<span class="type" title="${name}">${L.length?L.map(x=>`<span class="${x.toLowerCase()}">${x}</span>`).join(''):esc(t)}<span class="sr-only"> (${name})</span></span>`};
 // 코드별 발송 내역 (예전 데이터처럼 log가 없으면 마지막 발송 하나로 봄)
 const sendLog=c=>c.sent?(c.sent.log||[{t:c.sent.t,d:c.sent.d,to:c.sent.to}]):[];
-function markSent(c,t,d,to){const log=sendLog(c).concat({t,d,to});const by=sendBy(c);
+// 연락처는 가운데를 가린 값만 남김
+const maskCont=v=>v.includes('@')?v.replace(/^(.{1,2})[^@]*/,'$1***'):v.replace(/\D/g,'').replace(/^(\d{3})\d+(\d{4})$/,'$1-****-$2');
+function markSent(c,t,d,to,cont){const log=sendLog(c).concat({t,d,to,...(cont?{tel:maskCont(cont)}:{})});const by=sendBy(c);
   c.sent={t,n:(c.sent?c.sent.n||1:0)+1,d,to,log};if(by){by[t]++;c.sent.by=by}}
 // 수단별 횟수. 예전 데이터라 일부 내역의 수단을 모르면 null
 function sendBy(c){if(!c.sent)return {kakao:0,mail:0};if(c.sent.by)return {...c.sent.by};
@@ -1304,13 +1328,35 @@ function fieldErr(id,msg){const f=document.getElementById(id).closest('.fld');f.
 
 /* send history (예시) — 할당 취소된 코드는 voided에 기록하고 원본 이력은 남김 */
 const HIST=[];
-const resendCount=h=>Math.max(0,h.ns-h.voided.length);
-function histHTML(){
-  const tot=HIST.reduce((a,h)=>a+h.total,0),ns=HIST.reduce((a,h)=>a+resendCount(h),0);
-  return `<div class="callout">발송 이력 <b>${HIST.length}</b>건 · 전체 대상 <b>${tot}</b>명 · 미진행 <b>${ns}</b>명</div>
-    <div class="box"><table><thead><tr><th>발송일시</th><th>수단</th><th>결과</th><th>검사 상태</th><th></th></tr></thead><tbody>
-    ${HIST.length?'':'<tr><td colspan="5" class="dim" style="text-align:center;padding:16px">아직 발송 이력이 없어요</td></tr>'}${HIST.map((h,i)=>{const rs=resendCount(h);return `<tr><td class="num">${esc(h.d.slice(5))}</td><td>${h.t=='kakao'?'알림톡':'메일'}</td><td>${h.ok}/${h.total} 성공${h.voided.length?`<div class="void">할당 취소됨 ${h.voided.length}건</div>`:''}</td><td>${rs?'미진행 '+rs:'모두 진행'}</td><td>${rs?`<button class="btn sm" data-resend="${i}">재발송</button>`:'<span class="dim">-</span>'}</td></tr>`}).join('')}
-    </tbody></table></div><div class="help" style="font-size:12px;color:var(--faint)">재발송은 검사를 시작하지 않은 대상에게만 기존 내용으로 다시 보내요. 할당 취소된 코드는 이력에만 남고 재발송 대상에서 빠져요.</div>`;
+// 한 번 보낸 묶음의 받은 사람들. 담당자에게는 자기 관리 범위의 코드만 보임
+function histPeople(h){return h.codes.map(code=>{const c=C.find(x=>x.code==code);if(!c||!inScope(c))return null;
+  const x=sendLog(c).find(l=>l.d==h.d&&l.t==h.t),v=h.voided.includes(code); // 할당 취소하면 받은 사람 기록이 지워져 코드만 남음
+  return {c,code,to:!v&&x?x.to:'',tel:!v&&x&&x.tel||'',st:v?'void':c.st}}).filter(Boolean)}
+const histDate=d=>{const m=d.match(/^(\d{4})\.(\d\d)\.(\d\d) (.*)$/);if(!m)return d;const t=nowStr();
+  return (t.slice(0,10)==d.slice(0,10)?'오늘':`${t.slice(0,4)==m[1]?'':m[1]+'년 '}${+m[2]}월 ${+m[3]}일`)+' '+m[4]};
+/* 발송 이력: 받은 사람이 제목, 누르면 한 명씩 펼침. 아직 시작하지 않은 사람에게 같은 코드로 다시 보냄 */
+function mountHist(el){
+  let only=false;const open=new Set();
+  const draw=()=>{
+    const all=HIST.map(h=>({h,p:histPeople(h)})).filter(x=>x.p.length);all.forEach(x=>x.wait=x.p.filter(q=>q.st=='unused'));
+    const w=all.filter(x=>x.wait.length),list=only?w:all;
+    el.innerHTML=!all.length?'<p class="hs-none">아직 보낸 기록이 없어요</p>':`<div class="seg" role="group" aria-label="이력 골라 보기"><button data-only="" class="${only?'':'on'}" aria-pressed="${!only}">전체 ${all.length}</button><button data-only="1" class="${only?'on':''}" aria-pressed="${only}">시작 전 있음 ${w.length}</button></div>
+      ${list.length?`<div class="hs">${list.map(({h,p,wait})=>{const i=HIST.indexOf(h),on=open.has(h),names=p.filter(q=>q.to),first=names[0]?names[0].to:p[0].code,live=p.filter(q=>q.st!='void').length,vd=p.length-live;
+        return `<div class="hs-i"><button class="hs-b" data-hi="${i}" aria-expanded="${on}"><i class="ar" aria-hidden="true"></i><span class="hs-w"><b>${esc(first)}${p.length>1?` 외 ${p.length-1}명`:''}</b><small>${esc(histDate(h.d))} · ${KIND[h.t]}</small></span><span class="hs-s${wait.length?'':' dn'}">${!live?'할당 취소됨':!wait.length?(p.length>1?'모두 시작':'시작함'):p.length>1?`<b>${wait.length}명</b> 시작 전`:'시작 전'}</span></button>
+        ${on?`<div class="hs-p">${p.map(q=>`<div class="hs-r"><b>${q.to?esc(q.to):'<span class="dim">이름 기록 없음</span>'}</b><span class="hs-t num">${esc(q.tel)}</span><span class="hs-c mono">${esc(q.code)}</span><span class="hs-st">${q.st=='void'?'<span class="dim">할당 취소됨</span>':`<span class="pill p-${q.st}">${q.st=='unused'?'시작 전':ST[q.st]}</span>`}</span></div>`).join('')}
+          <div class="hs-f"><span>${[wait.length?'같은 코드로 다시 보내요.':'',wait.length<live?'상태는 코드 기준이라, 받은 사람이 아닌 분이 검사했을 수도 있어요.':'',vd&&wait.length?'할당 취소된 코드는 빼고 보내요.':''].filter(Boolean).join(' ')}</span>${wait.length?`<button class="btn sm" data-resend="${i}">${p.length>1?`시작 전 ${wait.length}명에게 다시 보내기`:'다시 보내기'}</button>`:''}</div></div>`:''}</div>`}).join('')}</div>`:'<p class="hs-none">모두 검사를 시작했어요</p>'}`};
+  el.onclick=e=>{
+    const f=e.target.closest('[data-only]'),t=e.target.closest('[data-hi]'),b=e.target.closest('[data-resend]');
+    if(f){only=!!f.dataset.only;draw();el.querySelector(`[data-only="${only?1:''}"]`)?.focus()}
+    else if(t){const h=HIST[+t.dataset.hi];open.has(h)?open.delete(h):open.add(h);draw();el.querySelector(`[data-hi="${t.dataset.hi}"]`).focus()}
+    else if(b){const h=HIST[+b.dataset.resend],wait=histPeople(h).filter(q=>q.st=='unused'),n=wait.length;
+      const moved=wait.filter(q=>q.to&&q.c.sent&&q.c.sent.to!=q.to).length; // 그 뒤에 다른 사람에게도 보낸 코드
+      confirmDlg(`${n}명에게 다시 보낼까요?`,`검사를 시작하지 않은 ${n}명에게 같은 코드를 ${h.t=='kakao'?'알림톡으로':'메일로'} 다시 보내요.`,'다시 보내기',()=>{
+        const now=nowStr();wait.forEach(q=>{markSent(q.c,h.t,now,q.to||(q.c.sent?q.c.sent.to:'-'));if(q.tel)q.c.sent.log[q.c.sent.log.length-1].tel=q.tel});
+        HIST.unshift({d:now,t:h.t,total:n,ok:n,ns:n,codes:wait.map(q=>q.code),voided:[]});
+        render();draw();toast(`${n}명에게 ${KIND[h.t]}을 다시 보냈어요`)},
+        moved?`이 중 ${moved}개는 그 뒤에 다른 사람에게도 보낸 코드예요. 먼저 시작한 사람에게 연결돼요.`:'')}};
+  draw();
 }
 
 /* send */
@@ -1346,12 +1392,12 @@ function openSend(fixed,type,label){
         <div class="ga-paste fld" id="spPasteBox" hidden><textarea id="spPaste" aria-label="받는 사람 붙여넣기"></textarea><div class="row"><span class="help grow">한 줄에 한 명, 이름·연락처 순서예요. 코드를 정하려면 뒤에 적어 주세요.</span><button class="btn sm" id="spPasteAdd">채우기</button></div></div>
         <div class="sp-h" aria-hidden="true"><span></span><span>이름</span><span id="spContH"></span><span>보낼 코드</span><span></span></div><div id="spRows"></div>
         <button class="sp-more" id="spMore">+ 한 명 더</button></fieldset></div>
-    <div id="paneHist" class="sec" hidden>${histHTML()}</div>`,
+    <div id="paneHist" hidden></div>`,
     `<div class="grow sp-foot"><span id="sSum" aria-live="polite"></span><span class="sp-from">발송자 <b id="sFrom"></b><input id="sSender" type="text" maxlength="30" aria-label="발송자 이름" hidden><button class="linkish" id="sFromBtn" title="메일·알림톡 본문에 표시돼요">변경</button></span></div><button class="btn" id="sCancel">취소</button><button class="btn primary" id="sGo">보내기</button>`);
   d.classList.add('wide');
   const hb=document.createElement('button');hb.className='btn sm sp-hist';hb.id='sHist';hb.textContent='발송 이력';$('#dClose').before(hb);
   hb.onclick=()=>{const on=$('#paneHist').hidden;$('#paneHist').hidden=!on;$('#paneSend').hidden=on;d.querySelector('.d-f').hidden=on;hb.textContent=on?'발송으로 돌아가기':'발송 이력';d.querySelector('.d-h h3').textContent=on?'발송 이력':'검사코드 발송'};
-  d.querySelectorAll('[data-resend]').forEach(b=>b.onclick=()=>{const n=resendCount(HIST[+b.dataset.resend]);confirmDlg('재발송할까요?',`검사를 시작하지 않은 ${n}명에게 기존 내용으로 다시 보내요. 할당 취소된 코드는 제외돼요.`,'재발송',()=>toast(n+'명에게 재발송했어요'))});
+  mountHist($('#paneHist'));
 
   // 미발송 코드를 먼저 쓰고, 이미 보낸 적 있는 코드는 마지막에 씀 (한 코드를 두 사람이 쓰는 일을 줄이기 위해)
   const ever=c=>!!c.sent||HIST.some(h=>h.codes.includes(c.code)); // 할당 취소로 발송 표시가 지워진 코드도 포함
@@ -1433,7 +1479,7 @@ function openSend(fixed,type,label){
     const as=assign(),pairs=rows.map((r,i)=>[r,as[i]]).filter(([r])=>!empty(r));if(!pairs.length||pairs.some(([,c])=>!c))return;
     const reused=pairs.filter(([,c])=>ever(c)).length,now=nowStr(),n=pairs.length;
     confirmDlg(`${n}명에게 보낼까요?`,`${type=='kakao'?'알림톡으로':'메일로'} 보내요 (발송자: ${esc(sender)})`,'보내기',()=>{
-      pairs.forEach(([r,c])=>markSent(c,type,now,r.n.trim()));
+      pairs.forEach(([r,c])=>markSent(c,type,now,r.n.trim(),r.t.trim()));
       HIST.unshift({d:now,t:type,total:n,ok:n,ns:n,codes:pairs.map(([,c])=>c.code),voided:[]});
       closeDrawer();render();toast(`${n}명에게 ${KIND[type]}을 보냈어요`)},
       reused?`이 중 ${reused}개는 이미 다른 사람에게 보낸 적 있는 코드예요. 이전에 받은 사람도 이 코드로 검사를 진행할 수 있어요.`:'')};
@@ -1491,7 +1537,7 @@ function openSendFixed(fixed,type,label){
     if(st.includes('bad')){const i=st.indexOf('bad');$(`#fx${i}`).focus();toast('확인이 필요한 줄을 고치거나 비워 주세요');return}
     const send=rows.filter((r,i)=>st[i]=='ok'),skip=rows.length-send.length;if(!send.length)return;
     const label=KIND[type],now=nowStr();
-    send.forEach(r=>markSent(r.c,type,now,r.n.trim()||'-'));
+    send.forEach(r=>markSent(r.c,type,now,r.n.trim()||'-',r.t.trim()));
     HIST.unshift({d:now,t:type,total:send.length,ok:send.length,ns:send.length,codes:send.map(r=>r.c.code),voided:[]});
     closeDrawer();render();toast(`${send.length}명에게 ${label}을 보냈어요`+(skip?` · 빈 줄 ${skip}개는 보내지 않았어요`:''))};
   draw();$('#fx0n').focus();
