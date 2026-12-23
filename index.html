@@ -417,7 +417,7 @@ table{width:100%;border-collapse:collapse}
 .sp-t h4,.sp-set .fld label{margin:0;font-size:16px;font-weight:600;line-height:1.5;color:var(--fg)}
 .sp-help{margin:6px 0 20px;font-size:13px;color:var(--faint)}
 .sp-who .ga-paste{margin-bottom:16px}
-.sp-h,.fx-row.sp-r{display:grid;grid-template-columns:20px 128px 152px minmax(0,1fr) 32px;gap:8px;align-items:center}
+.sp-h,.fx-row.sp-r{display:grid;grid-template-columns:20px 128px minmax(0,1fr) 152px 32px;gap:8px;align-items:center}
 .sp-h{font-size:13px;font-weight:600;color:var(--faint);padding-bottom:6px;border-bottom:1px solid var(--line)}
 .sp-r .no{font-size:13px;color:var(--faint);text-align:center;font-variant-numeric:tabular-nums}
 /* 보낼 코드: 글자처럼 보이지만 누르면 직접 고를 수 있음 */
@@ -465,7 +465,8 @@ table{width:100%;border-collapse:collapse}
 @media (max-width:600px){
   .sp-set{grid-template-columns:minmax(0,1fr);gap:16px;justify-content:stretch}
   .sp-h{display:none}
-  .fx-row.sp-r{grid-template-columns:20px minmax(0,1fr) minmax(0,1.35fr) 32px;grid-template-areas:none}
+  .fx-row.sp-r input{padding-inline:10px}
+  .fx-row.sp-r{grid-template-columns:20px 88px minmax(0,1fr) 32px;grid-template-areas:none}
   .sp-r .cd{grid-column:2/4;grid-row:2;justify-self:start;margin-left:-8px}
   .sp-more{margin-left:20px}
 }
@@ -1422,7 +1423,7 @@ function openSend(fixed,type,label){
   const assign=()=>{const rest=pool.filter(c=>!rows.some(r=>r.code==c.code));return rows.map(r=>r.code?pool.find(c=>c.code==r.code):empty(r)?null:rest.shift()||false)};
   const rowHTML=(r,i)=>`<div class="fx-row sp-r" data-i="${i}"><span class="no" aria-hidden="true">${i+1}</span>
       <input id="sp${i}n" data-k="n" type="text" maxlength="20" value="${esc(r.n)}" placeholder="이름" aria-label="${i+1}번째 받는 사람 이름">
-      <input id="sp${i}" data-k="t" type="${type=='kakao'?'tel':'email'}" inputmode="${type=='kakao'?'numeric':'email'}" value="${esc(r.t)}" placeholder="${type=='kakao'?'010-0000-0000':'name@company.com'}" aria-label="${i+1}번째 ${contL()}">
+      <input id="sp${i}" data-k="t" type="${type=='kakao'?'tel':'email'}" inputmode="${type=='kakao'?'numeric':'email'}" value="${esc(r.t)}" placeholder="${type=='kakao'?'010-0000-0000':'name@mail.com'}" aria-label="${i+1}번째 ${contL()}">
       <label class="cd"><span class="mono"></span><i class="caret" aria-hidden="true"></i><select data-code="${i}" aria-label="${i+1}번째 보낼 코드"></select></label>
       <button class="icon-btn" data-rm="${i}" aria-label="${i+1}번째 줄 지우기" title="줄 지우기">×</button></div>`;
   function draw(){
