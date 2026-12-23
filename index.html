@@ -546,7 +546,8 @@ body:not(.authed) .wrap{display:none}
 .logo img{height:26px;background:var(--logo-bg);border-radius:4px;padding:var(--logo-pad);box-sizing:content-box}
 .brand .div{display:none}
 .brand h1{font-size:16px;font-weight:600;white-space:nowrap}
-.chip{height:26px;padding:0 6px;border-radius:4px;background:var(--tag-bg);color:var(--tag-fg);font-weight:400;font-size:13px}
+.chip b{font-weight:600}
+.chip{gap:7px;height:26px;padding:0 8px;border-radius:4px;background:var(--tag-bg);color:var(--tag-fg);font-weight:400;font-size:13px}
 
 /* 그룹 사이드바: 본문과 2% 차이 */
 .tree-panel{grid-column:1;grid-row:3/span 2;position:sticky;top:56px;height:calc(100vh - 56px);height:calc(100dvh - 56px);overflow:auto;background:var(--surface-3);border-radius:0;border-right:1px solid var(--line)}
@@ -881,7 +882,7 @@ th[aria-sort=ascending] .up,th[aria-sort=descending] .dn{fill:var(--fg)}
         <div class="chg"><h4>처음 쓰는 사람을 위한 시작하기 안내</h4><dl class="ba"><dt>기존</dt><dd>처음 들어와도 무엇부터 해야 하는지 안내가 없음</dd><dt>개편</dt><dd class="after">기업관리자가 그룹 없이 처음 들어오면 헤더와 크게 펼친 시작하기 카드(그룹 만들기 › 코드 배정 › 발송)만 보여 주고, 그룹 패널과 목록은 첫 그룹을 만들거나 "코드 목록 먼저 보기"·"시작하기 닫기"를 누르면 나타남. 그 뒤로는 할 일 줄 자리에 얇은 진행 표시를 두고, 지금 할 단계의 설명과 버튼 하나만 둠. 끝낸 단계는 체크되고, 모두 끝내거나 닫으면 할 일 목록으로 바뀜. 그룹이 없을 때는 왼쪽 그룹 패널에 첫 그룹 만들기 안내를 두고, 그룹 만들기 단계 동안 왼쪽 "+ 1차 그룹" 버튼을 연한 파랑으로 강조(시작하기 버튼에 올리면 테두리로 한 번 더). 첫 그룹을 만들면 다음부터는 왼쪽 버튼을 쓰면 된다고 알림. 그룹 미지정 항목은 1차 그룹이 생긴 뒤에만 왼쪽에 표시. 담당자 화면은 코드 확인 → 발송 두 단계. 저장 방식(다시 보지 않기)은 개발할 때 정함</dd></dl></div>
         <div class="chg"><h4>그룹 트리 정돈과 바로 배정</h4><dl class="ba"><dt>기존</dt><dd>그룹 표에 코드할당 숫자만 있고, 코드를 넣으려면 수정 창을 열어야 함</dd><dt>개편</dt><dd class="after">줄마다 이름과 숫자 하나만 두는 한 줄 트리. 진행률은 검사가 시작된 뒤에만 "완료/전체"와 작은 원형 표시로 보여 주고, ⋯는 마우스를 올린 줄과 선택한 줄에만 표시. 빈 그룹은 숫자 자리의 "코드 배정"으로 바로 배정하고, 그룹 미지정은 숫자를 주황으로 표시</dd></dl></div>
         <div class="chg"><h4>회사 단위 버튼은 헤더로</h4><dl class="ba"><dt>기존</dt><dd>추가요청은 현황 띠, 코드 일괄 발송은 목록 위, 1차분류 추가는 그룹 표 머리에 흩어져 있음</dd><dt>개편</dt><dd class="after">어느 그룹을 보든 같은 동작인 검사코드 발송·추가요청은 헤더 오른쪽에 고정. 그룹 단위(그룹 관리·조직리포트·엑셀 다운로드)는 목록 머리, 1차 그룹 추가는 왼쪽 그룹 패널</dd></dl></div>
-        <div class="chg"><h4>권한 범위를 화면에 표시</h4><dl class="ba"><dt>기존</dt><dd>레벨에 따라 버튼이 말없이 사라짐</dd><dt>개편</dt><dd class="after">우측 상단에 내 관리 범위를 표시 (권한 이름은 마우스를 올리면 표시, 위쪽 "권한별 화면 보기"로 확인 가능)</dd></dl></div>
+        <div class="chg"><h4>권한 범위를 화면에 표시</h4><dl class="ba"><dt>기존</dt><dd>레벨에 따라 버튼이 말없이 사라짐</dd><dt>개편</dt><dd class="after">상단 제목 옆에 내 관리 범위를 표시 (권한 이름은 마우스를 올리면 표시, 위쪽 "권한별 화면 보기"로 확인 가능)</dd></dl></div>
       </div>
     </div>
 
@@ -1027,7 +1028,8 @@ $('#tasks').addEventListener('click',e=>{const g=e.target.closest('[data-g]'),t=
 function renderHeader(){
   const m=nodes(),n1=m[R1()],n2=m[R2()];
   const r={9:['기업관리자','네오아이즈 전체'],8:['1차 담당자',n1?n1.name:''],7:['2차 담당자',n1&&n2?n1.name+' / '+n2.name:'']}[S.level];
-  $('#roleChip').textContent='관리 범위: '+r[1];$('#roleChip').title=r[0];
+  // 회사 이름은 바로 옆 제목에 있어 기업관리자는 "전체"만
+  $('#roleChip').innerHTML=`관리 범위<span aria-hidden="true">:</span><b>${esc(S.level==9?'전체':r[1])}</b>`;$('#roleChip').title=r[0];
   $('#acctName').textContent=S.level==9?COMPANY:((S.level==8?n1:n2)||{}).mgr||'담당자';
   const o8=$('#roleSel option[value="8"]'),o7=$('#roleSel option[value="7"]');
   o8.disabled=!n1;o8.textContent=n1?`1차 담당자 (${n1.name})`:'1차 담당자 (1차 그룹을 만들면 선택 가능)';
