@@ -408,12 +408,12 @@ table{width:100%;border-collapse:collapse}
 .check{display:flex;gap:10px;align-items:center;cursor:pointer;font-weight:600;font-size:15px}
 .sp-set{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px}
 .sp-set+.callout{margin-top:16px}
-.sp-who{border:0;margin:28px 0 0;padding:0;min-width:0;transition:opacity .1s var(--ease)}
+.sp-who{border:0;margin:48px 0 0;padding:0;min-width:0;transition:opacity .1s var(--ease)}
 .sp-who:disabled{opacity:.4}
 .sp-t{display:flex;justify-content:space-between;align-items:center;gap:12px}
 /* 발송 창의 제목 세 개는 모두 같은 크기 */
 .sp-t h4,.sp-set .fld label{margin:0;font-size:16px;font-weight:600;line-height:1.5;color:var(--fg)}
-.sp-help{margin:4px 0 14px;font-size:13px;color:var(--faint)}
+.sp-help{margin:6px 0 20px;font-size:13px;color:var(--faint)}
 .sp-who .ga-paste{margin-bottom:16px}
 .sp-h,.fx-row.sp-r{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.15fr) 32px;gap:8px;align-items:center}
 .sp-h{font-size:13px;font-weight:600;color:var(--faint);padding-bottom:6px;border-bottom:1px solid var(--line)}
@@ -436,7 +436,7 @@ table{width:100%;border-collapse:collapse}
 .hs-none{margin:48px 0;text-align:center;color:var(--faint);font-size:14px}
 .hs-i{border-bottom:1px solid var(--line)}
 .hs-b{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:14px 4px;border:0;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer}
-.hs-b:hover{background:var(--hover)}
+.hs-l:hover{background:var(--hover)}
 .hs-b .ar{width:7px;height:7px;margin-left:3px;border:solid var(--faint);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);transition:transform .1s var(--ease)}
 .hs-b[aria-expanded=true] .ar{transform:rotate(45deg)}
 .hs-w b{display:block;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -446,13 +446,18 @@ table{width:100%;border-collapse:collapse}
 .hs-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr) 96px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
 .hs-r b{font-weight:600;overflow-wrap:anywhere}.hs-r b .dim{font-weight:400}
 .hs-t,.hs-c{color:var(--muted);font-size:13.5px;overflow-wrap:anywhere}
-.hs-f{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;font-size:13px;color:var(--faint)}
-.hs-f .btn{flex:none}
+.hs-r:last-child{border-bottom:0}
+.hs-f{margin:0;padding-top:12px;font-size:13px;color:var(--faint)}
+/* 다시 보내기는 펼치지 않아도 누를 수 있게 줄 오른쪽에. 버튼이 없는 줄도 같은 폭을 비워 상태를 맞춤 */
+.hs-l{display:flex;align-items:center;gap:16px;padding-right:12px}
+.hs-l .hs-b{flex:1;min-width:0}
+.hs-l .btn{flex:none;width:96px;padding:0 8px}
+.hs-l:not(:has(.btn))::after{content:"";flex:none;width:96px}
 @media (max-width:600px){
   .hs-p{margin-left:0;padding:4px 12px 12px}
   .hs-r{grid-template-columns:minmax(0,1fr) auto}
   .hs-r .hs-st{grid-area:1/2;text-align:right}.hs-r .hs-c{grid-area:2/1}.hs-r .hs-t{grid-area:2/2;text-align:right}
-  .hs-f{flex-direction:column;align-items:stretch}
+  .hs-l{gap:8px;padding-right:4px}.hs-l .btn{width:auto}.hs-b{gap:8px}.hs-l:not(:has(.btn))::after{display:none}
 }
 .sp-from [hidden],.d-f[hidden]{display:none}
 @media (max-width:600px){
@@ -1343,16 +1348,17 @@ function mountHist(el){
     const w=all.filter(x=>x.wait.length),list=only?w:all;
     el.innerHTML=!all.length?'<p class="hs-none">아직 보낸 기록이 없어요</p>':`<div class="seg" role="group" aria-label="이력 골라 보기"><button data-only="" class="${only?'':'on'}" aria-pressed="${!only}">전체 ${all.length}건</button><button data-only="1" class="${only?'on':''}" aria-pressed="${only}">미사용 ${w.length}건</button></div>
       ${list.length?`<div class="hs">${list.map(({h,p,wait})=>{const i=HIST.indexOf(h),on=open.has(h),names=p.filter(q=>q.to),first=names[0]?names[0].to:p[0].code,live=p.filter(q=>q.st!='void').length,vd=p.length-live;
-        return `<div class="hs-i"><button class="hs-b" data-hi="${i}" aria-expanded="${on}"><i class="ar" aria-hidden="true"></i><span class="hs-w"><b>${esc(first)}${p.length>1?` 외 ${p.length-1}명`:''}</b><small>${esc(histDate(h.d))} · ${KIND[h.t]}</small></span><span class="hs-s${wait.length?'':' dn'}">${!live?'할당 취소됨':p.length==1?ST[p[0].st]:wait.length?`<b>${wait.length}명</b> 미사용`:'모두 사용'}</span></button>
+        return `<div class="hs-i"><div class="hs-l"><button class="hs-b" data-hi="${i}" aria-expanded="${on}"><i class="ar" aria-hidden="true"></i><span class="hs-w"><b>${esc(first)}${p.length>1?` 외 ${p.length-1}명`:''}</b><small>${esc(histDate(h.d))} · ${KIND[h.t]}</small></span><span class="hs-s${wait.length?'':' dn'}">${!live?'할당 취소됨':p.length==1?ST[p[0].st]:wait.length?`<b>${wait.length}명</b> 미사용`:'모두 사용'}</span></button>${wait.length?`<button class="btn sm" data-resend="${i}" aria-label="${esc(first)}${p.length>1?` 외 ${p.length-1}명 중 미사용 ${wait.length}명`:''}에게 다시 보내기">다시 보내기</button>`:''}</div>
         ${on?`<div class="hs-p">${p.map(q=>`<div class="hs-r"><b>${q.to?esc(q.to):'<span class="dim">이름 기록 없음</span>'}</b><span class="hs-t num">${esc(q.tel)}</span><span class="hs-c mono">${esc(q.code)}</span><span class="hs-st">${q.st=='void'?'<span class="dim">할당 취소됨</span>':`<span class="pill p-${q.st}">${ST[q.st]}</span>`}</span></div>`).join('')}
-          <div class="hs-f"><span>${[wait.length?'같은 코드로 다시 보내요.':'',wait.length<live?'상태는 코드 기준이라, 받은 사람이 아닌 분이 검사했을 수도 있어요.':'',vd&&wait.length?'할당 취소된 코드는 빼고 보내요.':''].filter(Boolean).join(' ')}</span>${wait.length?`<button class="btn sm" data-resend="${i}">${p.length>1?`미사용 ${wait.length}명에게 다시 보내기`:'다시 보내기'}</button>`:''}</div></div>`:''}</div>`}).join('')}</div>`:'<p class="hs-none">미사용 코드가 남은 발송이 없어요</p>'}`};
+          ${wait.length<live||(vd&&wait.length)?`<p class="hs-f">${[wait.length<live?'상태는 코드 기준이라, 받은 사람이 아닌 분이 검사했을 수도 있어요.':'',vd&&wait.length?'다시 보낼 때 할당 취소된 코드는 빼요.':''].filter(Boolean).join(' ')}</p>`:''}</div>`:''}</div>`}).join('')}</div>`:'<p class="hs-none">미사용 코드가 남은 발송이 없어요</p>'}`};
   el.onclick=e=>{
     const f=e.target.closest('[data-only]'),t=e.target.closest('[data-hi]'),b=e.target.closest('[data-resend]');
     if(f){only=!!f.dataset.only;draw();el.querySelector(`[data-only="${only?1:''}"]`)?.focus()}
     else if(t){const h=HIST[+t.dataset.hi];open.has(h)?open.delete(h):open.add(h);draw();el.querySelector(`[data-hi="${t.dataset.hi}"]`).focus()}
     else if(b){const h=HIST[+b.dataset.resend],wait=histPeople(h).filter(q=>q.st=='unused'),n=wait.length;
+      const nm=wait.filter(q=>q.to).map(q=>q.to),who=nm.length==n?`${nm.slice(0,3).join(', ')}${n>3?` 외 ${n-3}명`:''}에게`:`아직 코드를 사용하지 않은 ${n}명에게`;
       const moved=wait.filter(q=>q.to&&q.c.sent&&q.c.sent.to!=q.to).length; // 그 뒤에 다른 사람에게도 보낸 코드
-      confirmDlg(`${n}명에게 다시 보낼까요?`,`아직 코드를 사용하지 않은 ${n}명에게 같은 코드를 ${h.t=='kakao'?'알림톡으로':'메일로'} 다시 보내요.`,'다시 보내기',()=>{
+      confirmDlg(`${n}명에게 다시 보낼까요?`,`${esc(who)} 같은 코드를 ${h.t=='kakao'?'알림톡으로':'메일로'} 다시 보내요.`,'다시 보내기',()=>{
         const now=nowStr();wait.forEach(q=>{markSent(q.c,h.t,now,q.to||(q.c.sent?q.c.sent.to:'-'));if(q.tel)q.c.sent.log[q.c.sent.log.length-1].tel=q.tel});
         HIST.unshift({d:now,t:h.t,total:n,ok:n,ns:n,codes:wait.map(q=>q.code),voided:[]});
         render();draw();toast(`${n}명에게 ${KIND[h.t]}을 다시 보냈어요`)},
