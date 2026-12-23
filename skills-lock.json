@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "use-design-md": {
+      "commit": "37554ab753e952635d9b769da26ca005ac7d05bb",
+      "computedHash": "74a6b43cf666b2185936b8646812a040078805fbf41edf83ccef535251c0b923",
+      "skillPath": ".claude/skills/use-design-md/SKILL.md",
+      "source": "CaesiumY/ko-design-md",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
