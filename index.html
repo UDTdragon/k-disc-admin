@@ -1634,7 +1634,7 @@ function openMove(list){
     <div class="box mv-box"><table><thead><tr><th>검사코드</th><th>현재 소속</th><th>사용자</th></tr></thead><tbody>${list.slice(0,8).map(c=>`<tr><td class="mono">${esc(c.code)}</td><td>${c.g1?esc(orgLabel(c)):'<span class="dim">미지정</span>'}</td><td>${esc(c.name)||'<span class="dim">-</span>'}</td></tr>`).join('')}${list.length>8?`<tr><td colspan="3" class="dim">외 ${list.length-8}건</td></tr>`:''}</tbody></table></div>
     <div class="fld"><label for="mv1">옮길 1차 그룹<span class="req">*</span></label><select id="mv1"><option value="">선택해 주세요</option><option value="-">그룹 미지정 (소속 해제)</option>${G.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select></div>
     <div class="fld"><label for="mv2">옮길 2차 그룹</label><select id="mv2" disabled><option value="">1차 그룹을 먼저 골라 주세요</option></select></div>
-    <div class="help" style="font-size:12px;color:var(--faint)">변경 내역은 "변경 이력"에 남아요. 검사 결과는 그대로 유지돼요.</div>`,
+    <div class="help" style="font-size:12px;color:var(--faint)">소속을 바꿔도 검사 결과는 그대로 유지돼요.</div>`,
     `<button class="btn" id="mvCancel">취소</button><button class="btn primary" id="mvGo">소속 변경</button>`);
   $('#mv1').onchange=e=>{const g=G.find(x=>x.id==e.target.value);const s=$('#mv2');s.disabled=!g||!g.ch.length;s.innerHTML=g?`<option value="">${g.ch.length?'2차 그룹 없이 '+esc(g.name)+'에 둠':'하위 그룹 없음'}</option>`+g.ch.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join(''):'<option value="">1차 그룹을 먼저 골라 주세요</option>';fieldErr('mv1','')};
   $('#mvCancel').onclick=closeDrawer;
