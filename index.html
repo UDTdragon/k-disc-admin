@@ -203,7 +203,7 @@ button.n-lead[aria-expanded=true]{transform:rotate(90deg)}
 @media (hover:none){.node .icon-btn{opacity:.45}}
 .n-lead.ico{color:var(--disabled)}
 .node.on .n-lead.ico{color:var(--accent)}
-/* 빈 그룹: 배정 전 · [코드 배정] */
+/* 빈 그룹: 배정 전 · [배정] */
 .n-assign{border:0;height:22px;padding:0 8px;border-radius:4px;background:var(--accent-weak);color:var(--accent);font-size:12px;font-weight:600;cursor:pointer;transition:filter .1s var(--ease)}
 .n-assign:hover{filter:brightness(.95)}
 .quick{display:flex;gap:6px;flex-wrap:wrap}
@@ -304,6 +304,7 @@ table{width:100%;border-collapse:collapse}
 .pop-warn{margin:-4px 0 0;padding:10px 12px;border-radius:6px;background:var(--warn-bg);color:var(--fg-2);line-height:1.55}
 .pop-warn b{color:var(--warn-fg)}
 .pop-more{margin:-4px 0 0;font-size:12px;color:var(--faint)}
+.pop.name-tip{width:auto;max-width:min(420px,calc(100vw - 24px));padding:8px 12px;font-weight:600;color:var(--fg);overflow-wrap:anywhere}
 @media (prefers-reduced-motion:no-preference){.pop{animation:fade-in .12s var(--ease)}@keyframes fade-in{from{opacity:0}}}
 .sendc .multi{color:var(--warn-fg);font-weight:600} /* 받은 사람이 바뀐 적 있음: 모두 같은 코드로 검사 가능 */
 .list .sub{color:var(--faint);font-size:13px}
@@ -730,17 +731,19 @@ input[type=checkbox]{width:16px;height:16px;vertical-align:middle}
   .doc{margin-inline:var(--gut)}
 }
 @media (min-width:1000px) and (max-width:1199px){:root{--side:248px;--gut:16px}.search{width:240px;min-width:0;flex:none}.search input{width:100%}.node.all .n-name{font-size:13px}.tasks:not(.big){margin-top:16px}}
-/* 표: 칸 폭을 고르게 나누고 작업 버튼은 오른쪽 끝. 그룹 칸은 나머지(다른 칸과 비슷한 폭) */
+/* 긴 그룹 이름이 덜 잘리도록 그룹 영역을 넓게 */
+@media (min-width:1200px) and (max-width:1599px){:root{--side:296px}}
+/* 표: 다른 칸은 내용에 조금 여유만 두고 남는 폭은 그룹 칸에(긴 그룹 이름). 작업 버튼은 오른쪽 끝 */
 @media (min-width:601px){
   .list{table-layout:fixed}
   .list th,.list td{padding-inline:8px}
   .list .c-chk{width:40px;padding-left:4px}.list .c-act{width:108px;text-align:right;padding:0}
   .list .c-act .btn{min-width:60px}
   .org{max-width:100%;min-width:0}
-  .list .k-st{width:8%}.list .k-who{width:19.5%}.list .k-type{width:7.5%}.list .k-prog{width:17%}.list .k-code{width:16.5%}
-  .list .k-date{width:20%}
-  .list:has(th.k-date) .k-who{width:22%}.list:has(th.k-date) .k-type{width:10%}.list:has(th.k-date) .k-code{width:18%}
-  .list:has(th.k-start) .k-who{width:25%}.list .k-start{width:20%}.list:has(th.k-start) .k-code{width:20%}
+  .list .k-st{width:7.5%}.list .k-who{width:19%}.list .k-type{width:7%}.list .k-prog{width:16%}.list .k-code{width:16.5%}
+  .list .k-date{width:16%}
+  .list:has(th.k-date) .k-who{width:21%}.list:has(th.k-date) .k-type{width:9%}.list:has(th.k-date) .k-code{width:17.5%}
+  .list:has(th.k-start) .k-who{width:23%}.list .k-start{width:18%}.list:has(th.k-start) .k-code{width:19%}
   .list:has(th.k-send) .k-code{width:26%}.list .k-send{width:34%}
 }
 @media (min-width:601px) and (max-width:1199px){
@@ -752,7 +755,7 @@ input[type=checkbox]{width:16px;height:16px;vertical-align:middle}
 }
 @media (min-width:601px) and (max-width:999px){.list .c-chk{padding-left:16px;width:48px}.list .c-act{padding-right:12px;width:112px}}
 @media (min-width:1600px){
-  :root{--side:312px;--gut:clamp(36px,21vw - 300px,360px);--hh:72px}
+  :root{--side:clamp(360px,30vw - 160px,400px);--gut:clamp(28px,21vw - 330px,340px);--hh:72px}
   .hdr{padding-right:28px}.brand .div{height:24px;margin:0 8px 0 10px}
   .logo{padding-left:28px}.logo img{height:32px}.brand h1{font-size:19px}.chip{height:30px;padding:0 10px;font-size:14px}
   .hdr .btn{height:44px;padding:0 20px;font-size:15px}.hdr-r{gap:12px}
@@ -766,7 +769,7 @@ input[type=checkbox]{width:16px;height:16px;vertical-align:middle}
   .list th{height:46px}.list td{height:52px;font-size:15px}
   .pill,.org.two small,.org.two span{font-size:15px}
   .list td .btn.sm{height:32px}
-  .list:has(th.k-prog) .k-st{width:9%}.list:has(th.k-prog) .k-who{width:20.5%}.list:has(th.k-prog) .k-type{width:9%}.list:has(th.k-prog) .k-prog{width:18%}.list:has(th.k-prog) .k-code{width:17.5%}
+  .list:has(th.k-prog) .k-st{width:8.5%}.list:has(th.k-prog) .k-who{width:18.5%}.list:has(th.k-prog) .k-type{width:7.5%}.list:has(th.k-prog) .k-prog{width:15.5%}.list:has(th.k-prog) .k-code{width:16%}
 }
 /* 그룹 없는 줄의 배정 버튼 · 제목 정렬 */
 .give{display:inline-flex;align-items:center;gap:5px;height:28px;margin-left:-8px;padding:0 8px;border:0;border-radius:6px;background:none;color:var(--muted);font:inherit;font-size:14px;cursor:pointer}
@@ -931,7 +934,7 @@ th[aria-sort=ascending] .up,th[aria-sort=descending] .dn{fill:var(--fg)}
         <div class="chg"><h4>모달 8개 → 우측 패널, alert → 필드 안내</h4><dl class="ba"><dt>기존</dt><dd>":: " 제목의 표 형식 모달, 검증 결과는 60여 개의 alert 창</dd><dt>개편</dt><dd class="after">목록을 보면서 쓸 수 있는 우측 패널. 오류는 해당 입력칸 아래에, 결과는 상단 알림으로 표시</dd></dl></div>
         <div class="chg"><h4>그룹 추가 폼을 줄 단위로 나눔</h4><dl class="ba"><dt>기존</dt><dd>그룹 정보, 담당자 로그인 계정, 코드 지급이 한 표에 섞여 있음</dd><dt>개편</dt><dd class="after">라벨은 맨 위에 한 번, 그룹마다 한 줄(이름 · 담당자 · 코드 [−][+])로 여러 그룹을 한 번에 만듦. "+ 그룹 하나 더"와 "엑셀에서 붙여넣기"로 추가. 로그인 계정은 담당자 이름을 넣은 줄 아래 "로그인 계정 만들기"로 필요할 때만 펼침. 남은 코드 대비 나눠 준 수를 아래에 보여 주고 넘치면 빨간색으로, 버튼은 "그룹 N개 만들기"</dd></dl></div>
         <div class="chg"><h4>처음 쓰는 사람을 위한 시작하기 안내</h4><dl class="ba"><dt>기존</dt><dd>처음 들어와도 무엇부터 해야 하는지 안내가 없음</dd><dt>개편</dt><dd class="after">기업관리자가 그룹 없이 처음 들어오면 헤더와 크게 펼친 시작하기 카드(그룹 만들기 › 코드 배정 › 발송)만 보여 주고, 그룹 패널과 목록은 첫 그룹을 만들거나 "코드 목록 먼저 보기"·"시작하기 닫기"를 누르면 나타남. 그 뒤로는 할 일 줄 자리에 얇은 진행 표시를 두고, 지금 할 단계의 설명과 버튼 하나만 둠. 끝낸 단계는 체크되고, 모두 끝내거나 닫으면 할 일 목록으로 바뀜. 그룹이 없을 때는 왼쪽 그룹 패널에 첫 그룹 만들기 안내를 두고, 그룹 만들기 단계 동안 왼쪽 "+ 1차 그룹" 버튼을 연한 파랑으로 강조(시작하기 버튼에 올리면 테두리로 한 번 더). 첫 그룹을 만들면 다음부터는 왼쪽 버튼을 쓰면 된다고 알림. 그룹 미지정 항목은 1차 그룹이 생긴 뒤에만 왼쪽에 표시. 담당자 화면은 코드 확인 → 발송 두 단계. 저장 방식(다시 보지 않기)은 개발할 때 정함</dd></dl></div>
-        <div class="chg"><h4>그룹 트리 정돈과 바로 배정</h4><dl class="ba"><dt>기존</dt><dd>그룹 표에 코드할당 숫자만 있고, 코드를 넣으려면 수정 창을 열어야 함</dd><dt>개편</dt><dd class="after">줄마다 이름과 숫자 하나만 두는 한 줄 트리. 진행률은 검사가 시작된 뒤에만 "완료/전체"와 작은 원형 표시로 보여 주고, ⋯는 마우스를 올린 줄과 선택한 줄에만 표시. 빈 그룹은 숫자 자리의 "코드 배정"으로 바로 배정하고, 그룹 미지정은 숫자를 주황으로 표시</dd></dl></div>
+        <div class="chg"><h4>그룹 트리 정돈과 바로 배정</h4><dl class="ba"><dt>기존</dt><dd>그룹 표에 코드할당 숫자만 있고, 코드를 넣으려면 수정 창을 열어야 함</dd><dt>개편</dt><dd class="after">줄마다 이름과 숫자 하나만 두는 한 줄 트리. 진행률은 검사가 시작된 뒤에만 "완료/전체"와 작은 원형 표시로 보여 주고, ⋯는 마우스를 올린 줄과 선택한 줄에만 표시. 빈 그룹은 숫자 자리의 "배정"으로 바로 배정하고, 그룹 미지정은 숫자를 주황으로 표시</dd></dl></div>
         <div class="chg"><h4>회사 단위 버튼은 헤더로</h4><dl class="ba"><dt>기존</dt><dd>추가요청은 현황 띠, 코드 일괄 발송은 목록 위, 1차분류 추가는 그룹 표 머리에 흩어져 있음</dd><dt>개편</dt><dd class="after">어느 그룹을 보든 같은 동작인 검사코드 발송·추가요청은 헤더 오른쪽에 고정. 그룹 관리는 왼쪽 그룹 줄의 ⋯ 한 곳, 그룹 단위(조직리포트·엑셀 다운로드)는 목록 머리, 1차 그룹 추가는 왼쪽 그룹 패널</dd></dl></div>
         <div class="chg"><h4>권한 범위를 화면에 표시</h4><dl class="ba"><dt>기존</dt><dd>레벨에 따라 버튼이 말없이 사라짐</dd><dt>개편</dt><dd class="after">상단 제목 옆에 내 관리 범위를 표시 (권한 이름은 마우스를 올리면 표시, 위쪽 "권한별 화면 보기"로 확인 가능)</dd></dl></div>
       </div>
@@ -948,7 +951,7 @@ th[aria-sort=ascending] .up,th[aria-sort=descending] .dn{fill:var(--fg)}
           <tr><td>검사코드 추가요청</td><td>헤더 오른쪽 보조 버튼</td><td>기업관리자</td></tr>
           <tr><td>1차분류 추가</td><td>그룹 트리 상단 "+ 1차 그룹". 줄 추가·붙여넣기로 여러 개를 한 번에 추가 <span class="tag new">보완</span></td><td>기업관리자</td></tr>
           <tr><td>2차분류 추가 · 수정 · 삭제</td><td>추가는 고른 1차 그룹 아래 "+ 2차 그룹", 수정·삭제는 트리 노드 ⋯ 메뉴. 추가는 1차와 같은 여러 개 추가 방식 <span class="tag new">보완</span></td><td>기존 규칙 유지</td></tr>
-          <tr><td>그룹 수정의 코드 추가 지급</td><td>빈 그룹 줄의 "코드 배정" 버튼, 그룹 ⋯ 메뉴 "코드 배정". 개수만 넣으면 그룹 미지정(2차는 상위 1차)의 미사용 코드에서 앞부터 배정 <span class="tag new">보완</span></td><td>1차: 기업관리자 · 2차: 1차 담당자 이상</td></tr>
+          <tr><td>그룹 수정의 코드 추가 지급</td><td>빈 그룹 줄의 "배정" 버튼, 그룹 ⋯ 메뉴 "코드 배정". 개수만 넣으면 그룹 미지정(2차는 상위 1차)의 미사용 코드에서 앞부터 배정 <span class="tag new">보완</span></td><td>1차: 기업관리자 · 2차: 1차 담당자 이상</td></tr>
           <tr><td>그룹별 "보기"</td><td>트리 노드 클릭</td><td>전체</td></tr>
           <tr><td>검색 · 초기화</td><td>목록 검색창, × 버튼으로 초기화</td><td>전체</td></tr>
           <tr><td>코드 일괄 발송 (발송 / 이력 / 재발송)</td><td>헤더 "검사코드 발송"(할 일 줄의 "보내기"도 같음) 패널. 받을 사람을 표에 바로 적으면 줄마다 보낼 코드가 보이고(눌러서 직접 고를 수도 있음), 이력은 오른쪽 위 "발송 이력", 발송자 이름은 아래에서 변경. 보고 있던 그룹을 미리 선택하고, 그룹이 하나일 때도 미리 선택 <span class="tag new">보완</span></td><td>전체</td></tr>
@@ -984,6 +987,7 @@ th[aria-sort=ascending] .up,th[aria-sort=descending] .dn{fill:var(--fg)}
 
 <div id="layer"></div>
 <div class="pop" id="sendPop" role="tooltip" hidden></div>
+<div class="pop name-tip" id="nameTip" aria-hidden="true" hidden></div>
 
 <script>
 (function(){
@@ -1027,7 +1031,7 @@ function guideSteps(){
   const sent=scoped().some(c=>c.sent)||(S.level==9&&HIST.length>0); // 담당자는 내 범위의 코드를 보낸 적이 있을 때만 완료
   return S.level==9?[
     ['그룹 만들기','팀·부서별로 그룹을 만들어요.',G.length>0,'add1','1차 그룹 추가'],
-    ['코드 배정하기','왼쪽 그룹의 [코드 배정]으로 그룹 미지정 코드를 나눠 넣어요.',C.some(c=>c.g1),'none','미지정 코드 보기'],
+    ['코드 배정하기','왼쪽 그룹의 [배정]으로 그룹 미지정 코드를 나눠 넣어요.',C.some(c=>c.g1),'none','미지정 코드 보기'],
     ['검사코드 보내기','받을 사람을 등록하면 미사용 코드가 자동으로 짝지어져요.',sent,'send','검사코드 발송']
   ]:[
     ['내 코드 확인하기','상태 칸을 누르거나 왼쪽에서 그룹을 고르면 코드를 나눠 볼 수 있어요.',!!S.viewed,'',''],
@@ -1122,13 +1126,13 @@ function nodeHTML(n,lv){
   const open=kids&&(!S.fold.has(n.id)||kids.some(c=>c.id==S.sel)); // 선택한 2차가 접힌 곳에 숨지 않도록
   const nd=nodes()[n.id],pool=canAssign(nd)?assignPool(nd).length:0; // 트리에 넘어오는 n에는 lv·parent가 없어 nodes()에서 다시 찾음
   // 숫자 자리: 빈 그룹은 [코드 배정](배정할 코드가 없으면 흐린 0), 검사가 시작되면 원형 진행 표시 + 완료/전체
-  const count=k.total?countHTML(k):pool?`<button class="n-assign" data-assign="${n.id}" aria-label="${esc(n.name)}에 코드 배정">코드 배정</button>`:'<span class="n-count zero num" title="코드가 없어요">0</span>';
+  const count=k.total?countHTML(k):pool?`<button class="n-assign" data-assign="${n.id}" aria-label="${esc(n.name)}에 코드 배정">배정</button>`:'<span class="n-count zero num" title="코드가 없어요">0</span>';
   // 고른 1차 그룹(또는 그 2차)의 목록 끝에 [+ 2차 그룹]. 접어 둔 그룹에는 넣지 않음
   const add2=lv==1&&S.level>=8&&(open||!kids)&&(isOn(n.id)||(kids||[]).some(c=>isOn(c.id)));
   return `<li${lv==1?' class="grp"':''}><div class="node lv${lv}${isOn(n.id)?' on':''}" data-id="${n.id}" tabindex="0" role="button" aria-pressed="${isOn(n.id)}">
     
     ${kids?`<button class="n-lead" data-fold="${n.id}" aria-expanded="${!!open}" aria-label="${esc(n.name)} 하위 그룹 ${open?'접기':'펼치기'}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}
-    <span class="n-name">${lv==1?`<span class="n-fold" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M1.75 4.25c0-.83.67-1.5 1.5-1.5h2.3l1.2 1.3h4c.83 0 1.5.67 1.5 1.5v4.7c0 .83-.67 1.5-1.5 1.5h-7.5c-.83 0-1.5-.67-1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></span>`:''}<span class="n-txt" title="${esc(n.name)}">${esc(n.name)}</span>${kids&&!open?`<span class="n-kids">하위 ${kids.length}</span>`:''}</span>
+    <span class="n-name">${lv==1?`<span class="n-fold" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M1.75 4.25c0-.83.67-1.5 1.5-1.5h2.3l1.2 1.3h4c.83 0 1.5.67 1.5 1.5v4.7c0 .83-.67 1.5-1.5 1.5h-7.5c-.83 0-1.5-.67-1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></span>`:''}<span class="n-txt">${esc(n.name)}</span>${kids&&!open?`<span class="n-kids">하위 ${kids.length}</span>`:''}</span>
     ${count}
     ${canManage(lv)?`<button class="icon-btn" data-menu="${n.id}" title="그룹 관리" aria-label="${esc(n.name)} 관리">⋯</button>`:''}
   </div>${open||add2?`<ul>${open?kids.map(c=>nodeHTML(c,2)).join(''):''}${add2?`<li><button class="add2" data-add2="${n.id}" aria-label="${esc(n.name)}에 2차 그룹 추가">+ 2차 그룹</button></li>`:''}</ul>`:''}</li>`;
@@ -1548,7 +1552,7 @@ function openGroupAdd(lv,pid){
   const exist=(lv==1?G:P.ch).map(g=>g.name);
   const blank=()=>({name:'',mgr:'',cnt:0,acc:false,id:'',pw:'',idOk:false});
   let rows=[blank()];
-  const sub=(P?`상위 그룹: ${esc(P.name)} · `:'')+(canCnt?(pool?`${esc(from)}의 미사용 코드 ${pool}개를 나눠 줄 수 있어요.`:`${esc(from)}에 나눠 줄 미사용 코드가 없어요. 코드는 나중에 [코드 배정]으로 넣을 수 있어요.`):'여러 그룹을 한 번에 만들 수 있어요.');
+  const sub=(P?`상위 그룹: ${esc(P.name)} · `:'')+(canCnt?(pool?`${esc(from)}의 미사용 코드 ${pool}개를 나눠 줄 수 있어요.`:`${esc(from)}에 나눠 줄 미사용 코드가 없어요. 코드는 나중에 [배정]으로 넣을 수 있어요.`):'여러 그룹을 한 번에 만들 수 있어요.');
   drawer(lv==1?'1차 그룹 추가':'2차 그룹 추가',sub,`
     <div class="ga${canCnt?'':' nocnt'}">
       <div class="ga-head" aria-hidden="true"><span>그룹 이름<span class="req">*</span></span><span>담당자 (선택)</span>${canCnt?'<span>코드</span>':''}</div>
@@ -1692,6 +1696,17 @@ function showPop(el){const c=C.find(x=>x.uid==+el.dataset.pop);if(!c||!c.sent)re
   if(top+h>innerHeight-12&&r.top-h-8>12)top=r.top-h-8; // 아래 공간이 모자라면 위로
   p.style.left=left+'px';p.style.top=top+'px'}
 function hidePop(){clearTimeout(popT);$('#sendPop').hidden=true;popFor=null}
+// 그룹 이름이 말줄임으로 잘렸을 때만 전체 이름을 바로 보여 줌(마우스·키보드)
+const hideTip=()=>{$('#nameTip').hidden=true};
+function showTip(node){const t=node&&node.querySelector('.n-txt'),p=$('#nameTip');if(!t||t.scrollWidth<=t.clientWidth){hideTip();return}
+  p.textContent=t.textContent;p.hidden=false;const r=t.getBoundingClientRect(),b=node.getBoundingClientRect();
+  p.style.left=Math.max(12,Math.min(r.left-12,innerWidth-p.offsetWidth-12))+'px';p.style.top=(b.bottom+4+p.offsetHeight>innerHeight-8?b.top-p.offsetHeight-4:b.bottom+4)+'px'}
+$('#tree').addEventListener('mouseover',e=>{if(matchMedia('(hover:hover)').matches)showTip(e.target.closest('.node'))});
+$('#tree').addEventListener('mouseleave',hideTip);
+$('#tree').addEventListener('focusin',e=>{if(e.target.matches('.node:focus-visible'))showTip(e.target)});
+$('#tree').addEventListener('focusout',hideTip);
+$('#tree').addEventListener('click',hideTip,true);
+addEventListener('scroll',hideTip,{passive:true,capture:true});
 $('#rows').addEventListener('mouseover',e=>{const el=e.target.closest('[data-pop]');if(!el||el==popFor)return;clearTimeout(popT);popT=setTimeout(()=>showPop(el),150)});
 $('#rows').addEventListener('mouseout',e=>{const el=e.target.closest('[data-pop]');if(!el||el.contains(e.relatedTarget))return;clearTimeout(popT);if(document.activeElement!=el)hidePop()});
 $('#rows').addEventListener('focusin',e=>{const el=e.target.closest('[data-pop]');if(el)showPop(el)});
