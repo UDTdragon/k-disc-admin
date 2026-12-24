@@ -463,11 +463,11 @@ table{width:100%;border-collapse:collapse}
 .hs-t,.hs-c{color:var(--muted);font-size:13.5px;overflow-wrap:anywhere}
 .hs-r:last-child{border-bottom:0}
 .hs-f{margin:0;padding-top:12px;font-size:13px;color:var(--faint)}
-/* 다시 보내기는 펼치지 않아도 누를 수 있게 줄 오른쪽에. 버튼이 없는 줄도 같은 폭을 비워 상태를 맞춤 */
+/* 재발송은 펼치지 않아도 누를 수 있게 줄 오른쪽에. 버튼이 없는 줄도 같은 폭을 비워 상태를 맞춤 */
 .hs-l{display:flex;align-items:center;gap:16px;padding-right:12px}
 .hs-l .hs-b{flex:1;min-width:0}
-.hs-l .btn{flex:none;width:96px;padding:0 8px}
-.hs-l:not(:has(.btn))::after{content:"";flex:none;width:96px}
+.hs-l .btn{flex:none;width:68px;padding:0 8px}
+.hs-l:not(:has(.btn))::after{content:"";flex:none;width:68px}
 @media (max-width:600px){
   .hs-p{margin-left:0;padding:4px 12px 12px}
   .hs-r{grid-template-columns:minmax(0,1fr) auto}
@@ -740,6 +740,7 @@ input[type=checkbox]{width:16px;height:16px;vertical-align:middle}
 .pg:hover{background:var(--hover)}.pg:disabled{color:var(--faint);opacity:.5;cursor:default;background:none}
 .pg[aria-current]{background:var(--accent-weak);color:var(--accent);font-weight:600}
 @media (max-width:600px){.pager:not(:empty){order:3;flex:1 0 100%;justify-content:center}.pg{min-width:44px;height:44px}}
+.no-menu{display:inline-block;width:32px}.fq-help{font-size:13px;color:var(--muted);margin-top:-12px}
 /* 긴 그룹 이름이 덜 잘리도록 그룹 영역을 넓게 */
 @media (min-width:1200px) and (max-width:1599px){:root{--side:296px}}
 /* 표: 다른 칸은 내용에 조금 여유만 두고 남는 폭은 그룹 칸에(긴 그룹 이름). 작업 버튼은 오른쪽 끝 */
@@ -940,7 +941,7 @@ th[aria-sort=ascending] .up,th[aria-sort=descending] .dn{fill:var(--fg)}
         <div class="chg"><h4>숫자 대신 할 일</h4><dl class="ba"><dt>기존</dt><dd>상단 지표 5개가 숫자만 보여 줌. 무엇을 해야 하는지는 직접 찾아야 함</dd><dt>개편</dt><dd class="after">상단 할 일 줄에 미발송 코드·검사중 인원·그룹 미지정 코드만 바로 가는 버튼(보내기·목록 보기·배정하기)과 함께 표시. 할 일이 없으면 한 줄로 줄어듦</dd></dl></div>
         <div class="chg"><h4>상태 칸 = 상태 탭, 상태별 표</h4><dl class="ba"><dt>기존</dt><dd>상태 열이 없어 버튼 모양이나 "~ 진행중" 문구로 짐작해야 함. 미사용 코드는 사용자·연락처·유형·검사일 열이 모두 비어 있음</dd><dt>개편</dt><dd class="after">목록 위 전체/미사용/검사중/완료 칸이 현황이자 탭. 누른 상태에 맞춰 표의 열이 바뀜(미사용은 발송 상태, 검사중은 시작일, 완료는 유형·검사일). 사람을 먼저 찾으므로 사용자·유형을 앞에, 코드를 뒤에 둠. 사용자·검사일 제목을 누르면 정렬되고, 그룹이 없는 줄은 [배정]에서 바로 그룹을 고름. 사용자와 연락처는 한 칸에 모아 행 높이를 줄임</dd></dl></div>
         <div class="chg"><h4>선택은 하나로, 작업은 하단 바에서</h4><dl class="ba"><dt>기존</dt><dd>완료자만 체크 가능, 숨은 체크박스가 하나 더 있음. 리포트 버튼이 두 곳에 있음</dd><dt>개편</dt><dd class="after">모든 행을 선택할 수 있고, 선택한 상태에 맞는 작업(리포트·발송·소속 변경)만 하단 바에 켜짐</dd></dl></div>
-        <div class="chg"><h4>행 버튼 정리, 위험 동작 분리</h4><dl class="ba"><dt>기존</dt><dd>수정·삭제·보기, 메일·알림톡·할당취소가 같은 모양으로 나란히 있음. 삭제 불가는 누른 뒤 alert로 안내</dd><dt>개편</dt><dd class="after">행마다 주 동작 1개 + ⋯ 메뉴. 삭제·할당 취소는 빨간색으로 분리하고, 못 하는 이유를 메뉴 안에 미리 표시</dd></dl></div>
+        <div class="chg"><h4>행 버튼 정리, 위험 동작 분리</h4><dl class="ba"><dt>기존</dt><dd>수정·삭제·보기, 메일·알림톡·할당취소가 같은 모양으로 나란히 있음. 삭제 불가는 누른 뒤 alert로 안내</dd><dt>개편</dt><dd class="after">행마다 주 동작 1개 + ⋯ 메뉴. 삭제·배정 취소는 빨간색으로 분리하고, 못 하는 이유를 메뉴 안에 미리 표시</dd></dl></div>
         <div class="chg"><h4>모달 8개 → 우측 패널, alert → 필드 안내</h4><dl class="ba"><dt>기존</dt><dd>":: " 제목의 표 형식 모달, 검증 결과는 60여 개의 alert 창</dd><dt>개편</dt><dd class="after">목록을 보면서 쓸 수 있는 우측 패널. 오류는 해당 입력칸 아래에, 결과는 상단 알림으로 표시</dd></dl></div>
         <div class="chg"><h4>그룹 추가 폼을 줄 단위로 나눔</h4><dl class="ba"><dt>기존</dt><dd>그룹 정보, 담당자 로그인 계정, 코드 지급이 한 표에 섞여 있음</dd><dt>개편</dt><dd class="after">라벨은 맨 위에 한 번, 그룹마다 한 줄(이름 · 담당자 · 코드 [−][+])로 여러 그룹을 한 번에 만듦. "+ 그룹 하나 더"와 "엑셀에서 붙여넣기"로 추가. 로그인 계정은 담당자 이름을 넣은 줄 아래 "로그인 계정 만들기"로 필요할 때만 펼침. 남은 코드 대비 나눠 준 수를 아래에 보여 주고 넘치면 빨간색으로, 버튼은 "그룹 N개 만들기"</dd></dl></div>
         <div class="chg"><h4>처음 쓰는 사람을 위한 시작하기 안내</h4><dl class="ba"><dt>기존</dt><dd>처음 들어와도 무엇부터 해야 하는지 안내가 없음</dd><dt>개편</dt><dd class="after">기업관리자가 그룹 없이 처음 들어오면 헤더와 크게 펼친 시작하기 카드(그룹 만들기 › 코드 배정 › 발송)만 보여 주고, 그룹 패널과 목록은 첫 그룹을 만들거나 "코드 목록 먼저 보기"·"시작하기 닫기"를 누르면 나타남. 그 뒤로는 할 일 줄 자리에 얇은 진행 표시를 두고, 지금 할 단계의 설명과 버튼 하나만 둠. 끝낸 단계는 체크되고, 모두 끝내거나 닫으면 할 일 목록으로 바뀜. 그룹이 없을 때는 왼쪽 그룹 패널에 첫 그룹 만들기 안내를 두고, 그룹 만들기 단계 동안 왼쪽 "+ 1차 그룹" 버튼을 연한 파랑으로 강조(시작하기 버튼에 올리면 테두리로 한 번 더). 첫 그룹을 만들면 다음부터는 왼쪽 버튼을 쓰면 된다고 알림. 그룹 미지정 항목은 1차 그룹이 생긴 뒤에만 왼쪽에 표시. 담당자 화면은 코드 확인 → 발송 두 단계. 저장 방식(다시 보지 않기)은 개발할 때 정함</dd></dl></div>
@@ -967,7 +968,7 @@ th[aria-sort=ascending] .up,th[aria-sort=descending] .dn{fill:var(--fg)}
           <tr><td>코드 일괄 발송 (발송 / 이력 / 재발송)</td><td>헤더 "검사코드 발송"(할 일 줄의 "보내기"도 같음) 패널. 받을 사람을 표에 바로 적으면 줄마다 보낼 코드가 보이고(눌러서 직접 고를 수도 있음), 이력은 오른쪽 위 "발송 이력", 발송자 이름은 아래에서 변경. 보고 있던 그룹을 미리 선택하고, 그룹이 하나일 때도 미리 선택 <span class="tag new">보완</span></td><td>전체</td></tr>
           <tr><td>선택 인원 발송</td><td>행을 골라 하단 바 "발송": 한 줄에 한 사람(코드·그룹 | 이름 | 연락처 | 빼기) 표, 엑셀 붙여넣기로 빈 줄부터 채움, 입력한 사람에게만 보내고 빈 줄은 건너뜀("N명에게 보내기"), 예전 받은 사람은 "최근 ○○" 글씨로만 보여 주고 누르면 채움 <span class="tag new">보완</span></td><td>전체</td></tr>
           <tr><td>메일 · 알림톡 개별 발송, 최근발송 표시</td><td>미사용 행의 "발송" 버튼. 발송 정보는 "최근 발송 (알림톡) · 받은 사람 · 총 N회"(총 횟수는 2회부터, 받은 사람이 바뀐 적 있으면 주황), 마우스를 올리거나 누르면 발송 내역 카드(수단별 횟수와 날짜·수단·받은 사람, "보낸 기록은 안내일 뿐 받은 사람에게 정해진 코드가 아님" 안내) <span class="tag new">보완</span></td><td>전체</td></tr>
-          <tr><td>할당 취소</td><td>미사용 행 ⋯ 메뉴. 돌아갈 곳은 취소한 사람 기준: 아래 그룹의 코드는 나에게, 내 그룹이 가진 코드는 바로 위로 (총관리자 → 항상 회사, 1차 → 2차 코드는 1차로·자기 코드는 회사로, 2차 → 1차로). 확인창에 돌아갈 곳과 발송 여부 경고를 표시. 코드의 발송 표시는 초기화하고, 발송 이력에는 "할당 취소됨"으로 남김 <span class="tag new">보완</span></td><td>전체</td></tr>
+          <tr><td>할당 취소</td><td>미사용 행 ⋯ 메뉴 "배정 취소". 돌아갈 곳은 취소한 사람 기준: 아래 그룹의 코드는 나에게, 내 그룹이 가진 코드는 바로 위로 (총관리자 → 항상 회사, 1차 → 2차 코드는 1차로·자기 코드는 회사로, 2차 → 1차로). 확인창에 돌아갈 곳과 발송 여부 경고를 표시. 코드의 발송 표시는 초기화하고, 발송 이력에는 "배정 취소됨"으로 남김 <span class="tag new">보완</span></td><td>전체</td></tr>
           <tr><td>결과보기 (기본 / 상세)</td><td>완료 행의 "결과" 버튼 (기존 리포트 링크 그대로)</td><td>전체</td></tr>
           <tr><td>검사내역 엑셀다운</td><td>표 바로 위 "엑셀 다운로드". 지금 보이는 목록(그룹·상태·검색)대로 내려받음</td><td>전체</td></tr>
           <tr><td>조직리포트 (전체)</td><td>표 바로 위 "조직리포트 (완료 N명)" 버튼: 현재 보고 있는 범위(전체 또는 그룹)로 생성</td><td>전체</td></tr>
@@ -983,8 +984,8 @@ th[aria-sort=ascending] .up,th[aria-sort=descending] .dn{fill:var(--fg)}
       <ul class="todo">
         <li><b>지표 SQL 통일</b>: 지금은 레벨(9/8/7)과 위치(상단/표)마다 집계 조건이 다릅니다. 상태 정의를 하나로 정하고 쿼리를 한 곳에서 쓰도록 맞춰야 숫자가 일치합니다.</li>
         <li><b>이름 부분 검색</b>: 이름이 암호화되어 저장돼 지금은 완전일치만 됩니다. 범위 안의 목록을 복호화해 비교할지, 검색용 컬럼을 둘지 정해야 합니다.</li>
-        <li><b>할당 취소 시 돌아갈 곳</b>: 지금 <span class="mono">CodeCancel</span>은 누가 취소하든 한 단계 위로만 올립니다. 세션 레벨로 나눠야 합니다. 레벨 9는 <span class="mono">company_add_uid</span>·<span class="mono">company_order_uid</span>를 모두 0으로, 레벨 8은 2차 코드면 <span class="mono">company_order_uid</span>만 0·자기 1차 코드면 둘 다 0으로, 레벨 7은 <span class="mono">company_order_uid</span>만 0으로 합니다. 각 레벨이 자기 범위 밖의 코드를 취소하지 못하도록 서버에서도 확인해야 합니다.</li>
-        <li><b>할당 취소 시 발송 표시 초기화</b>: 지금은 최근발송 조회가 코드 번호만으로 <span class="mono">tb_code_send_log</span>를 찾아, 할당을 취소해도 예전 수신자가 계속 표시됩니다. 이력에 무효 표시 컬럼(예: <span class="mono">is_void</span>)을 두고 <span class="mono">CodeCancel</span>에서 기록한 뒤, 최근발송·재발송 집계에서 제외해야 합니다. 이력 원본은 지우지 않습니다.</li>
+        <li><b>배정 취소(기존 할당취소) 시 돌아갈 곳</b>: 지금 <span class="mono">CodeCancel</span>은 누가 취소하든 한 단계 위로만 올립니다. 세션 레벨로 나눠야 합니다. 레벨 9는 <span class="mono">company_add_uid</span>·<span class="mono">company_order_uid</span>를 모두 0으로, 레벨 8은 2차 코드면 <span class="mono">company_order_uid</span>만 0·자기 1차 코드면 둘 다 0으로, 레벨 7은 <span class="mono">company_order_uid</span>만 0으로 합니다. 각 레벨이 자기 범위 밖의 코드를 취소하지 못하도록 서버에서도 확인해야 합니다.</li>
+        <li><b>배정 취소 시 발송 표시 초기화</b>: 지금은 최근발송 조회가 코드 번호만으로 <span class="mono">tb_code_send_log</span>를 찾아, 배정을 취소해도 예전 수신자가 계속 표시됩니다. 이력에 무효 표시 컬럼(예: <span class="mono">is_void</span>)을 두고 <span class="mono">CodeCancel</span>에서 기록한 뒤, 최근발송·재발송 집계에서 제외해야 합니다. 이력 원본은 지우지 않습니다.</li>
         <li><b>발송 이력의 받은 사람</b>: 이름·연락처·상태를 한 명씩 보여 주려면 발송 기록을 받은 사람 단위로 조회해야 합니다. 담당자에게는 자기 관리 범위의 코드만 내려 주고, 연락처는 서버에서 가운데를 가린 뒤 보내야 합니다.</li>
         <li><b>그룹 여러 개 추가</b>: 조직관리 페이지는 지금 그룹을 하나씩 만듭니다. 총관리자 화면(<span class="mono">sadmin/.../company_add_write.php</span>)에는 1차 그룹을 한 번에 최대 100개, 트랜잭션 하나로 넣는 <span class="mono">CompanyAddBulkJoin</span>이 이미 있습니다. 다만 여러 개일 때는 담당자·로그인 계정을 받지 않고, 코드 배정과 2차 그룹도 다루지 않습니다. 이 처리를 넓혀 줄마다 담당자·계정·코드 수를 받고, 2차 그룹에도 쓰고, 한 줄이라도 실패하면(이름·아이디 중복, 코드 부족) 코드 배정까지 전부 되돌려야 합니다. 아이디 중복은 줄끼리도, 저장할 때 서버에서도 다시 확인합니다.</li>
         <li><b>상태 탭</b>: 이미 있는 <span class="mono">code_state</span> 파라미터를 그대로 쓰면 됩니다.</li>
@@ -1215,6 +1216,9 @@ function pagerHTML(v){const n=pagesOf(v),p=S.page;if(n<2)return '';
   const from=Math.max(1,Math.min(p-2,n-4)),nums=Array.from({length:Math.min(5,n)},(_,i)=>from+i);
   const arrow=(to,l,d)=>`<button class="pg" data-page="${to}" aria-label="${l}" ${to<1||to>n?'disabled':''}><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   return arrow(p-1,'이전 페이지','M7.5 2.5 4 6l3.5 3.5')+nums.map(i=>`<button class="pg num" data-page="${i}" aria-label="${i}페이지"${i==p?' aria-current="page"':''}>${i}</button>`).join('')+arrow(p+1,'다음 페이지','M4.5 2.5 8 6l-3.5 3.5')}
+// 빈 목록 안내: 고른 상태 칸과 그룹에 맞춤
+const emptyMsg=()=>{const w={unused:'미사용 코드가',ing:'검사중인 코드가',done:'완료된 코드가'}[S.tab]||'코드가';
+  return (S.sel=='all'?'':S.sel=='none'?'그룹 미지정에는 ':'이 그룹에는 ')+w+' 없어요.'};
 function renderMain(){
   pruneChk();if(popFor)hidePop(); // 표를 다시 그리면 열린 발송 내역 카드는 닫음
   const m=nodes();const n=m[S.sel];
@@ -1232,7 +1236,7 @@ function renderMain(){
   $('#rate').innerHTML=`<span>완료율 <b class="num">${pctOf(k)}%</b></span><span class="bar" aria-hidden="true">${seg.map(([s,col])=>k[s]?`<span style="width:${k[s]/k.total*100}%;background:${col}"></span>`:'').join('')}</span>`;
   const cols=COLS[S.tab],v=visible(),pv=paged(v);
   $('#thead').innerHTML=`<tr><th class="c-chk"><input type="checkbox" id="chkAll" aria-label="이 페이지 전체 선택"></th>${cols.map(thHTML).join('')}<th class="c-act"><span class="sr-only">작업</span>${S.tab=='unused'?'':`<select class="m-sort" id="mSort" aria-label="정렬">${SORTS.map(([v,l])=>`<option value="${v}"${v==sortKey()?' selected':''}>${l}</option>`).join('')}</select>`}</th></tr>`;
-  $('#rows').innerHTML=v.length?pv.map(rowHTML).join(''):`<tr><td colspan="${cols.length+2}" class="empty">${S.q?'"'+esc(S.q)+'"에 맞는 코드가 없어요. 검색어를 지우거나 다른 그룹을 골라 주세요.':'이 그룹에 해당하는 코드가 없어요.'}</td></tr>`;
+  $('#rows').innerHTML=v.length?pv.map(rowHTML).join(''):`<tr><td colspan="${cols.length+2}" class="empty">${S.q?'"'+esc(S.q)+'"에 맞는 코드가 없어요. '+(S.sel=='all'&&S.tab=='all'?'검색어를 확인해 주세요.':'검색어를 지우거나 전체에서 찾아 주세요.'):emptyMsg()}</td></tr>`;
   $('#fCount').textContent=`총 ${v.length}건`+(pagesOf(v)>1?` · ${S.page} / ${pagesOf(v)} 페이지`:'');
   $('#pager').innerHTML=pagerHTML(v);$('#exportBtn').disabled=!v.length;$('#exportBtn').title=v.length?'':'내려받을 목록이 없어요';
   const all=pv.length&&pv.every(c=>S.chk.has(c.uid));$('#chkAll').checked=!!all;$('#chkAll').indeterminate=!all&&pv.some(c=>S.chk.has(c.uid));
@@ -1243,7 +1247,7 @@ function rowHTML(c){
   return `<tr class="${S.chk.has(c.uid)?'sel':''}">
     <td class="c-chk"><input type="checkbox" data-chk="${c.uid}" ${S.chk.has(c.uid)?'checked':''} aria-label="${esc(c.code)} 선택"></td>
     ${COLS[S.tab].map(([,k])=>`<td class="k-${k}">${CELL[k](c)}</td>`).join('')}
-    <td class="c-act">${act} <button class="icon-btn" data-rmenu="${c.uid}" aria-label="${esc(c.code)} 더보기">⋯</button></td>
+    <td class="c-act">${act} ${hasRowMenu(c)?`<button class="icon-btn" data-rmenu="${c.uid}" aria-label="${esc(c.code)} 더보기">⋯</button>`:'<span class="no-menu" aria-hidden="true"></span>'}</td>
   </tr>`;
 }
 function renderBulk(){
@@ -1305,22 +1309,22 @@ function giveMenu(uid,anchor){
     const nx=$(`[data-give="${rows[i+1]||rows[i-1]}"]`);if(nx)nx.focus({preventScroll:true})};
   openMenu(anchor,G.flatMap(g=>[{label:g.name,run:put(g.id,'')},...g.ch.map(k=>({label:k.name,sub:true,run:put(g.id,k.id)}))]),true);
 }
+// 행 ⋯ 메뉴: 행 버튼(결과·발송)과 겹치는 항목은 넣지 않음. 항목이 없으면 ⋯도 보이지 않음
+const hasRowMenu=c=>c.st=='unused'||S.level==9;
 function rowMenu(uid,anchor){
   const c=C.find(x=>x.uid==uid);const items=[];
   if(c.st=='unused'){items.push({label:'알림톡으로 발송',run:()=>openSend([c],'kakao')});items.push({label:'메일로 발송',run:()=>openSend([c],'mail')})}
-  if(c.st=='done')items.push({label:'결과 보기',note:'기본/상세 리포트 (기존 링크)',run:()=>toast(c.code+' 결과 리포트를 새 탭에서 열어요')});
   if(S.level==9)items.push({label:'소속 변경',run:()=>openMove([c])});
   if(c.st=='unused'&&c.g1){const from=orgLabel(c),tg=cancelTarget(c),to=tg.label;
-    const warn=c.sent?`이 코드는 ${c.sent.to}님에게 ${lastKind(c)}${lastKind(c).endsWith('메일')?'로':'으로'} 보낸 적이 있어요. 할당을 취소해도 ${c.sent.to}님은 이 코드로 검사를 진행할 수 있어요. 코드의 발송 표시는 초기화되고, 발송 이력에는 '할당 취소됨'으로 남아요.`:'';
-    items.push('-');items.push({label:'할당 취소',note:`'${to}'(으)로 돌아가요`,danger:true,run:()=>confirmDlg('할당을 취소할까요?',`${c.code} 코드가 '${from}'에서 '${to}'(으)로 돌아가요.`+(tg.own?' 내 그룹의 코드를 반납하는 것이므로, 취소 후에는 이 코드가 내 목록에서 보이지 않아요.':''),'할당 취소',()=>cancelAssign(c),warn,true)})}
-  if(c.st=='ing')items.unshift({label:'검사 진행 중',disabled:true,note:'완료되면 결과를 볼 수 있어요',run:()=>{}});
+    const warn=c.sent?`이 코드는 ${c.sent.to}님에게 ${lastKind(c)}${lastKind(c).endsWith('메일')?'로':'으로'} 보낸 적이 있어요. 배정을 취소해도 ${c.sent.to}님은 이 코드로 검사를 진행할 수 있어요. 코드의 발송 표시는 초기화되고, 발송 이력에는 '배정 취소됨'으로 남아요.`:'';
+    items.push('-');items.push({label:'배정 취소',note:`'${to}'(으)로 돌아가요`,danger:true,run:()=>confirmDlg('배정을 취소할까요?',`${c.code} 코드가 '${from}'에서 '${to}'(으)로 돌아가요.`+(tg.own?' 내 그룹의 코드를 반납하는 것이므로, 취소 후에는 이 코드가 내 목록에서 보이지 않아요.':''),'배정 취소',()=>cancelAssign(c),warn,true)})}
   openMenu(anchor,items);
 }
 
 /* ---------- dialog ---------- */
 let dlgFocus=null;
 function closeDlg(){const d=$('.dlg');if(d){d.remove();$('.dlg-ov').remove();if(dlgFocus&&dlgFocus.isConnected)dlgFocus.focus()}}
-/* 할당 취소 규칙: 아래 그룹의 코드를 취소하면 취소한 사람에게, 내 그룹이 가진 코드를 취소하면 바로 위로 */
+/* 배정 취소 규칙: 아래 그룹의 코드를 취소하면 취소한 사람에게, 내 그룹이 가진 코드를 취소하면 바로 위로 */
 function cancelTarget(c){
   if(S.level==9)return {g1:'',g2:'',label:'그룹 미지정 (회사)',own:false};
   if(S.level==8)return c.g2?{g1:c.g1,g2:'',label:gName(c.g1),own:false}:{g1:'',g2:'',label:'그룹 미지정 (회사)',own:true};
@@ -1331,7 +1335,7 @@ function cancelAssign(c){
   c.g1=tg.g1;c.g2=tg.g2;
   c.sent=null;
   HIST.forEach(h=>{if(h.codes.includes(c.code)&&!h.voided.includes(c.code))h.voided.push(c.code)});
-  S.chk.delete(c.uid);render();toast(`할당을 취소했어요 · '${to}'(으)로 이동${had?' · 발송 표시 초기화':''}`);
+  S.chk.delete(c.uid);render();toast(`배정을 취소했어요 · '${to}'(으)로 이동${had?' · 발송 표시 초기화':''}`);
 }
 function confirmDlg(title,body,okLabel,ok,warn,danger,noLabel){
   const a=document.activeElement,dr=$('.drawer');dlgFocus=dr&&!dr.contains(a)?dr._last:a; // 닫으면 쓰던 칸으로 돌아감
@@ -1340,6 +1344,12 @@ function confirmDlg(title,body,okLabel,ok,warn,danger,noLabel){
   d.innerHTML=`<h3>${esc(title)}</h3><p>${esc(body)}</p>${warn?`<p class="warn">${esc(warn)}</p>`:''}<div class="acts"><button class="btn" id="dNo">${noLabel||'닫기'}</button><button class="btn ${danger?'danger fill':'primary'}" id="dOk">${esc(okLabel)}</button></div>`;
   document.body.append(ov,d);$('#dNo').onclick=closeDlg;$('#dOk').onclick=()=>{closeDlg();ok()};$('#dNo').focus();
 }
+
+// 창이 열려 있는 동안 Tab은 그 창 안에서만 돎 (확인창이 있으면 확인창)
+document.addEventListener('keydown',e=>{if(e.key!='Tab')return;const box=$('.dlg')||$('.drawer');if(!box)return;
+  const f=[...box.querySelectorAll('button,a[href],input,select,textarea,[tabindex="0"]')].filter(x=>!x.matches(':disabled')&&x.getClientRects().length&&getComputedStyle(x).visibility!='hidden');if(!f.length)return;
+  const a=document.activeElement,first=f[0],last=f[f.length-1];
+  if(!box.contains(a)||a==(e.shiftKey?first:last)){e.preventDefault();(e.shiftKey?last:first).focus()}});
 
 /* ---------- drawer ---------- */
 let lastFocus=null;
@@ -1367,11 +1377,11 @@ function drawer(title,sub,body,foot){
 const NAME_MAX=40,nameErr=v=>{const n=v.trim().length;return n>NAME_MAX?`${NAME_MAX}자까지예요 (지금 ${n}자)`:''};
 function fieldErr(id,msg){const f=document.getElementById(id).closest('.fld');f.classList.toggle('bad',!!msg);let e=f.querySelector('.err');if(!e){e=document.createElement('div');e.className='err';f.appendChild(e)}e.textContent=msg||'';e.hidden=!msg;return !msg}
 
-/* send history (예시) — 할당 취소된 코드는 voided에 기록하고 원본 이력은 남김 */
+/* send history (예시) — 배정 취소된 코드는 voided에 기록하고 원본 이력은 남김 */
 const HIST=[];
 // 한 번 보낸 묶음의 받은 사람들. 담당자에게는 자기 관리 범위의 코드만 보임
 function histPeople(h){return h.codes.map(code=>{const c=C.find(x=>x.code==code);if(!c||!inScope(c))return null;
-  const x=sendLog(c).find(l=>l.d==h.d&&l.t==h.t),v=h.voided.includes(code); // 할당 취소하면 받은 사람 기록이 지워져 코드만 남음
+  const x=sendLog(c).find(l=>l.d==h.d&&l.t==h.t),v=h.voided.includes(code); // 배정 취소하면 받은 사람 기록이 지워져 코드만 남음
   return {c,code,to:!v&&x?x.to:'',tel:!v&&x&&x.tel||'',st:v?'void':c.st}}).filter(Boolean)}
 const histDate=d=>{const m=d.match(/^(\d{4})\.(\d\d)\.(\d\d) (.*)$/);if(!m)return d;const t=nowStr();
   return (t.slice(0,10)==d.slice(0,10)?'오늘':`${t.slice(0,4)==m[1]?'':m[1]+'년 '}${+m[2]}월 ${+m[3]}일`)+' '+m[4]};
@@ -1383,9 +1393,9 @@ function mountHist(el){
     const w=all.filter(x=>x.wait.length),list=only?w:all;
     el.innerHTML=!all.length?'<p class="hs-none">아직 보낸 기록이 없어요</p>':`<div class="seg" role="group" aria-label="이력 골라 보기"><button data-only="" class="${only?'':'on'}" aria-pressed="${!only}">전체 ${all.length}건</button><button data-only="1" class="${only?'on':''}" aria-pressed="${only}">미사용 ${w.length}건</button></div>
       ${list.length?`<div class="hs">${list.map(({h,p,wait})=>{const i=HIST.indexOf(h),on=open.has(h),names=p.filter(q=>q.to),first=names[0]?names[0].to:p[0].code,live=p.filter(q=>q.st!='void').length,vd=p.length-live;
-        return `<div class="hs-i"><div class="hs-l"><button class="hs-b" data-hi="${i}" aria-expanded="${on}"><i class="ar" aria-hidden="true"></i><span class="hs-w"><b>${esc(first)}${p.length>1?` 외 ${p.length-1}명`:''}</b><small>${esc(histDate(h.d))} · ${KIND[h.t]}</small></span><span class="hs-s${wait.length?'':' dn'}">${!live?'할당 취소됨':p.length==1?ST[p[0].st]:wait.length?`<b>${wait.length}명</b> 미사용`:'모두 사용'}</span></button>${wait.length?`<button class="btn sm" data-resend="${i}" aria-label="${esc(first)}${p.length>1?` 외 ${p.length-1}명 중 미사용 ${wait.length}명`:''}에게 다시 보내기">다시 보내기</button>`:''}</div>
-        ${on?`<div class="hs-p">${p.map(q=>`<div class="hs-r"><b>${q.to?esc(q.to):'<span class="dim">이름 기록 없음</span>'}</b><span class="hs-t num">${esc(q.tel)}</span><span class="hs-c mono">${esc(q.code)}</span><span class="hs-st">${q.st=='void'?'<span class="dim">할당 취소됨</span>':`<span class="pill p-${q.st}">${ST[q.st]}</span>`}</span></div>`).join('')}
-          ${wait.length<live||(vd&&wait.length)?`<p class="hs-f">${[wait.length<live?'상태는 코드 기준이라, 받은 사람이 아닌 분이 검사했을 수도 있어요.':'',vd&&wait.length?'다시 보낼 때 할당 취소된 코드는 빼요.':''].filter(Boolean).join(' ')}</p>`:''}</div>`:''}</div>`}).join('')}</div>`:'<p class="hs-none">미사용 코드가 남은 발송이 없어요</p>'}`};
+        return `<div class="hs-i"><div class="hs-l"><button class="hs-b" data-hi="${i}" aria-expanded="${on}"><i class="ar" aria-hidden="true"></i><span class="hs-w"><b>${esc(first)}${p.length>1?` 외 ${p.length-1}명`:''}</b><small>${esc(histDate(h.d))} · ${KIND[h.t]}</small></span><span class="hs-s${wait.length?'':' dn'}">${!live?'배정 취소됨':p.length==1?ST[p[0].st]:wait.length?`<b>${wait.length}명</b> 미사용`:'모두 사용'}</span></button>${wait.length?`<button class="btn sm" data-resend="${i}" aria-label="${esc(first)}${p.length>1?` 외 ${p.length-1}명 중 미사용 ${wait.length}명`:''}에게 재발송">재발송</button>`:''}</div>
+        ${on?`<div class="hs-p">${p.map(q=>`<div class="hs-r"><b>${q.to?esc(q.to):'<span class="dim">이름 기록 없음</span>'}</b><span class="hs-t num">${esc(q.tel)}</span><span class="hs-c mono">${esc(q.code)}</span><span class="hs-st">${q.st=='void'?'<span class="dim">배정 취소됨</span>':`<span class="pill p-${q.st}">${ST[q.st]}</span>`}</span></div>`).join('')}
+          ${wait.length<live||(vd&&wait.length)?`<p class="hs-f">${[wait.length<live?'상태는 코드 기준이라, 받은 사람이 아닌 분이 검사했을 수도 있어요.':'',vd&&wait.length?'다시 보낼 때 배정 취소된 코드는 빼요.':''].filter(Boolean).join(' ')}</p>`:''}</div>`:''}</div>`}).join('')}</div>`:'<p class="hs-none">미사용 코드가 남은 발송이 없어요</p>'}`};
   el.onclick=e=>{
     const f=e.target.closest('[data-only]'),t=e.target.closest('[data-hi]'),b=e.target.closest('[data-resend]');
     if(f){only=!!f.dataset.only;draw();el.querySelector(`[data-only="${only?1:''}"]`)?.focus()}
@@ -1393,7 +1403,7 @@ function mountHist(el){
     else if(b){const h=HIST[+b.dataset.resend],wait=histPeople(h).filter(q=>q.st=='unused'),n=wait.length;
       const nm=wait.filter(q=>q.to).map(q=>q.to),who=nm.length==n?`${nm.slice(0,3).join(', ')}${n>3?` 외 ${n-3}명`:''}에게`:`아직 코드를 사용하지 않은 ${n}명에게`;
       const moved=wait.filter(q=>q.to&&q.c.sent&&q.c.sent.to!=q.to).length; // 그 뒤에 다른 사람에게도 보낸 코드
-      confirmDlg(`${n}명에게 다시 보낼까요?`,`${esc(who)} 같은 코드를 ${h.t=='kakao'?'알림톡으로':'메일로'} 다시 보내요.`,'다시 보내기',()=>{
+      confirmDlg(`${n}명에게 다시 보낼까요?`,`${esc(who)} 같은 코드를 ${h.t=='kakao'?'알림톡으로':'메일로'} 다시 보내요.`,'재발송',()=>{
         const now=nowStr();wait.forEach(q=>{markSent(q.c,h.t,now,q.to||(q.c.sent?q.c.sent.to:'-'));if(q.tel)q.c.sent.log[q.c.sent.log.length-1].tel=q.tel});
         HIST.unshift({d:now,t:h.t,total:n,ok:n,ns:n,codes:wait.map(q=>q.code),voided:[]});
         render();draw();toast(`${n}명에게 ${KIND[h.t]}을 다시 보냈어요`)},
@@ -1443,7 +1453,7 @@ function openSend(fixed,type,label){
   mountHist($('#paneHist'));
 
   // 미발송 코드를 먼저 쓰고, 이미 보낸 적 있는 코드는 마지막에 씀 (한 코드를 두 사람이 쓰는 일을 줄이기 위해)
-  const ever=c=>!!c.sent||HIST.some(h=>h.codes.includes(c.code)); // 할당 취소로 발송 표시가 지워진 코드도 포함
+  const ever=c=>!!c.sent||HIST.some(h=>h.codes.includes(c.code)); // 배정 취소로 발송 표시가 지워진 코드도 포함
   let pool=[],rows=[];
   const loadPool=()=>{if(fixed){pool=fixed;return}const v=$('#sGroup').value;const [g1,g2]=v.split('|');pool=v?C.filter(c=>c.st=='unused'&&inScope(c)&&c.g1==(g1||'')&&c.g2==(g2||'')).sort((a,b)=>ever(a)-ever(b)):[];
     rows.forEach(r=>{if(r.code&&!pool.some(c=>c.code==r.code))r.code=''})};
@@ -1540,40 +1550,32 @@ function openSend(fixed,type,label){
 /* group add/edit */
 function openGroup(mode,id){
   if(mode!='edit')return openGroupAdd(mode=='add1'?1:2,mode=='add2'?id:'');
-  const m=nodes();const n=mode=='edit'?m[id]:null;const parent=mode=='add2'?m[id]:(n&&n.parent?m[n.parent]:null);
-  const lv=mode=='add1'?1:mode=='add2'?2:n.lv;
-  const pool=lv==1?C.filter(c=>c.st=='unused'&&!c.g1).length:C.filter(c=>c.st=='unused'&&c.g1==(parent?parent.id:'')&&!c.g2).length;
-  const title=mode=='edit'?`${n.name} 수정`:lv==1?'1차 그룹 추가':'2차 그룹 추가';
-  const d=drawer(title,parent?`상위 그룹: ${esc(parent.name)}`:'',`
+  // 여기부터는 수정. 코드 배정은 그룹 ⋯ 메뉴의 "코드 배정" 한 곳에서만
+  const m=nodes(),n=m[id],parent=n.parent?m[n.parent]:null,lv=n.lv;
+  const d=drawer(`${n.name} 수정`,parent?`상위 그룹: ${esc(parent.name)}`:'',`
     <div class="sec"><div class="sec-t">그룹 정보</div>
-      <div class="fld"><label for="gName">${lv}차 그룹 이름<span class="req">*</span></label><input id="gName" type="text" data-max="1" value="${n?esc(n.name):''}" placeholder="예: 영업팀"></div>
-      <div class="fld"><label for="gMgr">담당자 이름</label><input id="gMgr" type="text" maxlength="20" value="${n?esc(n.mgr):''}"></div>
+      <div class="fld"><label for="gName">${lv}차 그룹 이름<span class="req">*</span></label><input id="gName" type="text" data-max="1" value="${esc(n.name)}" placeholder="예: 영업팀"></div>
+      <div class="fld"><label for="gMgr">담당자 이름</label><input id="gMgr" type="text" maxlength="20" value="${esc(n.mgr)}"></div>
     </div>
     <div class="sec"><div class="sec-t">담당자 로그인 계정</div>
-      <label class="check"><input type="checkbox" id="gAcc" ${n&&n.mgr?'checked':''}> 담당자가 직접 로그인해서 이 그룹을 관리하게 하기</label>
-      <div id="gAccF" class="sec" ${n&&n.mgr?'':'hidden'}>
-        <div class="fld"><label for="gId">아이디 (이메일)</label><div class="row"><input id="gId" type="text" class="grow" placeholder="name@company.com" ${n&&n.mgr?'value="manager@neoeyes.co.kr" disabled':''}><button class="btn" id="gIdChk" ${n&&n.mgr?'disabled':''}>중복 확인</button></div>${n&&n.mgr?'<div class="help">아이디는 바꿀 수 없어요.</div>':''}</div>
-        <div class="fld"><label for="gPw">${n&&n.mgr?'새 비밀번호':'비밀번호'}</label><input id="gPw" type="password" maxlength="16" autocomplete="new-password"><div class="help">4자 이상${n&&n.mgr?' · 비워두면 그대로 유지':''}</div></div>
+      <label class="check"><input type="checkbox" id="gAcc" ${n.mgr?'checked':''}> 담당자가 직접 로그인해서 이 그룹을 관리하게 하기</label>
+      <div id="gAccF" class="sec" ${n.mgr?'':'hidden'}>
+        <div class="fld"><label for="gId">아이디 (이메일)</label><div class="row"><input id="gId" type="text" class="grow" placeholder="name@company.com" ${n.mgr?'value="manager@neoeyes.co.kr" disabled':''}><button class="btn" id="gIdChk" ${n.mgr?'disabled':''}>중복 확인</button></div>${n.mgr?'<div class="help">아이디는 바꿀 수 없어요.</div>':''}</div>
+        <div class="fld"><label for="gPw">${n.mgr?'새 비밀번호':'비밀번호'}</label><input id="gPw" type="password" maxlength="16" autocomplete="new-password"><div class="help">4자 이상${n.mgr?' · 비워두면 그대로 유지':''}</div></div>
       </div>
-    </div>
-    ${(lv==1&&S.level==9)||(lv==2&&S.level>=8)?`<div class="sec"><div class="sec-t">검사코드 배정</div>
-      <div class="fld"><label for="gCnt">${mode=='edit'?'추가로 배정할 코드 수':'배정할 코드 수'}</label><div class="row"><input id="gCnt" type="number" min="0" max="${pool}" value="0" style="width:120px"><span class="help" style="padding-top:10px">${lv==1?'그룹 미지정':esc(parent?parent.name:'')} 미사용 코드 ${pool}개 중에서 배정</span></div></div></div>`:''}`,
+    </div>`,
     `<button class="btn" id="gCancel">취소</button><button class="btn primary" id="gSave">저장</button>`);
-  let idOk=!!(n&&n.mgr);
+  let idOk=!!n.mgr;
   $('#gAcc').onchange=e=>{$('#gAccF').hidden=!e.target.checked};
   $('#gIdChk').onclick=()=>{const v=$('#gId').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){fieldErr('gId','이메일 형식으로 입력해 주세요');return}idOk=true;fieldErr('gId','');toast('사용할 수 있는 아이디예요')};
   $('#gId').oninput=()=>{idOk=false};
   $('#gCancel').onclick=askClose;
   $('#gSave').onclick=()=>{
     let ok=fieldErr('gName',$('#gName').value.trim()?nameErr($('#gName').value):'그룹 이름을 입력해 주세요');
-    if($('#gAcc').checked&&!(n&&n.mgr)){ok=fieldErr('gId',idOk?'':'아이디 중복 확인을 해 주세요')&&ok;ok=fieldErr('gPw',$('#gPw').value.length>=4?'':'비밀번호를 4자 이상 입력해 주세요')&&ok}
-    const ce=$('#gCnt');const k=ce?+ce.value||0:0;if(ce)ok=fieldErr('gCnt',k>pool?`배정 가능한 코드는 ${pool}개예요`:k<0?'0 이상 입력해 주세요':'')&&ok;
+    if($('#gAcc').checked&&!n.mgr){ok=fieldErr('gId',idOk?'':'아이디 중복 확인을 해 주세요')&&ok;ok=fieldErr('gPw',$('#gPw').value.length>=4?'':'비밀번호를 4자 이상 입력해 주세요')&&ok}
     if(!ok)return;
-    const name=$('#gName').value.trim(),mgr=$('#gMgr').value.trim();let nid=id;
-    if(mode=='edit'){const t=G.find(g=>g.id==id)||G.flatMap(g=>g.ch).find(c=>c.id==id);t.name=name;t.mgr=mgr}
-    else{nid=uuid();const o={id:nid,name,mgr,ch:[]};if(lv==1)G.push(o);else G.find(g=>g.id==id).ch.push({id:nid,name,mgr})}
-    if(k){const src=C.filter(c=>c.st=='unused'&&(lv==1?!c.g1:c.g1==(parent?parent.id:'')&&!c.g2)).slice(0,k);src.forEach(c=>{if(lv==1)c.g1=nid;else{c.g1=parent.id;c.g2=nid}})}
-    closeDrawer();S.sel=nid;render();toast(mode=='edit'?'저장했어요':`'${name}' 그룹을 만들었어요${k?` · 코드 ${k}개 배정`:''}`)};
+    const name=$('#gName').value.trim(),mgr=$('#gMgr').value.trim(),t=G.find(x=>x.id==id)||G.flatMap(x=>x.ch).find(c=>c.id==id);t.name=name;t.mgr=mgr;
+    closeDrawer();S.sel=id;render();toast('저장했어요')};
 }
 /* 그룹 여러 개 추가: 줄마다 이름·담당자·코드 수·로그인 계정, 붙여넣기 지원 */
 function openGroupAdd(lv,pid){
@@ -1680,21 +1682,26 @@ function openMove(list){
 }
 
 /* simple forms */
+// 관리 정보(담당자). 추가요청 창을 열 때 미리 채움. 이 창에서만 유지하고 DB에는 저장하지 않음
+const ACCT={name:'네오아이즈',tel:'010-0000-0000',mail:'admin@neoeyes.co.kr'};
 function openForm(kind){
   if(kind=='request'){drawer('검사코드 추가요청','요청하시면 담당자가 확인 후 연락드려요.',`
     <div class="fld"><label for="fq1">단체명</label><input id="fq1" type="text" value="${COMPANY}"></div>
-    <div class="fld"><label for="fq2">담당자 이름<span class="req">*</span></label><input id="fq2" type="text"></div>
-    <div class="row"><div class="fld grow"><label for="fq3">휴대전화<span class="req">*</span></label><input id="fq3" type="text" placeholder="010-0000-0000"></div><div class="fld grow"><label for="fq4">이메일<span class="req">*</span></label><input id="fq4" type="text"></div></div>
+    <div class="fld"><label for="fq2">담당자 이름<span class="req">*</span></label><input id="fq2" type="text" value="${esc(ACCT.name)}"></div>
+    <div class="row"><div class="fld grow"><label for="fq3">휴대전화<span class="req">*</span></label><input id="fq3" type="text" placeholder="010-0000-0000" value="${esc(ACCT.tel)}"></div><div class="fld grow"><label for="fq4">이메일<span class="req">*</span></label><input id="fq4" type="text" value="${esc(ACCT.mail)}"></div></div>
+    <div class="help fq-help">관리 정보에 적힌 내용이에요. 여기서 고치면 이번 요청에만 쓰여요.</div>
     <div class="fld"><label for="fq5">추가 요청 수량<span class="req">*</span></label><input id="fq5" type="number" min="1" value="10" style="width:140px"></div>`,
     `<button class="btn" id="fC">취소</button><button class="btn primary" id="fGo">요청 보내기</button>`);
+    // 담당자 정보가 채워져 있으면 바로 수량부터
+    const fe=['fq2','fq3','fq4'].map(i=>$('#'+i)).find(e=>!e.value)||$('#fq5');fe.focus();if(fe.select)fe.select();
     $('#fGo').onclick=()=>{let ok=fieldErr('fq2',$('#fq2').value.trim()?'':'담당자 이름을 입력해 주세요');ok=fieldErr('fq3',/^01\d-?\d{3,4}-?\d{4}$/.test($('#fq3').value.trim())?'':'휴대전화 번호를 확인해 주세요')&&ok;ok=fieldErr('fq4',/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('#fq4').value.trim())?'':'이메일 형식을 확인해 주세요')&&ok;ok=fieldErr('fq5',+$('#fq5').value>0?'':'1개 이상 입력해 주세요')&&ok;if(!ok)return;closeDrawer();toast('추가요청을 보냈어요')};
   }else{drawer('관리 정보 수정','',`
     <div class="fld"><label>단체명</label><input type="text" value="${COMPANY}" disabled></div>
-    <div class="fld"><label for="fa1">담당자 이름</label><input id="fa1" type="text" value="네오아이즈"></div>
-    <div class="row"><div class="fld grow"><label for="fa2">휴대전화</label><input id="fa2" type="text" value="010-0000-0000"></div><div class="fld grow"><label for="fa3">이메일</label><input id="fa3" type="text" value="admin@neoeyes.co.kr"></div></div>
+    <div class="fld"><label for="fa1">담당자 이름</label><input id="fa1" type="text" value="${esc(ACCT.name)}"></div>
+    <div class="row"><div class="fld grow"><label for="fa2">휴대전화</label><input id="fa2" type="text" value="${esc(ACCT.tel)}"></div><div class="fld grow"><label for="fa3">이메일</label><input id="fa3" type="text" value="${esc(ACCT.mail)}"></div></div>
     <div class="fld"><label for="fa4">새 비밀번호</label><input id="fa4" type="password" autocomplete="new-password"><div class="help">바꿀 때만 입력 · 4자 이상</div></div>`,
     `<button class="btn" id="fC">취소</button><button class="btn primary" id="fGo">저장</button>`);
-    $('#fGo').onclick=()=>{const p=$('#fa4').value;if(!fieldErr('fa4',p&&p.length<4?'비밀번호를 4자 이상 입력해 주세요':''))return;closeDrawer();toast('저장했어요')};
+    $('#fGo').onclick=()=>{const p=$('#fa4').value;if(!fieldErr('fa4',p&&p.length<4?'비밀번호를 4자 이상 입력해 주세요':''))return;Object.assign(ACCT,{name:$('#fa1').value.trim(),tel:$('#fa2').value.trim(),mail:$('#fa3').value.trim()});closeDrawer();toast('저장했어요')};
   }
   $('#fC').onclick=askClose;
 }
