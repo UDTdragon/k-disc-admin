@@ -731,6 +731,15 @@ input[type=checkbox]{width:16px;height:16px;vertical-align:middle}
   .doc{margin-inline:var(--gut)}
 }
 @media (min-width:1000px) and (max-width:1199px){:root{--side:248px;--gut:16px}.search{width:240px;min-width:0;flex:none}.search input{width:100%}.node.all .n-name{font-size:13px}.tasks:not(.big){margin-top:16px}}
+/* 표 제목 줄 고정: 목록을 내려도 헤더 바로 아래에 남음 (가로로 밀지 않는 폭이라 overflow를 풀어도 됨) */
+@media (min-width:800px){.table-wrap{overflow:visible}.list th,.list th.c-act{z-index:5;border-bottom:0;box-shadow:inset 0 -1px var(--line)}}
+@media (min-width:1000px){.list th{top:var(--hh)}.table-wrap{scroll-margin-top:var(--hh)}}
+.list-f>span,.list-f>label{flex:1}.list-f>label{text-align:right}
+.pager{display:flex;gap:4px}.pager:empty{display:none}
+.pg{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 6px;border:0;border-radius:6px;background:none;color:var(--fg-2);font:inherit;font-size:14px;cursor:pointer}
+.pg:hover{background:var(--hover)}.pg:disabled{color:var(--faint);opacity:.5;cursor:default;background:none}
+.pg[aria-current]{background:var(--accent-weak);color:var(--accent);font-weight:600}
+@media (max-width:600px){.pager:not(:empty){order:3;flex:1 0 100%;justify-content:center}.pg{min-width:44px;height:44px}}
 /* 긴 그룹 이름이 덜 잘리도록 그룹 영역을 넓게 */
 @media (min-width:1200px) and (max-width:1599px){:root{--side:296px}}
 /* 표: 다른 칸은 내용에 조금 여유만 두고 남는 폭은 그룹 칸에(긴 그룹 이름). 작업 버튼은 오른쪽 끝 */
@@ -911,6 +920,7 @@ th[aria-sort=ascending] .up,th[aria-sort=descending] .dn{fill:var(--fg)}
       </div>
       <div class="list-f">
         <span id="fCount"></span>
+        <nav class="pager" id="pager" aria-label="페이지"></nav>
         <label>페이지당 <select id="psize"><option>20</option><option>50</option><option selected>100</option></select> 건</label>
       </div>
     </section>
@@ -959,11 +969,11 @@ th[aria-sort=ascending] .up,th[aria-sort=descending] .dn{fill:var(--fg)}
           <tr><td>메일 · 알림톡 개별 발송, 최근발송 표시</td><td>미사용 행의 "발송" 버튼. 발송 정보는 "최근 발송 (알림톡) · 받은 사람 · 총 N회"(총 횟수는 2회부터, 받은 사람이 바뀐 적 있으면 주황), 마우스를 올리거나 누르면 발송 내역 카드(수단별 횟수와 날짜·수단·받은 사람, "보낸 기록은 안내일 뿐 받은 사람에게 정해진 코드가 아님" 안내) <span class="tag new">보완</span></td><td>전체</td></tr>
           <tr><td>할당 취소</td><td>미사용 행 ⋯ 메뉴. 돌아갈 곳은 취소한 사람 기준: 아래 그룹의 코드는 나에게, 내 그룹이 가진 코드는 바로 위로 (총관리자 → 항상 회사, 1차 → 2차 코드는 1차로·자기 코드는 회사로, 2차 → 1차로). 확인창에 돌아갈 곳과 발송 여부 경고를 표시. 코드의 발송 표시는 초기화하고, 발송 이력에는 "할당 취소됨"으로 남김 <span class="tag new">보완</span></td><td>전체</td></tr>
           <tr><td>결과보기 (기본 / 상세)</td><td>완료 행의 "결과" 버튼 (기존 리포트 링크 그대로)</td><td>전체</td></tr>
-          <tr><td>검사내역 엑셀다운</td><td>표 바로 위 "엑셀 다운로드"</td><td>전체</td></tr>
+          <tr><td>검사내역 엑셀다운</td><td>표 바로 위 "엑셀 다운로드". 지금 보이는 목록(그룹·상태·검색)대로 내려받음</td><td>전체</td></tr>
           <tr><td>조직리포트 (전체)</td><td>표 바로 위 "조직리포트 (완료 N명)" 버튼: 현재 보고 있는 범위(전체 또는 그룹)로 생성</td><td>전체</td></tr>
           <tr><td>조직리포트 (선택) · 선택 인원 패널</td><td>하단 일괄 작업 바. "N건 선택"을 누르면 고른 사람 목록이 펼쳐지고 한 명씩 뺄 수 있음 <span class="tag new">보완</span></td><td>전체</td></tr>
           <tr><td>소속 일괄 변경 <span class="tag">현재 숨김</span></td><td>하단 일괄 작업 바 "소속 변경", 행 ⋯ 메뉴 <span class="tag new">다시 노출</span></td><td>기업관리자</td></tr>
-          <tr><td>페이지 이동 (100건 고정)</td><td>목록 하단, 페이지당 건수 선택</td><td>전체</td></tr>
+          <tr><td>페이지 이동 (100건 고정)</td><td>목록 하단, 페이지 번호와 페이지당 건수(20·50·100) 선택</td><td>전체</td></tr>
         </tbody>
       </table></div>
     </div>
@@ -1002,7 +1012,7 @@ let C=raw.map((code,i)=>({uid:i+1,code,g1:'',g2:'',st:'unused',name:'',tel:'',ty
 const R1=()=>G[0]?G[0].id:'';
 const R2=()=>G[0]&&G[0].ch[0]?G[0].ch[0].id:'';
 
-const S={level:9,sel:'all',tab:'all',q:'',sort:null,chk:new Set(),fold:new Set()};
+const S={level:9,sel:'all',tab:'all',q:'',sort:null,page:1,psize:100,chk:new Set(),fold:new Set()};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ST={unused:'미사용',ing:'검사중',done:'완료'};
@@ -1109,7 +1119,7 @@ function openAssign(id){
   const sum=()=>{const v=+$('#asN').value||0;$('#asSum').textContent=v?`배정 후 '${n.name}' ${C.filter(c=>inSel(c,id)).length+Math.min(v,pool.length)}개 · '${from}' 남은 미사용 ${Math.max(0,pool.length-v)}개`:''};
   $('#asN').oninput=sum;
   document.querySelector('.drawer .quick').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;$('#asN').value=b.dataset.q;fieldErr('asN','');sum()};
-  $('#asC').onclick=closeDrawer;
+  $('#asC').onclick=askClose;
   $('#asGo').onclick=()=>{const v=+$('#asN').value;
     if(!fieldErr('asN',!Number.isInteger(v)||v<1?'1 이상의 숫자를 입력해 주세요':v>pool.length?`배정할 수 있는 코드는 ${pool.length}개예요`:''))return;
     pool.slice(0,v).forEach(c=>{if(n.lv==1)c.g1=id;else{c.g1=n.parent;c.g2=id}});
@@ -1196,6 +1206,15 @@ function nextSort(k){const steps=k=='name'?['name','name-','']:['date-','date','
 function thHTML([l,c]){const k=SORT_COL[c];if(!k)return `<th class="k-${c}">${l}</th>`;
   const on=S.sort&&S.sort.k==k,dir=on?(S.sort.desc?'descending':'ascending'):'none';
   return `<th class="k-${c}" aria-sort="${dir}"><button class="th-sort" data-sort="${k}" title="${SORTS.find(x=>x[0]==nextSort(k))[1]}로 보기">${l}<svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path class="up" d="M4 1 7 4.6H1z"/><path class="dn" d="M4 11 1 7.4h6z"/></svg></button></th>`}
+/* 페이지: 그룹·상태 칸·검색·정렬·건수를 바꾸면 첫 페이지로. 선택은 페이지를 넘겨도 유지(선택 목록에서 확인) */
+let pageKey='';
+function paged(v){const key=[S.level,S.sel,S.tab,S.q,sortKey(),S.psize].join('|');if(key!=pageKey){pageKey=key;S.page=1}
+  S.page=Math.min(Math.max(1,S.page),pagesOf(v));return v.slice((S.page-1)*S.psize,S.page*S.psize)}
+const pagesOf=v=>Math.max(1,Math.ceil(v.length/S.psize));
+function pagerHTML(v){const n=pagesOf(v),p=S.page;if(n<2)return '';
+  const from=Math.max(1,Math.min(p-2,n-4)),nums=Array.from({length:Math.min(5,n)},(_,i)=>from+i);
+  const arrow=(to,l,d)=>`<button class="pg" data-page="${to}" aria-label="${l}" ${to<1||to>n?'disabled':''}><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+  return arrow(p-1,'이전 페이지','M7.5 2.5 4 6l3.5 3.5')+nums.map(i=>`<button class="pg num" data-page="${i}" aria-label="${i}페이지"${i==p?' aria-current="page"':''}>${i}</button>`).join('')+arrow(p+1,'다음 페이지','M4.5 2.5 8 6l-3.5 3.5')}
 function renderMain(){
   pruneChk();if(popFor)hidePop(); // 표를 다시 그리면 열린 발송 내역 카드는 닫음
   const m=nodes();const n=m[S.sel];
@@ -1211,11 +1230,12 @@ function renderMain(){
   $('#tiles').innerHTML=tl.map(([id,l,c,col,u])=>`<button class="tile${S.tab==id?' on':''}${c?'':' zero'}" role="tab" aria-selected="${S.tab==id}" data-tab="${id}"><span class="tl">${col?`<i style="background:${col}" aria-hidden="true"></i>`:''}${l}</span><strong>${c}<small>${u}</small></strong></button>`).join('');
   const seg=[['unused','var(--st-unused-bar)'],['ing','var(--st-ing)'],['done','var(--st-done)']];
   $('#rate').innerHTML=`<span>완료율 <b class="num">${pctOf(k)}%</b></span><span class="bar" aria-hidden="true">${seg.map(([s,col])=>k[s]?`<span style="width:${k[s]/k.total*100}%;background:${col}"></span>`:'').join('')}</span>`;
-  const cols=COLS[S.tab],v=visible();
-  $('#thead').innerHTML=`<tr><th class="c-chk"><input type="checkbox" id="chkAll" aria-label="현재 목록 전체 선택"></th>${cols.map(thHTML).join('')}<th class="c-act"><span class="sr-only">작업</span>${S.tab=='unused'?'':`<select class="m-sort" id="mSort" aria-label="정렬">${SORTS.map(([v,l])=>`<option value="${v}"${v==sortKey()?' selected':''}>${l}</option>`).join('')}</select>`}</th></tr>`;
-  $('#rows').innerHTML=v.length?v.map(rowHTML).join(''):`<tr><td colspan="${cols.length+2}" class="empty">${S.q?'"'+esc(S.q)+'"에 맞는 코드가 없어요. 검색어를 지우거나 다른 그룹을 골라 주세요.':'이 그룹에 해당하는 코드가 없어요.'}</td></tr>`;
-  $('#fCount').textContent=`총 ${v.length}건 · 1 / 1 페이지`;
-  const all=v.length&&v.every(c=>S.chk.has(c.uid));$('#chkAll').checked=!!all;$('#chkAll').indeterminate=!all&&v.some(c=>S.chk.has(c.uid));
+  const cols=COLS[S.tab],v=visible(),pv=paged(v);
+  $('#thead').innerHTML=`<tr><th class="c-chk"><input type="checkbox" id="chkAll" aria-label="이 페이지 전체 선택"></th>${cols.map(thHTML).join('')}<th class="c-act"><span class="sr-only">작업</span>${S.tab=='unused'?'':`<select class="m-sort" id="mSort" aria-label="정렬">${SORTS.map(([v,l])=>`<option value="${v}"${v==sortKey()?' selected':''}>${l}</option>`).join('')}</select>`}</th></tr>`;
+  $('#rows').innerHTML=v.length?pv.map(rowHTML).join(''):`<tr><td colspan="${cols.length+2}" class="empty">${S.q?'"'+esc(S.q)+'"에 맞는 코드가 없어요. 검색어를 지우거나 다른 그룹을 골라 주세요.':'이 그룹에 해당하는 코드가 없어요.'}</td></tr>`;
+  $('#fCount').textContent=`총 ${v.length}건`+(pagesOf(v)>1?` · ${S.page} / ${pagesOf(v)} 페이지`:'');
+  $('#pager').innerHTML=pagerHTML(v);$('#exportBtn').disabled=!v.length;$('#exportBtn').title=v.length?'':'내려받을 목록이 없어요';
+  const all=pv.length&&pv.every(c=>S.chk.has(c.uid));$('#chkAll').checked=!!all;$('#chkAll').indeterminate=!all&&pv.some(c=>S.chk.has(c.uid));
   $('#qClear').hidden=!S.q;
 }
 function rowHTML(c){
@@ -1266,7 +1286,7 @@ function openMenu(anchor,items,alignLeft){
   const f=menuEl.querySelector('button:not(:disabled)');if(f)f.focus();
 }
 document.addEventListener('click',e=>{if(menuEl&&!menuEl.contains(e.target)&&!e.target.closest('[data-menu],[data-rmenu],[data-give],#acctBtn'))closeMenu()});
-document.addEventListener('keydown',e=>{if(e.key=='Escape'){if(!$('#sendPop').hidden)hidePop();else if(menuEl)closeMenu();else if($('.dlg'))closeDlg();else if($('.drawer'))closeDrawer();else if(S.bulkOpen){S.bulkOpen=false;renderBulk();$('#bList').focus()}}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){if(!$('#sendPop').hidden)hidePop();else if(menuEl)closeMenu();else if($('.dlg'))closeDlg();else if($('.drawer')){if(!e.isComposing)askClose()}else if(S.bulkOpen){S.bulkOpen=false;renderBulk();$('#bList').focus()}}});
 
 function nodeMenu(id,anchor){
   const n=nodes()[id];const used=scoped().filter(c=>inSel(c,id)&&c.st!='unused').length;
@@ -1298,7 +1318,8 @@ function rowMenu(uid,anchor){
 }
 
 /* ---------- dialog ---------- */
-function closeDlg(){const d=$('.dlg');if(d){d.remove();$('.dlg-ov').remove()}}
+let dlgFocus=null;
+function closeDlg(){const d=$('.dlg');if(d){d.remove();$('.dlg-ov').remove();if(dlgFocus&&dlgFocus.isConnected)dlgFocus.focus()}}
 /* 할당 취소 규칙: 아래 그룹의 코드를 취소하면 취소한 사람에게, 내 그룹이 가진 코드를 취소하면 바로 위로 */
 function cancelTarget(c){
   if(S.level==9)return {g1:'',g2:'',label:'그룹 미지정 (회사)',own:false};
@@ -1312,27 +1333,38 @@ function cancelAssign(c){
   HIST.forEach(h=>{if(h.codes.includes(c.code)&&!h.voided.includes(c.code))h.voided.push(c.code)});
   S.chk.delete(c.uid);render();toast(`할당을 취소했어요 · '${to}'(으)로 이동${had?' · 발송 표시 초기화':''}`);
 }
-function confirmDlg(title,body,okLabel,ok,warn,danger){
+function confirmDlg(title,body,okLabel,ok,warn,danger,noLabel){
+  const a=document.activeElement,dr=$('.drawer');dlgFocus=dr&&!dr.contains(a)?dr._last:a; // 닫으면 쓰던 칸으로 돌아감
   const ov=document.createElement('div');ov.className='overlay dlg-ov';ov.style.zIndex=69;ov.onclick=closeDlg;
   const d=document.createElement('div');d.className='dlg';d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');
-  d.innerHTML=`<h3>${esc(title)}</h3><p>${esc(body)}</p>${warn?`<p class="warn">${esc(warn)}</p>`:''}<div class="acts"><button class="btn" id="dNo">닫기</button><button class="btn ${danger?'danger fill':'primary'}" id="dOk">${esc(okLabel)}</button></div>`;
+  d.innerHTML=`<h3>${esc(title)}</h3><p>${esc(body)}</p>${warn?`<p class="warn">${esc(warn)}</p>`:''}<div class="acts"><button class="btn" id="dNo">${noLabel||'닫기'}</button><button class="btn ${danger?'danger fill':'primary'}" id="dOk">${esc(okLabel)}</button></div>`;
   document.body.append(ov,d);$('#dNo').onclick=closeDlg;$('#dOk').onclick=()=>{closeDlg();ok()};$('#dNo').focus();
 }
 
 /* ---------- drawer ---------- */
 let lastFocus=null;
 function closeDrawer(){const d=$('.drawer');if(d){d.remove();$('.overlay:not(.dlg-ov)').remove();if(lastFocus)lastFocus.focus()}}
+// 적은 내용: 입력 칸의 값(빈 칸과 0은 빼서 빈 줄을 늘린 것만으로는 바뀐 것으로 보지 않음)
+const drawerSig=d=>[...d.querySelectorAll('input:not(#sSender),textarea')].map(e=>e.type=='checkbox'?(e.checked?'on':''):e.value.trim()).filter(v=>v&&v!='0').join('\n');
+// ×·취소·바깥 누르기·Esc: 적은 내용이 있으면 한 번 물어봄
+function askClose(){const d=$('.drawer');if(!d||$('.dlg'))return;
+  if(d._sig==null||drawerSig(d)==d._sig)return closeDrawer();
+  confirmDlg('저장하지 않고 닫을까요?','지금 닫으면 적은 내용이 사라져요.','닫기',closeDrawer,'',true,'계속 작성')}
 function drawer(title,sub,body,foot){
   closeDrawer();lastFocus=document.activeElement;
-  const ov=document.createElement('div');ov.className='overlay';ov.onclick=closeDrawer;
+  const ov=document.createElement('div');ov.className='overlay';ov.onclick=askClose;
   const d=document.createElement('aside');d.className='drawer';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label',title);
   d.innerHTML=`<div class="d-h"><div><h3>${esc(title)}</h3>${sub?`<p>${sub}</p>`:''}</div><button class="icon-btn" id="dClose" aria-label="닫기">×</button></div><div class="d-b">${body}</div><div class="d-f">${foot}</div>`;
-  document.body.append(ov,d);$('#dClose').onclick=closeDrawer;
+  document.body.append(ov,d);$('#dClose').onclick=askClose;
+  d.addEventListener('focusin',e=>{d._last=e.target});queueMicrotask(()=>{d._sig=drawerSig(d)}); // 창을 다 그린 뒤의 처음 상태
   const f=d.querySelector('.d-b input:not([type=checkbox]):not([disabled]),.d-b select,.d-b .seg button');if(f)f.focus();
   return d;
 }
 // 입력을 고치면 그 칸의 오류 표시를 바로 지움 (다시 저장할 때 재검사)
-['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const f=e.target.closest&&e.target.closest('.fld.bad');if(!f)return;f.classList.remove('bad');const er=f.querySelector('.err');if(er)er.hidden=true}));
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const f=e.target.closest&&e.target.closest('.fld.bad');if(f){f.classList.remove('bad');const er=f.querySelector('.err');if(er)er.hidden=true}
+  if(e.target.dataset&&e.target.dataset.max&&nameErr(e.target.value))fieldErr(e.target.id,nameErr(e.target.value))}));
+// 그룹 이름은 40자까지. 넘치면 몰래 자르지 않고 알려 줌
+const NAME_MAX=40,nameErr=v=>{const n=v.trim().length;return n>NAME_MAX?`${NAME_MAX}자까지예요 (지금 ${n}자)`:''};
 function fieldErr(id,msg){const f=document.getElementById(id).closest('.fld');f.classList.toggle('bad',!!msg);let e=f.querySelector('.err');if(!e){e=document.createElement('div');e.className='err';f.appendChild(e)}e.textContent=msg||'';e.hidden=!msg;return !msg}
 
 /* send history (예시) — 할당 취소된 코드는 voided에 기록하고 원본 이력은 남김 */
@@ -1489,7 +1521,7 @@ function openSend(fixed,type,label){
   const setFrom=on=>{const i=$('#sSender');if(!on&&!i.hidden)sender=i.value.trim()||sender;i.hidden=!on;$('#sFrom').hidden=on;$('#sFrom').textContent=sender;$('#sFromBtn').textContent=on?'확인':'변경';if(on){i.value=sender;i.focus();i.select()}};
   $('#sFromBtn').onclick=()=>setFrom($('#sSender').hidden);
   $('#sSender').onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing&&e.keyCode!=229){e.preventDefault();setFrom(false);$('#sFromBtn').focus()}};
-  $('#sCancel').onclick=closeDrawer;
+  $('#sCancel').onclick=askClose;
   $('#sGo').onclick=()=>{
     if(!$('#sSender').hidden)setFrom(false);
     if($('#spPaste').value.trim()&&!$('#spPasteBox').hidden){$('#spPaste').focus();toast('붙여넣기 칸에 남은 내용을 채우거나 지워 주세요');return}
@@ -1514,7 +1546,7 @@ function openGroup(mode,id){
   const title=mode=='edit'?`${n.name} 수정`:lv==1?'1차 그룹 추가':'2차 그룹 추가';
   const d=drawer(title,parent?`상위 그룹: ${esc(parent.name)}`:'',`
     <div class="sec"><div class="sec-t">그룹 정보</div>
-      <div class="fld"><label for="gName">${lv}차 그룹 이름<span class="req">*</span></label><input id="gName" type="text" maxlength="20" value="${n?esc(n.name):''}" placeholder="예: 영업팀"></div>
+      <div class="fld"><label for="gName">${lv}차 그룹 이름<span class="req">*</span></label><input id="gName" type="text" data-max="1" value="${n?esc(n.name):''}" placeholder="예: 영업팀"></div>
       <div class="fld"><label for="gMgr">담당자 이름</label><input id="gMgr" type="text" maxlength="20" value="${n?esc(n.mgr):''}"></div>
     </div>
     <div class="sec"><div class="sec-t">담당자 로그인 계정</div>
@@ -1531,9 +1563,9 @@ function openGroup(mode,id){
   $('#gAcc').onchange=e=>{$('#gAccF').hidden=!e.target.checked};
   $('#gIdChk').onclick=()=>{const v=$('#gId').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){fieldErr('gId','이메일 형식으로 입력해 주세요');return}idOk=true;fieldErr('gId','');toast('사용할 수 있는 아이디예요')};
   $('#gId').oninput=()=>{idOk=false};
-  $('#gCancel').onclick=closeDrawer;
+  $('#gCancel').onclick=askClose;
   $('#gSave').onclick=()=>{
-    let ok=fieldErr('gName',$('#gName').value.trim()?'':'그룹 이름을 입력해 주세요');
+    let ok=fieldErr('gName',$('#gName').value.trim()?nameErr($('#gName').value):'그룹 이름을 입력해 주세요');
     if($('#gAcc').checked&&!(n&&n.mgr)){ok=fieldErr('gId',idOk?'':'아이디 중복 확인을 해 주세요')&&ok;ok=fieldErr('gPw',$('#gPw').value.length>=4?'':'비밀번호를 4자 이상 입력해 주세요')&&ok}
     const ce=$('#gCnt');const k=ce?+ce.value||0:0;if(ce)ok=fieldErr('gCnt',k>pool?`배정 가능한 코드는 ${pool}개예요`:k<0?'0 이상 입력해 주세요':'')&&ok;
     if(!ok)return;
@@ -1568,7 +1600,7 @@ function openGroupAdd(lv,pid){
     $('#gSave').textContent=`그룹 ${rows.length}개 만들기`;
     rows.forEach((r,i)=>{const inc=document.querySelector(`[data-inc="${i}"]`),dec=document.querySelector(`[data-dec="${i}"]`);if(inc)inc.disabled=t>=pool;if(dec)dec.disabled=!(+r.cnt>0)})};
   function rowHTML(r,i){const n=i+1;return `<div class="ga-row" data-i="${i}">
-      <div class="fld g-name"><input id="g${i}name" data-k="name" type="text" maxlength="20" value="${esc(r.name)}" placeholder="${i?'예: 마케팅팀':'예: 영업팀'}" aria-label="그룹 ${n} 이름 (필수)"></div>
+      <div class="fld g-name"><input id="g${i}name" data-k="name" type="text" data-max="1" value="${esc(r.name)}" placeholder="${i?'예: 마케팅팀':'예: 영업팀'}" aria-label="그룹 ${n} 이름 (필수)"></div>
       <div class="fld g-mgr"><input id="g${i}mgr" data-k="mgr" type="text" maxlength="20" value="${esc(r.mgr)}" placeholder="담당자 이름" aria-label="그룹 ${n} 담당자 이름"><button class="linkish" data-acct="${i}" aria-expanded="${r.acc}" ${r.mgr.trim()?'':'disabled'} title="${r.mgr.trim()?'':'담당자 이름을 넣으면 만들 수 있어요'}">${r.acc?'로그인 계정 닫기':'로그인 계정 만들기 ›'}</button></div>
       ${canCnt?`<div class="fld g-cnt"><div class="stepper" role="group" aria-label="그룹 ${n}에 나눠 줄 코드 수"><button class="icon-btn" type="button" data-dec="${i}" aria-label="하나 줄이기">−</button><input id="g${i}cnt" data-k="cnt" type="number" inputmode="numeric" min="0" max="${pool}" value="${+r.cnt||0}" aria-label="그룹 ${n} 코드 수"><button class="icon-btn" type="button" data-inc="${i}" aria-label="하나 늘리기">+</button></div></div>`:''}
       <div class="g-del">${rows.length>1?`<button class="icon-btn" data-rm="${i}" aria-label="그룹 ${n} 줄 삭제">×</button>`:''}</div>
@@ -1598,20 +1630,20 @@ function openGroupAdd(lv,pid){
   const pasteG=()=>{let ok=0;const badL=[];
     const lines=$('#gPaste').value.split('\n').filter(l=>l.trim());
     if(rows.length==1&&!rows[0].name.trim()&&!rows[0].mgr.trim()&&!+rows[0].cnt&&!rows[0].acc)rows=[];
-    lines.forEach(l=>{const p=l.split(/\t|,/).map(s=>s.trim());if(!p[0]||(p[2]&&!/^\d+$/.test(p[2]))){badL.push(l);return}rows.push({...blank(),name:p[0].slice(0,20),mgr:(p[1]||'').slice(0,20),cnt:canCnt?(+p[2]||0):0});ok++});
+    lines.forEach(l=>{const p=l.split(/\t|,/).map(s=>s.trim());if(!p[0]||(p[2]&&!/^\d+$/.test(p[2]))){badL.push(l);return}rows.push({...blank(),name:p[0],mgr:(p[1]||'').slice(0,20),cnt:canCnt?(+p[2]||0):0});ok++});
     if(!rows.length)rows=[blank()];
     $('#gPaste').value=badL.join('\n');showPaste(!!badL.length);draw();
     return [ok,badL.length]};
   const badMsg=b=>b?` · ${b}줄은 형식이 맞지 않아 붙여넣기 칸에 남겨 뒀어요`:'';
   $('#gPasteAdd').onclick=()=>{const [ok,bad]=pasteG();toast(`${ok}개 추가${badMsg(bad)}`)};
-  $('#gCancel').onclick=closeDrawer;
+  $('#gCancel').onclick=askClose;
   $('#gSave').onclick=()=>{
     // 붙여넣기 칸에 남은 내용이 있으면 먼저 목록에 넣고, 확인할 수 있게 저장은 멈춤
     if($('#gPaste').value.trim()){const [ok,bad]=pasteG();if(ok){toast(`붙여넣은 ${ok}개를 목록에 넣었어요. 확인하고 저장해 주세요${badMsg(bad)}`);return}
       if(bad){toast(`붙여넣기 칸의 ${bad}줄이 형식에 맞지 않아요. 고치거나 지운 뒤 저장해 주세요`);return}}
     let ok=true;const seen=[];
     rows.forEach((r,i)=>{const nm=r.name.trim();
-      ok=fieldErr(`g${i}name`,!nm?'그룹 이름을 입력해 주세요':exist.includes(nm)?'이미 있는 그룹 이름이에요':seen.includes(nm)?'위 줄과 이름이 같아요':'')&&ok;seen.push(nm);
+      ok=fieldErr(`g${i}name`,!nm?'그룹 이름을 입력해 주세요':exist.includes(nm)?'이미 있는 그룹 이름이에요':seen.includes(nm)?'위 줄과 이름이 같아요':nameErr(nm))&&ok;seen.push(nm);
       if(r.acc){ok=fieldErr(`g${i}id`,r.idOk?'':'아이디 중복 확인을 해 주세요')&&ok;ok=fieldErr(`g${i}pw`,r.pw.length>=4?'':'비밀번호를 4자 이상 입력해 주세요')&&ok}});
     if(ok&&canCnt&&total()>pool){toast(`나눠 줄 코드 합계(${total()}개)가 남은 미사용 코드(${pool}개)보다 많아요`);ok=false}
     if(!ok){const f=document.querySelector('.drawer .fld.bad input');if(f)f.focus();return}
@@ -1641,7 +1673,7 @@ function openMove(list){
     <div class="help" style="font-size:12px;color:var(--faint)">소속을 바꿔도 검사 결과는 그대로 유지돼요.</div>`,
     `<button class="btn" id="mvCancel">취소</button><button class="btn primary" id="mvGo">소속 변경</button>`);
   $('#mv1').onchange=e=>{const g=G.find(x=>x.id==e.target.value);const s=$('#mv2');s.disabled=!g||!g.ch.length;s.innerHTML=g?`<option value="">${g.ch.length?'2차 그룹 없이 '+esc(g.name)+'에 둠':'하위 그룹 없음'}</option>`+g.ch.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join(''):'<option value="">1차 그룹을 먼저 골라 주세요</option>';fieldErr('mv1','')};
-  $('#mvCancel').onclick=closeDrawer;
+  $('#mvCancel').onclick=askClose;
   $('#mvGo').onclick=()=>{const v=$('#mv1').value;if(!fieldErr('mv1',v?'':'옮길 그룹을 선택해 주세요'))return;
     const g1=v=='-'?'':v,g2=$('#mv2').value;const tgt=g1?gName(g1)+(g2?' / '+gName(g2):''):'그룹 미지정';
     confirmDlg('소속을 변경할까요?',`검사코드 ${list.length}건을 '${tgt}'(으)로 옮겨요.`,'변경',()=>{list.forEach(c=>{c.g1=g1;c.g2=g2});S.chk.clear();closeDrawer();render();toast(`${list.length}건을 '${tgt}'(으)로 옮겼어요`)})};
@@ -1664,7 +1696,7 @@ function openForm(kind){
     `<button class="btn" id="fC">취소</button><button class="btn primary" id="fGo">저장</button>`);
     $('#fGo').onclick=()=>{const p=$('#fa4').value;if(!fieldErr('fa4',p&&p.length<4?'비밀번호를 4자 이상 입력해 주세요':''))return;closeDrawer();toast('저장했어요')};
   }
-  $('#fC').onclick=closeDrawer;
+  $('#fC').onclick=askClose;
 }
 
 /* ---------- events ---------- */
@@ -1721,7 +1753,7 @@ $('#rows').addEventListener('click',e=>{const m=e.target.closest('[data-rmenu]')
   const a=e.target.closest('[data-act]');if(!a)return;const c=C.find(x=>x.uid==+a.dataset.uid);
   if(a.dataset.act=='result')toast(c.code+' 결과 리포트를 새 탭에서 열어요');else openSend([c])});
 $('#thead').addEventListener('click',e=>{const b=e.target.closest('[data-sort]');if(!b)return;const k=b.dataset.sort;setSort(nextSort(k));$(`#thead [data-sort="${k}"]`).focus()});
-$('#thead').addEventListener('change',e=>{if(e.target.id=='mSort'){setSort(e.target.value);$('#mSort').focus();return}if(e.target.id!='chkAll')return;visible().forEach(c=>e.target.checked?S.chk.add(c.uid):S.chk.delete(c.uid));renderMain();renderBulk()});
+$('#thead').addEventListener('change',e=>{if(e.target.id=='mSort'){setSort(e.target.value);$('#mSort').focus();return}if(e.target.id!='chkAll')return;paged(visible()).forEach(c=>e.target.checked?S.chk.add(c.uid):S.chk.delete(c.uid));renderMain();renderBulk()});
 $('#sendBtn').onclick=()=>openSend();
 $('#reqBtn').onclick=()=>openForm('request');
 $('#add1Btn').onclick=()=>openGroup('add1');
@@ -1729,10 +1761,11 @@ $('#add1Btn').onclick=()=>openGroup('add1');
 const setDoc=on=>{$('#changes').hidden=!on;const t=$('#docToggle');t.textContent=on?'개편 포인트 접기 ↑':'개편 포인트 보기 ↓';t.setAttribute('aria-expanded',on)};
 $('#docToggle').onclick=e=>{e.preventDefault();const on=$('#changes').hidden;setDoc(on);if(on)$('#changes').scrollIntoView({behavior:'smooth'})};
 if(location.hash=='#changes')setDoc(true);
-// 조직리포트·엑셀은 지금 보고 있는 그룹 기준 (상태 칸·검색과는 상관없음)
+// 조직리포트는 고른 그룹의 완료 인원 전체, 엑셀은 지금 보이는 목록(상태 칸·검색·정렬 그대로, 모든 페이지)
 $('#reportBtn').onclick=()=>toast(`${$('#mTitle').textContent}의 완료 인원 ${cnt(selList()).done}명으로 조직리포트를 새 탭에서 열어요`);
-$('#exportBtn').onclick=()=>{const scope=$('#mTitle').textContent,n=selList().length;
-  confirmDlg('엑셀로 내려받을까요?',`${scope}의 검사내역 ${n}건을 내려받아요.`,'다운로드',()=>toast('엑셀 파일을 만들고 있어요'))};
+$('#exportBtn').onclick=()=>{const n=visible().length,all=selList().length,q=S.q.trim();
+  const what=[$('#mTitle').textContent,{unused:'미사용',ing:'검사중',done:'완료'}[S.tab],q&&`"${q}" 검색 결과`].filter(Boolean).join(' · ');
+  confirmDlg('엑셀로 내려받을까요?',`${what} ${n}건을 내려받아요.`+(n<all?` ${all}건을 모두 받으려면 ${[S.tab!='all'&&"'전체' 탭을 고르고",q&&'검색어를 지우고'].filter(Boolean).join(' ')} 다시 눌러 주세요.`:''),'다운로드',()=>toast('엑셀 파일을 만들고 있어요'))};
 $('#acctBtn').onclick=e=>{e.stopPropagation();openMenu(e.currentTarget,[
   ...(S.level==9?[{label:'관리 정보 수정',run:()=>openForm('account')}]:[]),
   {label:'로그아웃',run:logout}])};
@@ -1853,14 +1886,18 @@ async function dbWrite([g,c,h]){
   const sb=DB.sb,o=DB.uid,ok=r=>{if(r.error)throw r.error};
   const gr=[];g.forEach((a,i)=>{gr.push({id:a.id,owner:o,parent_id:null,name:a.name,mgr:a.mgr||'',ord:i});a.ch.forEach((b,j)=>gr.push({id:b.id,owner:o,parent_id:a.id,name:b.name,mgr:b.mgr||'',ord:j}))});
   const hr=h.map((x,i)=>({id:x.id,owner:o,ord:i,sent_at:x.d,method:x.t,total:x.total,ok:x.ok,ns:x.ns,codes:x.codes,voided:x.voided}));
-  if(gr.length)ok(await sb.from('groups').upsert(gr));
+  if(gr.length){const x=await sb.from('groups').upsert(gr);
+    if(x.error&&x.error.code=='23514')throw new Error('그룹 이름을 40자까지 저장하려면 DB에 20261224000000_group_name_40.sql 을 실행해야 해요');ok(x)}
   ok(await sb.from('codes').upsert(c.map((k,i)=>({owner:o,code:k.code,ord:i,g1:k.g1||null,g2:k.g2||null,st:k.st,name:k.name,tel:k.tel,type:k.type,test_date:k.date,sent:k.sent})),{onConflict:'owner,code'}));
   if(hr.length)ok(await sb.from('send_log').upsert(hr));
   const prune=async(t,ids)=>{let q=sb.from(t).delete().eq('owner',o);if(ids.length)q=q.not('id','in',`(${ids.join(',')})`);ok(await q)};
   await prune('groups',gr.map(r=>r.id));await prune('send_log',hr.map(r=>r.id));
   ok(await sb.from('codes').delete().eq('owner',o).not('code','in',`(${c.map(k=>`"${k.code}"`).join(',')})`)); // 목록에 없는 예전 코드 정리
 }
-$('#psize').onchange=()=>toast('페이지당 '+$('#psize').value+'건씩 보여드려요');
+$('#psize').onchange=()=>{S.psize=+$('#psize').value;renderMain()};
+$('#pager').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(!b||b.disabled)return;S.page=+b.dataset.page;renderMain();
+  const t=$('.table-wrap');if(t.getBoundingClientRect().top<0)t.scrollIntoView({block:'start'}); // 새 페이지의 첫 줄부터 보이게
+  const f=$('#pager [aria-current]');if(f)f.focus({preventScroll:true})});
 
 /* ---------- 로그인 · 모드 ----------
    프로토타입 모드(Vercel·로컬): 예시 계정으로 들어가고, 상단 프로토타입 띠와 개편 포인트 문서가 보임. 비밀번호는 확인하지 않음
