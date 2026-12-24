@@ -740,6 +740,13 @@ input[type=checkbox]{width:16px;height:16px;vertical-align:middle}
 .pg:hover{background:var(--hover)}.pg:disabled{color:var(--faint);opacity:.5;cursor:default;background:none}
 .pg[aria-current]{background:var(--accent-weak);color:var(--accent);font-weight:600}
 @media (max-width:600px){.pager:not(:empty){order:3;flex:1 0 100%;justify-content:center}.pg{min-width:44px;height:44px}}
+.list .nm{display:inline-block;min-width:3.1em} /* 두 글자 이름도 연락처 시작 위치를 맞춤 */
+.snt{color:var(--muted)}.snt b{font-weight:400;color:var(--fg-2)}.snt .multi{color:var(--warn-fg);font-weight:600}
+.snt[data-pop]{cursor:help;border-radius:4px}.snt[data-pop]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.list:not(:has(th.k-send)) td.k-code{color:var(--muted)} /* 이름으로 찾는 목록에서 코드는 참고용. 미사용 탭은 코드가 주인공이라 진하게 */
+/* 결과는 글자만, 할 일이 남은 발송·재발송만 버튼 모양 */
+.list td .btn.sm[data-act=result]{box-shadow:none;background:none;color:var(--accent)}
+.list td .btn.sm[data-act=result]:hover{background:var(--accent-weak)}
 .no-menu{display:inline-block;width:32px}.fq-help{font-size:13px;color:var(--muted);margin-top:-12px}
 /* 긴 그룹 이름이 덜 잘리도록 그룹 영역을 넓게 */
 @media (min-width:1200px) and (max-width:1599px){:root{--side:296px}}
@@ -1028,7 +1035,7 @@ function inSel(c,sel){sel=sel||S.sel;if(sel=='all')return true;if(sel=='none')re
 function cnt(list){const o={total:list.length,unused:0,ing:0,done:0};list.forEach(c=>o[c.st]++);return o}
 function scoped(){return C.filter(inScope)}
 function selList(){return scoped().filter(c=>inSel(c))}
-function visible(){const q=S.q.trim().toLowerCase();return selList().filter(c=>(S.tab=='all'||c.st==S.tab)&&(!q||c.code.toLowerCase().includes(q)||c.name.toLowerCase().includes(q))).sort(bySort)}
+function visible(){const q=S.q.trim().toLowerCase();return selList().filter(c=>(S.tab=='all'||c.st==S.tab)&&(!q||c.code.toLowerCase().includes(q)||c.name.toLowerCase().includes(q)||(c.st=='unused'&&c.sent&&c.sent.to.toLowerCase().includes(q)))).sort(bySort)}
 // 정렬: 이름순·검사일순. 정렬을 고르지 않으면 원래 순서, 값이 없는 코드(미사용)는 어느 방향이든 맨 아래
 function bySort(a,b){const o=S.sort;if(!o)return 0;const x=a[o.k],y=b[o.k];if(!x||!y)return x?-1:y?1:0;return x.localeCompare(y,'ko')*(o.desc?-1:1)}
 function roots(){if(S.level==9)return G;if(S.level==8)return G.filter(g=>g.id==R1());const p=G.find(g=>g.id==R1());return p?[{...p,ch:p.ch.filter(c=>c.id==R2())}]:[]}
@@ -1183,14 +1190,17 @@ const CELL={
   // 그룹: 2차가 있으면 두 줄(위 1차 작게, 아래 2차). 긴 이름은 말줄임, 마우스를 올리면 전체 경로
   org:c=>{if(!c.g1)return S.level==9&&G.length?`<button class="give" data-give="${c.uid}" aria-haspopup="menu" aria-label="${esc(c.name||c.code)} 그룹 미지정, 그룹 배정">배정<i class="caret" aria-hidden="true"></i></button>`:'<span class="sr-only">그룹 미지정</span>'; /* 그룹이 없으면 배정할 곳이 없어 빈칸 */const a=gName(c.g1),b=c.g2?gName(c.g2):'',full=esc(orgLabel(c));
     return b?`<span class="org two" title="${full}"><small>${esc(a)}</small><span>${esc(b)}</span></span>`:`<span class="org" title="${full}">${esc(a)}</span>`},
-  who:c=>c.name?`<span class="nm">${esc(c.name)}</span>${c.tel?`<small class="tel num">${esc(c.tel)}</small>`:''}`:dash,
+  who:c=>c.name?`<span class="nm">${esc(c.name)}</span>${c.tel?`<small class="tel num">${esc(c.tel)}</small>`:''}`:c.st=='unused'?CELL.sentTo(c):dash,
+  // 전체 목록의 미사용 코드: 사용자 자리에 받은 사람(굵지 않게, "님에게 보냄"을 붙여 검사한 사람과 구분). 수단은 발송 내역 카드에서
+  sentTo:c=>{if(!c.sent)return '<span class="snt">미발송</span>';const log=sendLog(c),n=Math.max(c.sent.n||1,log.length),people=new Set(log.map(x=>x.to)).size;
+    return `<span class="snt" tabindex="0" data-pop="${c.uid}" aria-describedby="sendPop"><b>${esc(c.sent.to)}</b>님에게 보냄${n>1?` · <span class="${people>1?'multi':''}">${n}회</span>`:''}${people>1?`<span class="sr-only"> (받은 사람 ${people}명)</span>`:''}</span>`},
   send:c=>{if(!c.sent)return '<span class="sendc no">미발송</span>';
     const log=sendLog(c),n=Math.max(c.sent.n||1,log.length),people=new Set(log.map(x=>x.to)).size;
     return `<span class="sendc" tabindex="0" data-pop="${c.uid}" aria-describedby="sendPop"><small>최근 발송 (${lastKind(c)})<span class="sr-only"> · </span></small>${esc(c.sent.to)}${n>1?` · <span class="${people>1?'multi':''}">총 ${n}회</span>${people>1?`<span class="sr-only"> (받은 사람 ${people}명)</span>`:''}`:''}</span>`},
   start:c=>c.date?`<span class="num">${esc(c.date)}</span>`:dash,
-  type:c=>c.type?typeHTML(c.type):dash,
+  type:c=>c.type?typeHTML(c.type):c.st=='unused'?'':dash,
   date:c=>c.date?`<span class="num">${esc(c.date)}</span>`:dash,
-  prog:c=>c.st=='unused'?CELL.send(c):c.st=='ing'?`<span class="num">${esc(c.date)}</span> <span class="sub">시작</span>`:CELL.date(c)
+  prog:c=>c.st=='unused'?(c.sent?`<span class="num">${esc(c.sent.d.slice(0,10))}</span> <span class="sub">발송</span>`:dash):c.st=='ing'?`<span class="num">${esc(c.date)}</span> <span class="sub">시작</span>`:CELL.date(c)
 };
 // 사람을 먼저 찾으므로 사용자·유형이 앞, 코드는 뒤. 미사용은 사용자가 없어 코드가 앞
 const COLS={
@@ -1207,6 +1217,21 @@ function nextSort(k){const steps=k=='name'?['name','name-','']:['date-','date','
 function thHTML([l,c]){const k=SORT_COL[c];if(!k)return `<th class="k-${c}">${l}</th>`;
   const on=S.sort&&S.sort.k==k,dir=on?(S.sort.desc?'descending':'ascending'):'none';
   return `<th class="k-${c}" aria-sort="${dir}"><button class="th-sort" data-sort="${k}" title="${SORTS.find(x=>x[0]==nextSort(k))[1]}로 보기">${l}<svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path class="up" d="M4 1 7 4.6H1z"/><path class="dn" d="M4 11 1 7.4h6z"/></svg></button></th>`}
+/* 칸 폭(1200px 이상): 다른 칸은 내용에 맞는 폭, 그룹 칸은 고른 목록에서 가장 긴 그룹 이름에 맞추고, 남는 폭은 비율대로 고르게 나눔.
+   그룹 이름이 짧으면 빈 자리가 한곳에 몰리지 않고, 길면 그만큼 넓어짐 */
+const COL_W={st:[54,.09],who:[164,.2],type:[36,.17],org:[0,.24],prog:[108,.17],date:[82,.17],start:[82,.17],send:[130,.2],code:[140,.13]};
+const inkCtx=document.createElement('canvas').getContext('2d');
+function fitCols(){
+  const t=$('.list'),ths=[...t.querySelectorAll('th[class^="k-"]')],W=t.offsetWidth-148; // 148 = 체크 40 + 작업 108
+  if(innerWidth<1200||W<=0){ths.forEach(h=>h.style.width='');return}
+  const f=innerWidth>=1600?15:14;inkCtx.font=`${f}px ${getComputedStyle(t).fontFamily}`;
+  const names=new Set(selList().map(orgLabel)),org=Math.max(56,...[...names].map(n=>inkCtx.measureText(n||'').width))+2;
+  const ks=ths.map(h=>h.className.slice(2)),need=ks.map(k=>(k=='org'?org:COL_W[k][0]*f/15)+16);
+  const free=W-need.reduce((a,b)=>a+b),wt=k=>k=='org'&&ks.includes('send')?.13:COL_W[k][1],sum=ks.reduce((a,k)=>a+wt(k),0); // 미사용 탭은 칸이 셋뿐이라 그룹 뒤가 비지 않게
+  // 자리가 모자라면 그룹 칸만 줄임(말줄임)
+  ths.forEach((h,i)=>h.style.width=Math.floor(free>=0?need[i]+free*wt(ks[i])/sum:ks[i]=='org'?need[i]+free:need[i])+'px')}
+new ResizeObserver(()=>fitCols()).observe($('.table-wrap'));if(document.fonts)document.fonts.ready.then(()=>fitCols());
+
 /* 페이지: 그룹·상태 칸·검색·정렬·건수를 바꾸면 첫 페이지로. 선택은 페이지를 넘겨도 유지(선택 목록에서 확인) */
 let pageKey='';
 function paged(v){const key=[S.level,S.sel,S.tab,S.q,sortKey(),S.psize].join('|');if(key!=pageKey){pageKey=key;S.page=1}
@@ -1237,6 +1262,7 @@ function renderMain(){
   const cols=COLS[S.tab],v=visible(),pv=paged(v);
   $('#thead').innerHTML=`<tr><th class="c-chk"><input type="checkbox" id="chkAll" aria-label="이 페이지 전체 선택"></th>${cols.map(thHTML).join('')}<th class="c-act"><span class="sr-only">작업</span>${S.tab=='unused'?'':`<select class="m-sort" id="mSort" aria-label="정렬">${SORTS.map(([v,l])=>`<option value="${v}"${v==sortKey()?' selected':''}>${l}</option>`).join('')}</select>`}</th></tr>`;
   $('#rows').innerHTML=v.length?pv.map(rowHTML).join(''):`<tr><td colspan="${cols.length+2}" class="empty">${S.q?'"'+esc(S.q)+'"에 맞는 코드가 없어요. '+(S.sel=='all'&&S.tab=='all'?'검색어를 확인해 주세요.':'검색어를 지우거나 전체에서 찾아 주세요.'):emptyMsg()}</td></tr>`;
+  fitCols();
   $('#fCount').textContent=`총 ${v.length}건`+(pagesOf(v)>1?` · ${S.page} / ${pagesOf(v)} 페이지`:'');
   $('#pager').innerHTML=pagerHTML(v);$('#exportBtn').disabled=!v.length;$('#exportBtn').title=v.length?'':'내려받을 목록이 없어요';
   const all=pv.length&&pv.every(c=>S.chk.has(c.uid));$('#chkAll').checked=!!all;$('#chkAll').indeterminate=!all&&pv.some(c=>S.chk.has(c.uid));
