@@ -747,6 +747,9 @@ input[type=checkbox]{width:16px;height:16px;vertical-align:middle}
 /* 결과는 글자만, 할 일이 남은 발송·재발송만 버튼 모양 */
 .list td .btn.sm[data-act=result]{box-shadow:none;background:none;color:var(--accent)}
 .list td .btn.sm[data-act=result]:hover{background:var(--accent-weak)}
+.rate .of{margin-left:4px;color:var(--faint);font-variant-numeric:tabular-nums}
+.rq{padding:12px 16px;border-radius:6px;background:var(--surface-2);font-size:14px}.rq b{font-weight:600}
+.rq ul{list-style:none;margin:6px 0 0;padding:0;color:var(--muted)}.rq li{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.rq li:first-child{color:var(--fg)}
 .toast.has-undo{display:flex;align-items:center;gap:16px;padding:6px 6px 6px 16px}
 .toast.has-undo button{flex:none;height:32px;padding:0 12px;border:0;border-radius:4px;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .toast.has-undo button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
@@ -922,7 +925,7 @@ th[aria-sort=ascending] .up,th[aria-sort=descending] .dn{fill:var(--fg)}
       <div class="tools">
         <div class="search">
           <svg class="s-ico" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.4 10.4 3.1 3.1"/></svg>
-          <input id="q" type="text" placeholder="이름 또는 검사코드 검색" aria-label="검색">
+          <input id="q" type="text" placeholder="이름, 연락처, 그룹, 검사코드 검색" aria-label="검색">
           <button class="icon-btn" id="qClear" aria-label="검색어 지우기" hidden>×</button>
         </div>
         <button class="btn sm" id="reportBtn"></button>
@@ -1006,6 +1009,7 @@ th[aria-sort=ascending] .up,th[aria-sort=descending] .dn{fill:var(--fg)}
         <li><b>상태 탭</b>: 이미 있는 <span class="mono">code_state</span> 파라미터를 그대로 쓰면 됩니다.</li>
         <li><b>기존 URL 유지</b>: <span class="mono">cate_1</span>, <span class="mono">cate_2</span>, <span class="mono">find_word</span> 파라미터를 그대로 받으면 기존 링크와 리포트 연결이 깨지지 않습니다.</li>
         <li><b>재발송용 연락처</b>: '보냈지만 미사용' 재발송은 연락처를 다시 적지 않으므로, 서버가 지난 발송의 연락처를 불러올 수 있어야 합니다. 프로토타입은 가운데를 가린 번호만 저장해 흉내만 냅니다. 며칠이 지나면 알릴지(지금 3일)도 정해야 합니다.</li>
+        <li><b>추가요청 기록</b>: 요청한 날짜와 수량을 서버에 남기고, 처리 상태(접수·지급 완료)까지 보여 줄지 정해야 합니다.</li>
         <li><b>트리 클릭 시 새로고침 없이 갱신</b>: 목록만 Ajax로 다시 그리거나, 처음에는 지금처럼 새로고침 방식으로 두고 화면 구조만 먼저 바꿔도 됩니다.</li>
       </ul>
     </div>
@@ -1044,9 +1048,12 @@ function inSel(c,sel){sel=sel||S.sel;if(sel=='all')return true;if(sel=='none')re
 function cnt(list){const o={total:list.length,unused:0,ing:0,done:0};list.forEach(c=>o[c.st]++);return o}
 function scoped(){return C.filter(inScope)}
 function selList(){return scoped().filter(c=>inSel(c))}
-function visible(){const q=S.q.trim().toLowerCase();return selList().filter(c=>(S.tab=='all'||c.st==S.tab)&&(!q||c.code.toLowerCase().includes(q)||c.name.toLowerCase().includes(q)||(c.st=='unused'&&c.sent&&c.sent.to.toLowerCase().includes(q)))).sort(bySort)}
-// 정렬: 이름순·검사일순. 정렬을 고르지 않으면 원래 순서, 값이 없는 코드(미사용)는 어느 방향이든 맨 아래
-function bySort(a,b){const o=S.sort;if(!o)return 0;const x=a[o.k],y=b[o.k];if(!x||!y)return x?-1:y?1:0;return x.localeCompare(y,'ko')*(o.desc?-1:1)}
+function visible(){const q=S.q.trim().toLowerCase();return selList().filter(c=>(S.tab=='all'||c.st==S.tab)&&(!q||c.code.toLowerCase().includes(q)||c.name.toLowerCase().includes(q)||(c.st=='unused'&&c.sent&&c.sent.to.toLowerCase().includes(q))||telHit(c.tel,q)||(orgLabel(c)||'그룹 미지정').toLowerCase().includes(q))).sort(bySort)}
+// 연락처는 가운데를 가린 값이라 뒤 네 자리로 찾음. 번호 전체를 넣으면 앞 세 자리와 뒤 네 자리를 비교
+function telHit(tel,q){if(!tel||!/^[\d\s-]+$/.test(q))return false;const d=q.replace(/\D/g,''),t=tel.replace(/\D/g,'');return !!d&&(d.length>=10?d.slice(0,3)==t.slice(0,3)&&d.slice(-4)==t.slice(-4):t.slice(-4).includes(d))}
+// 정렬: 이름순·검사일순. 정렬을 고르지 않으면 원래 순서(완료 탭은 최근 검사일부터), 값이 없는 코드(미사용)는 어느 방향이든 맨 아래
+const curSort=()=>S.sort||(S.tab=='done'?{k:'date',desc:true}:null);
+function bySort(a,b){const o=curSort();if(!o)return 0;const x=a[o.k],y=b[o.k];if(!x||!y)return x?-1:y?1:0;return x.localeCompare(y,'ko')*(o.desc?-1:1)}
 function roots(){if(S.level==9)return G;if(S.level==8)return G.filter(g=>g.id==R1());const p=G.find(g=>g.id==R1());return p?[{...p,ch:p.ch.filter(c=>c.id==R2())}]:[]}
 
 function toast(msg,ms,undo){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;if(undo){t.classList.add('has-undo');const b=document.createElement('button');b.type='button';b.textContent='되돌리기';b.onclick=()=>{t.remove();undo()};t.append(b)}
@@ -1242,11 +1249,11 @@ const COLS={
 // 제목을 눌러 정렬하는 열. 이름은 가나다순부터, 날짜는 최근부터, 세 번째 누르면 원래 순서
 const SORT_COL={who:'name',prog:'date',start:'date',date:'date'};
 const SORTS=[['','기본 순서'],['name','이름 가나다순'],['name-','이름 역순'],['date-','최근 날짜부터'],['date','오래된 날짜부터']];
-const sortKey=()=>S.sort?S.sort.k+(S.sort.desc?'-':''):'';
+const sortKey=()=>{const o=curSort();return o?o.k+(o.desc?'-':''):''};
 function setSort(v){S.sort=v?{k:v.replace('-',''),desc:v.endsWith('-')}:null;renderMain()}
-function nextSort(k){const steps=k=='name'?['name','name-','']:['date-','date',''];return steps[(steps.indexOf(S.sort&&S.sort.k==k?sortKey():'')+1)%3]}
+function nextSort(k){const steps=k=='name'?['name','name-','']:['date-','date',''];return steps[(steps.indexOf(curSort()&&curSort().k==k?sortKey():'')+1)%3]}
 function thHTML([l,c]){const k=SORT_COL[c];if(!k)return `<th class="k-${c}">${l}</th>`;
-  const on=S.sort&&S.sort.k==k,dir=on?(S.sort.desc?'descending':'ascending'):'none';
+  const on=curSort()&&curSort().k==k,dir=on?(curSort().desc?'descending':'ascending'):'none';
   return `<th class="k-${c}" aria-sort="${dir}"><button class="th-sort" data-sort="${k}" title="${SORTS.find(x=>x[0]==nextSort(k))[1]}로 보기">${l}<svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path class="up" d="M4 1 7 4.6H1z"/><path class="dn" d="M4 11 1 7.4h6z"/></svg></button></th>`}
 /* 칸 폭(1200px 이상): 다른 칸은 내용에 맞는 폭, 그룹 칸은 고른 목록에서 가장 긴 그룹 이름에 맞추고, 남는 폭은 비율대로 고르게 나눔.
    그룹 이름이 짧으면 빈 자리가 한곳에 몰리지 않고, 길면 그만큼 넓어짐 */
@@ -1289,9 +1296,9 @@ function renderMain(){
   const tl=[['all','전체',k.total,'','개'],['unused','미사용',k.unused,'var(--st-unused-bar)','개'],['ing','검사중',k.ing,'var(--st-ing)','명'],['done','완료',k.done,'var(--st-done)','명']];
   $('#tiles').innerHTML=tl.map(([id,l,c,col,u])=>`<button class="tile${S.tab==id?' on':''}${c?'':' zero'}" role="tab" aria-selected="${S.tab==id}" data-tab="${id}"><span class="tl">${col?`<i style="background:${col}" aria-hidden="true"></i>`:''}${l}</span><strong>${c}<small>${u}</small></strong></button>`).join('');
   const seg=[['unused','var(--st-unused-bar)'],['ing','var(--st-ing)'],['done','var(--st-done)']];
-  $('#rate').innerHTML=`<span>완료율 <b class="num">${pctOf(k)}%</b></span><span class="bar" aria-hidden="true">${seg.map(([s,col])=>k[s]?`<span style="width:${k[s]/k.total*100}%;background:${col}"></span>`:'').join('')}</span>`;
+  $('#rate').innerHTML=`<span>완료율 <b class="num">${pctOf(k)}%</b> <span class="of">${k.total}개 중 ${k.done}개 완료</span></span><span class="bar" aria-hidden="true">${seg.map(([s,col])=>k[s]?`<span style="width:${k[s]/k.total*100}%;background:${col}"></span>`:'').join('')}</span>`;
   const cols=COLS[S.tab],v=visible(),pv=paged(v);
-  $('#thead').innerHTML=`<tr><th class="c-chk"><input type="checkbox" id="chkAll" aria-label="이 페이지 전체 선택"></th>${cols.map(thHTML).join('')}<th class="c-act"><span class="sr-only">작업</span>${S.tab=='unused'?'':`<select class="m-sort" id="mSort" aria-label="정렬">${SORTS.map(([v,l])=>`<option value="${v}"${v==sortKey()?' selected':''}>${l}</option>`).join('')}</select>`}</th></tr>`;
+  $('#thead').innerHTML=`<tr><th class="c-chk"><input type="checkbox" id="chkAll" aria-label="이 페이지 전체 선택"></th>${cols.map(thHTML).join('')}<th class="c-act"><span class="sr-only">작업</span>${S.tab=='unused'?'':`<select class="m-sort" id="mSort" aria-label="정렬">${SORTS.filter(([v])=>v||S.tab!='done').map(([v,l])=>`<option value="${v}"${v==sortKey()?' selected':''}>${l}</option>`).join('')}</select>`}</th></tr>`;
   $('#rows').innerHTML=v.length?pv.map(rowHTML).join(''):`<tr><td colspan="${cols.length+2}" class="empty">${S.q?'"'+esc(S.q)+'"에 맞는 코드가 없어요. '+(S.sel=='all'&&S.tab=='all'?'검색어를 확인해 주세요.':'검색어를 지우거나 전체에서 찾아 주세요.'):emptyMsg()}</td></tr>`;
   fitCols();
   $('#fCount').textContent=`총 ${v.length}건`+(pagesOf(v)>1?` · ${S.page} / ${pagesOf(v)} 페이지`:'');
@@ -1456,6 +1463,8 @@ function openRemind(){
 
 /* send history (예시) — 배정 취소된 코드는 voided에 기록하고 원본 이력은 남김 */
 const HIST=[];
+// 검사코드 추가요청 기록 {id,d,n}. 최근 것이 앞. 담당자 이름·연락처는 남기지 않음
+const REQ=[];
 // 한 번 보낸 묶음의 받은 사람들. 담당자에게는 자기 관리 범위의 코드만 보임
 function histPeople(h){return h.codes.map(code=>{const c=C.find(x=>x.code==code);if(!c||!inScope(c))return null;
   const x=sendLog(c).find(l=>l.d==h.d&&l.t==h.t),v=h.voided.includes(code); // 배정 취소하면 받은 사람 기록이 지워져 코드만 남음
@@ -1763,6 +1772,7 @@ function openMove(list){
 const ACCT={name:'네오아이즈',tel:'010-0000-0000',mail:'admin@neoeyes.co.kr'};
 function openForm(kind){
   if(kind=='request'){drawer('검사코드 추가요청','요청하시면 담당자가 확인 후 연락드려요.',`
+    ${REQ.length?`<div class="rq"><b>지난 요청</b><ul>${REQ.slice(0,3).map(r=>`<li><span>${esc(histDate(r.d))}</span><span class="num">${r.n.toLocaleString()}개 요청함</span></li>`).join('')}${REQ.length>3?`<li>그 전 요청 ${REQ.length-3}건</li>`:''}</ul></div>`:''}
     <div class="fld"><label for="fq1">단체명</label><input id="fq1" type="text" value="${COMPANY}"></div>
     <div class="fld"><label for="fq2">담당자 이름<span class="req">*</span></label><input id="fq2" type="text" value="${esc(ACCT.name)}"></div>
     <div class="row"><div class="fld grow"><label for="fq3">휴대전화<span class="req">*</span></label><input id="fq3" type="text" placeholder="010-0000-0000" value="${esc(ACCT.tel)}"></div><div class="fld grow"><label for="fq4">이메일<span class="req">*</span></label><input id="fq4" type="text" value="${esc(ACCT.mail)}"></div></div>
@@ -1771,7 +1781,11 @@ function openForm(kind){
     `<button class="btn" id="fC">취소</button><button class="btn primary" id="fGo">요청 보내기</button>`);
     // 담당자 정보가 채워져 있으면 바로 수량부터
     const fe=['fq2','fq3','fq4'].map(i=>$('#'+i)).find(e=>!e.value)||$('#fq5');fe.focus();if(fe.select)fe.select();
-    $('#fGo').onclick=()=>{let ok=fieldErr('fq2',$('#fq2').value.trim()?'':'담당자 이름을 입력해 주세요');ok=fieldErr('fq3',/^01\d-?\d{3,4}-?\d{4}$/.test($('#fq3').value.trim())?'':'휴대전화 번호를 확인해 주세요')&&ok;ok=fieldErr('fq4',/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('#fq4').value.trim())?'':'이메일 형식을 확인해 주세요')&&ok;ok=fieldErr('fq5',+$('#fq5').value>0?'':'1개 이상 입력해 주세요')&&ok;if(!ok)return;closeDrawer();toast('추가요청을 보냈어요')};
+    $('#fGo').onclick=()=>{let ok=fieldErr('fq2',$('#fq2').value.trim()?'':'담당자 이름을 입력해 주세요');ok=fieldErr('fq3',/^01\d-?\d{3,4}-?\d{4}$/.test($('#fq3').value.trim())?'':'휴대전화 번호를 확인해 주세요')&&ok;ok=fieldErr('fq4',/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('#fq4').value.trim())?'':'이메일 형식을 확인해 주세요')&&ok;const n=+$('#fq5').value;ok=fieldErr('fq5',Number.isInteger(n)&&n>0&&n<=1e6?'':n>1e6?'수량을 확인해 주세요':'1개 이상 입력해 주세요')&&ok;if(!ok)return;
+      const go=()=>{REQ.unshift({id:uuid(),d:nowStr(),n});closeDrawer();render();toast(`검사코드 ${n.toLocaleString()}개를 추가로 요청했어요`)};
+      // 같은 날 이미 요청했으면 한 번 물어봄 (중복 요청 막기)
+      const td=REQ.filter(r=>r.d.slice(0,10)==nowStr().slice(0,10)).reduce((a,r)=>a+r.n,0);
+      td?confirmDlg('한 번 더 요청할까요?',`오늘 이미 ${td.toLocaleString()}개를 요청했어요. 이번 ${n.toLocaleString()}개는 따로 추가돼요.`,'요청 보내기',go):go()};
   }else{drawer('관리 정보 수정','',`
     <div class="fld"><label>단체명</label><input type="text" value="${COMPANY}" disabled></div>
     <div class="fld"><label for="fa1">담당자 이름</label><input id="fa1" type="text" value="${esc(ACCT.name)}"></div>
@@ -1910,7 +1924,7 @@ function upgradeCodes(){
   HIST.forEach(h=>{h.ns=Math.max(0,h.ns-h.codes.filter(x=>now.has(x)&&!h.voided.includes(x)).length)});
   applySent();
 }
-function resetDemo(){G.length=0;HIST.length=0;C=blankCodes()}
+function resetDemo(){G.length=0;HIST.length=0;REQ.length=0;C=blankCodes()}
 // 그룹 없는 상태(시작하기 흐름을 볼 때)인지
 const isInitial=()=>!G.length&&!HIST.length&&C.every(c=>c.st=='unused'&&!c.g1&&!c.sent);
 function syncDemoBtn(){const init=isInitial(),b=$('#demoBtn');b.textContent=init?'네오아이즈 구성 불러오기':'처음 상태로 되돌리기';
@@ -1924,14 +1938,14 @@ function applyDemo(on){
   toast(on?`네오아이즈 구성을 불러왔어요 · 그룹 ${G.length}개, 코드 ${raw.length}개`:'처음 상태로 되돌렸어요');
 }
 // 되돌리기는 만든 그룹·발송 이력과 저장된 내용을 지우므로 확인을 받음
-$('#demoBtn').onclick=()=>isInitial()?applyDemo(true):confirmDlg('처음 상태로 되돌릴까요?',`그룹과 발송 이력을 모두 지우고, 검사코드 ${raw.length}개를 그룹 없이 미사용으로 되돌려요. 네오아이즈 구성은 다시 불러올 수 있어요.`+(DB.on?' 저장된 내용도 함께 지워져요.':''),'되돌리기',()=>applyDemo(false),'',true);
+$('#demoBtn').onclick=()=>isInitial()?applyDemo(true):confirmDlg('처음 상태로 되돌릴까요?',`그룹과 발송 이력, 추가요청 기록을 모두 지우고, 검사코드 ${raw.length}개를 그룹 없이 미사용으로 되돌려요. 네오아이즈 구성은 다시 불러올 수 있어요.`+(DB.on?' 저장된 내용도 함께 지워져요.':''),'되돌리기',()=>applyDemo(false),'',true);
 
 /* ---------- 저장 (Supabase) ----------
    방문자마다 익명 로그인하고, RLS로 자기 행만 읽고 씀. 브라우저에는 publishable 키만 둠 (service_role 키 사용 금지).
    연결에 실패하면 이 창에서만 동작 (새로고침하면 처음으로). */
 const SB_URL='https://fjffqwfcyzmdxifryvil.supabase.co',SB_KEY='sb_publishable_VTCpsMwCpqrIsJdfq2C-vA_g9hTBrjP';
-const DB={on:false,sb:null,uid:null,last:'',busy:Promise.resolve()};
-const snap=()=>JSON.stringify([G,C,HIST]);
+const DB={req:false,on:false,sb:null,uid:null,last:'',busy:Promise.resolve()};
+const snap=()=>JSON.stringify([G,C,HIST,REQ]);
 function setSave(st,why){const e=$('#saveSt');e.dataset.st=st;e.title=why||'';
   e.textContent={local:'저장 안 됨',loading:'불러오는 중…',saving:'저장 중…',saved:'저장됨',error:'저장 실패'}[st]}
 async function dbInit(){
@@ -1943,6 +1957,9 @@ async function dbInit(){
     DB.uid=session.user.id;
     const [g,c,h]=await Promise.all(['groups','codes','send_log'].map(t=>sb.from(t).select('*').order('ord')));
     for(const r of [g,c,h])if(r.error)throw new Error(r.error.code=='PGRST205'?'저장용 테이블이 아직 없어요':r.error.message);
+    // 추가요청 기록 테이블이 아직 없어도 나머지는 그대로 저장
+    const rq=await sb.from('requests').select('*').order('ord');DB.req=!rq.error;
+    if(rq.error)console.warn('[저장] 추가요청 기록은 이 창에서만 남음',rq.error);else{REQ.length=0;rq.data.forEach(r=>REQ.push({id:r.id,d:r.requested_at,n:r.qty}))}
     let patched=false; // 저장된 데이터를 18개 구성으로 올렸으면 바로 다시 저장
     const stale=c.data.length&&(![13,raw.length].includes(c.data.length)||c.data.some(r=>!raw.includes(r.code))); // 예전 코드 목록으로 저장된 데이터
     if(c.data.length&&!stale){ // 저장된 상태로 바꿈
@@ -1966,7 +1983,7 @@ function persist(){
     .catch(e=>{console.warn('[저장]',e);DB.last='';setSave('error',`저장하지 못했어요 (${e.message||e}) · 다음에 바꿀 때 다시 시도해요`)});
 }
 // 지금 상태를 통째로 맞춤: 있는 행은 upsert, 없어진 그룹·이력은 삭제 (데이터가 작아서 단순하게)
-async function dbWrite([g,c,h]){
+async function dbWrite([g,c,h,q]){
   const sb=DB.sb,o=DB.uid,ok=r=>{if(r.error)throw r.error};
   const gr=[];g.forEach((a,i)=>{gr.push({id:a.id,owner:o,parent_id:null,name:a.name,mgr:a.mgr||'',ord:i});a.ch.forEach((b,j)=>gr.push({id:b.id,owner:o,parent_id:a.id,name:b.name,mgr:b.mgr||'',ord:j}))});
   const hr=h.map((x,i)=>({id:x.id,owner:o,ord:i,sent_at:x.d,method:x.t,total:x.total,ok:x.ok,ns:x.ns,codes:x.codes,voided:x.voided}));
@@ -1974,7 +1991,9 @@ async function dbWrite([g,c,h]){
     if(x.error&&x.error.code=='23514')throw new Error('그룹 이름을 40자까지 저장하려면 DB에 20261224000000_group_name_40.sql 을 실행해야 해요');ok(x)}
   ok(await sb.from('codes').upsert(c.map((k,i)=>({owner:o,code:k.code,ord:i,g1:k.g1||null,g2:k.g2||null,st:k.st,name:k.name,tel:k.tel,type:k.type,test_date:k.date,sent:k.sent})),{onConflict:'owner,code'}));
   if(hr.length)ok(await sb.from('send_log').upsert(hr));
-  const prune=async(t,ids)=>{let q=sb.from(t).delete().eq('owner',o);if(ids.length)q=q.not('id','in',`(${ids.join(',')})`);ok(await q)};
+  if(DB.req&&q.length)ok(await sb.from('requests').upsert(q.map((x,i)=>({id:x.id,owner:o,ord:i,requested_at:x.d,qty:x.n}))));
+  const prune=async(t,ids)=>{let d=sb.from(t).delete().eq('owner',o);if(ids.length)d=d.not('id','in',`(${ids.join(',')})`);ok(await d)};
+  if(DB.req)await prune('requests',q.map(r=>r.id));
   await prune('groups',gr.map(r=>r.id));await prune('send_log',hr.map(r=>r.id));
   ok(await sb.from('codes').delete().eq('owner',o).not('code','in',`(${c.map(k=>`"${k.code}"`).join(',')})`)); // 목록에 없는 예전 코드 정리
 }
