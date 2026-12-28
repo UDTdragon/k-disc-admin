@@ -747,6 +747,14 @@ input[type=checkbox]{width:16px;height:16px;vertical-align:middle}
 /* 결과는 글자만, 할 일이 남은 발송·재발송만 버튼 모양 */
 .list td .btn.sm[data-act=result]{box-shadow:none;background:none;color:var(--accent)}
 .list td .btn.sm[data-act=result]:hover{background:var(--accent-weak)}
+.toast.has-undo{display:flex;align-items:center;gap:16px;padding:6px 6px 6px 16px}
+.toast.has-undo button{flex:none;height:32px;padding:0 12px;border:0;border-radius:4px;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.toast.has-undo button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+.rm-all{display:flex;align-items:center;gap:12px;padding:0 4px 12px;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line-strong);cursor:pointer}
+.rm-r{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line);cursor:pointer}.rm-r:hover{background:var(--hover)}
+.rm-w{flex:1;min-width:0}.rm-d{flex:none;text-align:right}.rm-r b{display:block;font-size:15px;font-weight:600}.rm-d b{font-weight:400;font-size:14px}
+.rm-r small{display:block;margin-top:2px;font-size:13px;color:var(--faint);overflow-wrap:anywhere}
+.rm-f{margin:0 4px;font-size:13px;color:var(--faint)}
 .no-menu{display:inline-block;width:32px}.fq-help{font-size:13px;color:var(--muted);margin-top:-12px}
 /* 긴 그룹 이름이 덜 잘리도록 그룹 영역을 넓게 */
 @media (min-width:1200px) and (max-width:1599px){:root{--side:296px}}
@@ -997,6 +1005,7 @@ th[aria-sort=ascending] .up,th[aria-sort=descending] .dn{fill:var(--fg)}
         <li><b>그룹 여러 개 추가</b>: 조직관리 페이지는 지금 그룹을 하나씩 만듭니다. 총관리자 화면(<span class="mono">sadmin/.../company_add_write.php</span>)에는 1차 그룹을 한 번에 최대 100개, 트랜잭션 하나로 넣는 <span class="mono">CompanyAddBulkJoin</span>이 이미 있습니다. 다만 여러 개일 때는 담당자·로그인 계정을 받지 않고, 코드 배정과 2차 그룹도 다루지 않습니다. 이 처리를 넓혀 줄마다 담당자·계정·코드 수를 받고, 2차 그룹에도 쓰고, 한 줄이라도 실패하면(이름·아이디 중복, 코드 부족) 코드 배정까지 전부 되돌려야 합니다. 아이디 중복은 줄끼리도, 저장할 때 서버에서도 다시 확인합니다.</li>
         <li><b>상태 탭</b>: 이미 있는 <span class="mono">code_state</span> 파라미터를 그대로 쓰면 됩니다.</li>
         <li><b>기존 URL 유지</b>: <span class="mono">cate_1</span>, <span class="mono">cate_2</span>, <span class="mono">find_word</span> 파라미터를 그대로 받으면 기존 링크와 리포트 연결이 깨지지 않습니다.</li>
+        <li><b>재발송용 연락처</b>: '보냈지만 미사용' 재발송은 연락처를 다시 적지 않으므로, 서버가 지난 발송의 연락처를 불러올 수 있어야 합니다. 프로토타입은 가운데를 가린 번호만 저장해 흉내만 냅니다. 며칠이 지나면 알릴지(지금 3일)도 정해야 합니다.</li>
         <li><b>트리 클릭 시 새로고침 없이 갱신</b>: 목록만 Ajax로 다시 그리거나, 처음에는 지금처럼 새로고침 방식으로 두고 화면 구조만 먼저 바꿔도 됩니다.</li>
       </ul>
     </div>
@@ -1040,10 +1049,27 @@ function visible(){const q=S.q.trim().toLowerCase();return selList().filter(c=>(
 function bySort(a,b){const o=S.sort;if(!o)return 0;const x=a[o.k],y=b[o.k];if(!x||!y)return x?-1:y?1:0;return x.localeCompare(y,'ko')*(o.desc?-1:1)}
 function roots(){if(S.level==9)return G;if(S.level==8)return G.filter(g=>g.id==R1());const p=G.find(g=>g.id==R1());return p?[{...p,ch:p.ch.filter(c=>c.id==R2())}]:[]}
 
-function toast(msg,ms){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),ms||2600)}
+function toast(msg,ms,undo){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;if(undo){t.classList.add('has-undo');const b=document.createElement('button');b.type='button';b.textContent='되돌리기';b.onclick=()=>{t.remove();undo()};t.append(b)}
+  document.body.appendChild(t);
+  // 되돌리기가 있으면 6초, 마우스를 올리거나 포커스가 있는 동안은 닫지 않음
+  const go=()=>setTimeout(()=>t.matches(':hover,:focus-within')?go():t.remove(),ms||(undo?6000:2600));go()}
 
 /* ---------- render ---------- */
-function render(){renderHeader();renderTasks();renderTree();renderMain();renderBulk();syncDemoBtn();persist()}
+function render(){renderHeader();renderTasks();renderTree();renderMain();renderBulk();syncDemoBtn();persist();syncUrl()}
+/* 고른 그룹·상태 칸을 주소에 남김: 새로고침·뒤로 가기 때 보던 자리로. 이름은 기존 페이지 파라미터(cate_1/cate_2/code_state)를 따름.
+   검색어는 이름이 들어갈 수 있어 주소에 남기지 않음 */
+const URLQ={ready:false,keys:['cate_1','cate_2','code_state']};
+const homeSel=()=>({9:'all',8:R1(),7:R2()})[S.level];
+function syncUrl(){if(!URLQ.ready||!document.body.classList.contains('authed'))return;
+  const q=new URLSearchParams(location.search),n=nodes()[S.sel];URLQ.keys.forEach(k=>q.delete(k));
+  if(S.sel=='none')q.set('cate_1','none');else if(n&&S.sel!=homeSel()){q.set('cate_1',n.lv==1?S.sel:n.parent);if(n.lv==2)q.set('cate_2',S.sel)}
+  if(S.tab!='all')q.set('code_state',S.tab);
+  const t=q.toString(),u=location.pathname+(t?'?'+t:'')+location.hash;if(u!=location.pathname+location.search+location.hash)history.pushState(null,'',u)}
+function readUrl(){const q=new URLSearchParams(location.search),id=q.get('cate_2')||q.get('cate_1'),t=q.get('code_state'),n=nodes()[id];
+  // 없어진 그룹이나 관리 범위 밖의 그룹이면 처음 화면
+  const ok=id=='none'?S.level==9&&G.length:n&&(S.level==9||(S.level==8&&(id==R1()||n.parent==R1()))||(S.level==7&&id==R2()));
+  S.sel=ok?id:homeSel();S.tab=['unused','ing','done'].includes(t)?t:'all';S.chk.clear()}
+addEventListener('popstate',()=>{if(!document.body.classList.contains('authed'))return;closeMenu();readUrl();render()});
 /* 시작하기 단계: 처음 쓰는 사람에게 할 일 순서를 할 일 줄 자리에 보여 줌. 모두 끝내거나 닫으면 할 일 목록으로 바뀜 */
 function guideSteps(){
   const sent=scoped().some(c=>c.sent)||(S.level==9&&HIST.length>0); // 담당자는 내 범위의 코드를 보낸 적이 있을 때만 완료
@@ -1063,6 +1089,9 @@ const pctOf=k=>k.total?Math.round(k.done/k.total*100):0;
 const stage0=()=>S.level==9&&!G.length&&guideActive()&&!S.listOpen;
 // 미발송 = 미사용 중 한 번도 보내지 않은 코드. 그룹 미지정 코드도 포함
 const unsentList=()=>scoped().filter(c=>c.st=='unused'&&!c.sent);
+// 보냈지만 미사용 = 마지막으로 보낸 지 3일이 지나도록 아무도 시작하지 않은 코드. 다시 보내면 3일 동안 할 일에서 빠짐
+const WAIT_DAYS=3,daysAgo=d=>{const t=x=>{const m=x.slice(0,10).split('.');return Date.UTC(+m[0],m[1]-1,+m[2])};return Math.round((t(nowStr())-t(d))/864e5)};
+const waitList=()=>scoped().filter(c=>c.st=='unused'&&c.sent&&daysAgo(c.sent.d)>=WAIT_DAYS).sort((a,b)=>a.sent.d.localeCompare(b.sent.d));
 function renderTasks(){
   const el=$('#tasks'),k=cnt(scoped()),s0=stage0(),cols=$('.cols');
   $('#add1Btn').classList.toggle('cue',S.level==9&&!G.length&&guideActive());
@@ -1084,10 +1113,11 @@ function renderTasks(){
     return}
   const sc=scoped();
   const notSent=unsentList().length;
+  const late=waitList().length;
   const ing=sc.filter(c=>c.st=='ing').length;
   const none=S.level==9&&G.length?C.filter(c=>!c.g1).length:0;
   const item=(col,txt,n,unit,act,lab)=>`<span class="t-item"><i class="dot" style="background:${col}" aria-hidden="true"></i>${txt} <b>${n}${unit}</b><button class="btn sm" data-t="${act}">${lab}</button></span>`;
-  const items=(notSent?item('var(--st-unused-bar)','미발송 코드',notSent,'개','send','보내기'):'')+(ing?item('var(--st-ing)','검사중',ing,'명','ing','목록 보기'):'')+(none?item('var(--warn)','그룹 미지정 코드',none,'개','none','배정하기'):'');
+  const items=(notSent?item('var(--st-unused-bar)','미발송 코드',notSent,'개','send','보내기'):'')+(late?item('var(--st-unused-bar)','보냈지만 미사용',late,'명','late','재발송'):'')+(ing?item('var(--st-ing)','검사중',ing,'명','ing','목록 보기'):'')+(none?item('var(--warn)','그룹 미지정 코드',none,'개','none','배정하기'):'');
   el.setAttribute('aria-label','할 일');
   el.innerHTML=`<b class="t-title">할 일</b>${items||'<span class="t-ok">지금 처리할 일이 없어요</span>'}`;
 }
@@ -1095,6 +1125,7 @@ $('#tasks').addEventListener('click',e=>{const g=e.target.closest('[data-g]'),t=
   if(g){const a=g.dataset.g;if(a=='close'){S.guideOff=true;render()}else if(a=='list'){S.listOpen=true;render()}else if(a=='add1')openGroup('add1');else if(a=='none')select('none');else if(a=='send')openSend();return}
   if(!t)return;const a=t.dataset.t;
   if(a=='send'){const l=unsentList();l.length?openSend(l,null,'미발송 코드'):openSend()}
+  else if(a=='late')openRemind();
   else if(a=='ing'){S.sel={9:'all',8:R1(),7:R2()}[S.level];S.tab='ing';S.chk.clear();S.viewed=true;render();$('#tiles').scrollIntoView({behavior:'smooth',block:'center'})}
   else if(a=='none'){S.tab='all';select('none')}});
 ['mouseover','focusin','mouseout','focusout'].forEach(ev=>$('#tasks').addEventListener(ev,e=>{const b=e.target.closest('[data-g="add1"]');if(!b)return;
@@ -1328,10 +1359,11 @@ function nodeMenu(id,anchor){
   if(canDel){items.push('-');items.push({label:'그룹 삭제',danger:true,disabled:used>0,note:used>0?`검사를 시작한 코드 ${used}개가 있어 삭제할 수 없어요`:'',run:()=>confirmDlg(`'${n.name}' 그룹을 삭제할까요?`,'이 그룹에 배정된 미사용 코드는 상위 그룹으로 돌아가요.','삭제',()=>delGroup(id),'',true)})}
   openMenu(anchor,items);
 }
-// 그룹 없는 줄의 [배정]: 그룹을 고르면 바로 넣음 (되돌리기는 ⋯ 소속 변경)
+// 그룹 없는 줄의 [배정]: 그룹을 고르면 바로 넣음 (알림의 [되돌리기] 또는 ⋯ 소속 변경)
 function giveMenu(uid,anchor){
   const c=C.find(x=>x.uid==uid),put=(g1,g2)=>()=>{const rows=[...document.querySelectorAll('[data-give]')].map(b=>b.dataset.give),i=rows.indexOf(String(uid));
-    c.g1=g1;c.g2=g2;render();toast(`${c.name?c.name+'님을':c.code+' 코드를'} '${orgLabel(c)}'에 배정했어요`);
+    const who=c.name?c.name+'님을':c.code+' 코드를',b1=c.g1,b2=c.g2;
+    c.g1=g1;c.g2=g2;render();toast(`${who} '${orgLabel(c)}'에 배정했어요`,0,()=>{c.g1=b1;c.g2=b2;render();toast(`${who} 다시 그룹 미지정으로 돌렸어요`);const f=$(`[data-give="${c.uid}"]`);if(f)f.focus()});
     const nx=$(`[data-give="${rows[i+1]||rows[i-1]}"]`);if(nx)nx.focus({preventScroll:true})};
   openMenu(anchor,G.flatMap(g=>[{label:g.name,run:put(g.id,'')},...g.ch.map(k=>({label:k.name,sub:true,run:put(g.id,k.id)}))]),true);
 }
@@ -1402,6 +1434,25 @@ function drawer(title,sub,body,foot){
 // 그룹 이름은 40자까지. 넘치면 몰래 자르지 않고 알려 줌
 const NAME_MAX=40,nameErr=v=>{const n=v.trim().length;return n>NAME_MAX?`${NAME_MAX}자까지예요 (지금 ${n}자)`:''};
 function fieldErr(id,msg){const f=document.getElementById(id).closest('.fld');f.classList.toggle('bad',!!msg);let e=f.querySelector('.err');if(!e){e=document.createElement('div');e.className='err';f.appendChild(e)}e.textContent=msg||'';e.hidden=!msg;return !msg}
+
+/* 보냈지만 미사용인 사람에게 한 번에 재발송. 이름·연락처를 다시 적지 않고, 마지막에 보낸 수단으로 같은 코드를 보냄 */
+function openRemind(){
+  const list=waitList(),off=new Set();
+  drawer('보냈지만 미사용',`코드를 보낸 지 ${WAIT_DAYS}일이 지났는데 아직 검사를 시작하지 않았어요.`,`
+    <div class="rm"><label class="rm-all"><input type="checkbox" id="rmAll" checked>전체 선택</label>${list.map(c=>`<label class="rm-r"><input type="checkbox" data-rm="${c.uid}" checked><span class="rm-w"><b>${esc(c.sent.to)}</b><small>${c.g1?esc(orgLabel(c)):'그룹 미지정'} · <span class="mono">${esc(c.code)}</span></small></span><span class="rm-d"><b>${daysAgo(c.sent.d)}일 전</b><small>${lastKind(c)} · 총 ${c.sent.n||1}회</small></span></label>`).join('')}</div>
+    <p class="rm-f">지난번에 보낸 방법 그대로, 같은 코드를 보내요.</p>`,
+    `<button class="btn" id="rmNo">취소</button><button class="btn primary" id="rmGo"></button>`);
+  $('.drawer').classList.add('rm-d-w');
+  const pick=()=>list.filter(c=>!off.has(c.uid)),sync=()=>{const n=pick().length;$('#rmGo').textContent=n?`${n}명에게 재발송`:'재발송';$('#rmGo').disabled=!n;$('#rmAll').checked=n==list.length;$('#rmAll').indeterminate=n>0&&n<list.length};
+  $('.rm').onchange=e=>{const c=list.find(x=>x.uid==e.target.dataset.rm);if(!c)return;e.target.checked?off.delete(c.uid):off.add(c.uid);sync()};
+  $('#rmAll').onchange=e=>{list.forEach(c=>e.target.checked?off.delete(c.uid):off.add(c.uid));document.querySelectorAll('[data-rm]').forEach(x=>x.checked=e.target.checked);sync()};
+  $('#rmNo').onclick=closeDrawer;sync();$('.drawer')._sig=null;queueMicrotask(()=>{$('.drawer')._sig=null}); // 적는 내용이 없어 닫을 때 묻지 않음
+  $('#rmGo').onclick=()=>{const l=pick(),now=nowStr(),by={kakao:[],mail:[]};
+    l.forEach(c=>{const last=sendLog(c).filter(x=>x.d==c.sent.d&&x.to==c.sent.to),to=c.sent.to,tel={};last.forEach(x=>{if(x.tel)tel[x.t]=x.tel});
+      [...new Set(last.map(x=>x.t))].forEach(t=>{markSent(c,t,now,to);if(tel[t])c.sent.log[c.sent.log.length-1].tel=tel[t];by[t].push(c.code)})});
+    ['mail','kakao'].forEach(t=>{if(by[t].length)HIST.unshift({d:now,t,total:by[t].length,ok:by[t].length,ns:by[t].length,codes:by[t],voided:[]})});
+    closeDrawer();render();toast(`${l.length}명에게 다시 보냈어요`)};
+}
 
 /* send history (예시) — 배정 취소된 코드는 voided에 기록하고 원본 이력은 남김 */
 const HIST=[];
@@ -1740,7 +1791,7 @@ $('#tree').addEventListener('click',e=>{const f=e.target.closest('[data-fold]');
   const m=e.target.closest('[data-menu]');if(m){e.stopPropagation();nodeMenu(m.dataset.menu,m);return}const n=e.target.closest('.node');if(n)select(n.dataset.id)});
 $('#tree').addEventListener('keydown',e=>{const n=e.target.closest('.node');if(n&&e.target==n&&(e.key=='Enter'||e.key==' ')){e.preventDefault();select(n.dataset.id)}});
 $('#crumb').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a&&a.dataset.go)select(a.dataset.go)});
-$('#tiles').addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){S.tab=t.dataset.tab;S.viewed=true;renderMain();renderBulk();renderTasks();$(`#tiles [data-tab="${S.tab}"]`).focus()}});
+$('#tiles').addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){S.tab=t.dataset.tab;S.viewed=true;renderMain();renderBulk();renderTasks();syncUrl();$(`#tiles [data-tab="${S.tab}"]`).focus()}});
 $('#q').addEventListener('input',e=>{S.q=e.target.value;renderMain();renderBulk()});
 $('#qClear').onclick=()=>{S.q='';$('#q').value='';renderMain();$('#q').focus()};
 /* 발송 내역 카드 */
@@ -1904,9 +1955,9 @@ async function dbInit(){
       S.sel={9:'all',8:R1(),7:R2()}[S.level]||'all';S.chk.clear();
     }
     DB.last=c.data.length&&!stale&&!patched?snap():''; // 처음 방문이거나 예전 데이터면 지금 상태(네오아이즈 구성)로 통째로 저장
-    DB.on=true;setSave('saved');render();renderLogin(); // 불러온 그룹에 맞춰 예시 계정 안내도 갱신
+    DB.on=true;setSave('saved');readUrl();URLQ.ready=true;render();renderLogin(); // 불러온 그룹에 맞춰 예시 계정 안내도 갱신
   }catch(e){DB.on=false;console.warn('[저장]',e);
-    setSave('local',`${e.message||'연결할 수 없어요'} · 이 창에서만 동작하고, 새로고침하면 처음으로 돌아가요`)}
+    setSave('local',`${e.message||'연결할 수 없어요'} · 이 창에서만 동작하고, 새로고침하면 처음으로 돌아가요`);readUrl();URLQ.ready=true;render()}
 }
 function persist(){
   if(!DB.on)return;HIST.forEach(h=>{if(!h.id)h.id=uuid()});
