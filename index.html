@@ -1371,7 +1371,8 @@ function nodeMenu(id,anchor){
   if(canAssign(n)){const pool=assignPool(n),pl=pool.length;items.push({label:'코드 배정',disabled:!pl,note:pl?`미사용 ${poolFrom(pool)} 중에서`:'배정할 수 있는 미사용 코드가 없어요',run:()=>openAssign(id)})}
   items.push({label:'그룹 정보 수정',run:()=>openGroup('edit',id)});
   const canDel=(n.lv==1&&S.level==9)||(n.lv==2&&S.level>=8);
-  if(canDel){items.push('-');items.push({label:'그룹 삭제',danger:true,disabled:used>0,note:used>0?`검사를 시작한 코드 ${used}개가 있어 삭제할 수 없어요`:'',run:()=>confirmDlg(`'${n.name}' 그룹을 삭제할까요?`,'이 그룹에 배정된 미사용 코드는 상위 그룹으로 돌아가요.','삭제',()=>delGroup(id),'',true)})}
+  if(canDel){items.push('-');items.push({label:'그룹 삭제',danger:true,disabled:used>0,note:used>0?`검사를 시작한 코드 ${used}개가 있어 삭제할 수 없어요`:'',run:()=>{const l=C.filter(c=>inSel(c,id)),kids=(n.ch||[]).length;
+    confirmDlg(`'${n.name}' 그룹을 삭제할까요?`,[kids&&`하위 그룹 ${kids}개도 함께 삭제돼요.`,l.length?`미사용 코드 ${l.length}개는 '${n.lv==1?'그룹 미지정 (회사)':gName(n.parent)}'(으)로 돌아가요.`:'배정된 코드는 없어요.'].filter(Boolean).join(' '),'삭제',()=>delGroup(id),sentWarn(l.filter(c=>c.sent).length,'그룹을 삭제해도'),true)}})}
   openMenu(anchor,items);
 }
 // 그룹 없는 줄의 [배정]: 그룹을 고르면 바로 넣음 (알림의 [되돌리기] 또는 ⋯ 소속 변경)
@@ -1411,7 +1412,7 @@ function cancelAssign(c){
   S.chk.delete(c.uid);render();toast(`배정을 취소했어요 · '${tg.label}'(으)로 이동${had?' · 발송 표시 초기화':''}`);
 }
 const canCancel=c=>c.st=='unused'&&!!c.g1;
-const sentWarn=n=>n?`이 중 ${n}개는 이미 보낸 코드예요. 배정을 취소해도 받은 사람은 그 코드로 검사할 수 있어요. 코드의 발송 표시는 초기화되고, 발송 이력에는 '배정 취소됨'으로 남아요.`:'';
+const sentWarn=(n,what)=>n?`이 중 ${n}개는 이미 보낸 코드예요. ${what||'배정을 취소해도'} 받은 사람은 그 코드로 검사할 수 있어요. 코드의 발송 표시는 초기화되고, 발송 이력에는 '배정 취소됨'으로 남아요.`:'';
 // 여러 건: 돌아갈 곳이 다르면(1차 담당자) 곳마다 몇 개인지 보여 줌
 function cancelMany(list){
   const n=list.length,to=new Map(),own=list.filter(c=>cancelTarget(c).own).length;
@@ -1771,10 +1772,10 @@ function openGroupAdd(lv,pid){
   draw();$('#g0name').focus();
 }
 function delGroup(id){
-  const n=nodes()[id];
-  C.forEach(c=>{if(n.lv==1&&c.g1==id){c.g1='';c.g2=''}if(n.lv==2&&c.g2==id)c.g2=''});
+  // 코드는 바로 위로 돌아가고, 배정 취소와 같은 규칙(발송 표시 초기화, 이력에 '배정 취소됨')
+  const n=nodes()[id],l=C.filter(c=>inSel(c,id)),had=l.some(c=>c.sent);l.forEach(c=>releaseCode(c,n.lv==1?'':n.parent,''));
   if(n.lv==1)G.splice(G.findIndex(g=>g.id==id),1);else{const p=G.find(g=>g.id==n.parent);p.ch=p.ch.filter(c=>c.id!=id)}
-  if(S.sel==id)S.sel=n.parent||'all';render();toast(`'${n.name}' 그룹을 삭제했어요`);
+  if(S.sel==id)S.sel=n.parent||'all';render();toast(`'${n.name}' 그룹을 삭제했어요${had?' · 발송 표시 초기화':''}`);
 }
 
 /* move */
